@@ -1,0 +1,24 @@
+{
+  "name": "venturezaxc",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "assets": "node tools/prepare-assets.mjs",
+    "predev": "npm run assets",
+    "dev": "vite --host",
+    "prebuild": "npm run assets",
+    "build": "tsc --noEmit && vite build",
+    "prebuild:single": "npm run assets",
+    "build:single": "tsc --noEmit && vite build --outDir dist-single --emptyOutDir && node tools/bundle-single.mjs",
+    "phone": "node tools/phone.mjs",
+    "preview": "vite preview --host"
+  },
+  "dependencies": {
+    "phaser": "^4.2.1"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3",
+    "vite": "^8.4.0"
+  }
+}

@@ -1,0 +1,480 @@
+{
+  "version": 1,
+  "generatedAt": "2026-11-28T04:04:45.767Z",
+  "base": "assets",
+  "actions": [
+    {
+      "id": "run",
+      "label": "run",
+      "weapon": null,
+      "action": "run",
+      "source": "frames",
+      "files": [
+        {
+          "src": "assets/movements/running_frame1.png",
+          "w": 192,
+          "h": 341
+        },
+        {
+          "src": "assets/movements/running_frame2.png",
+          "w": 192,
+          "h": 341
+        },
+        {
+          "src": "assets/movements/running_frame3.png",
+          "w": 192,
+          "h": 341
+        },
+        {
+          "src": "assets/movements/running_frame4.png",
+          "w": 192,
+          "h": 341
+        },
+        {
+          "src": "assets/movements/running_frame5.png",
+          "w": 192,
+          "h": 341
+        },
+        {
+          "src": "assets/movements/running_frame6.png",
+          "w": 192,
+          "h": 341
+        },
+        {
+          "src": "assets/movements/running_frame7.png",
+          "w": 192,
+          "h": 341
+        },
+        {
+          "src": "assets/movements/running_frame8.png",
+          "w": 192,
+          "h": 341
+        }
+      ],
+      "frameSize": [
+        192,
+        341
+      ],
+      "columns": 8,
+      "rows": 1,
+      "frameCount": 8,
+      "fps": 12,
+      "loop": true,
+      "needsConfirmation": false,
+      "align": "action",
+      "facing": "right",
+      "scale": 1,
+      "offsetX": 0,
+      "offsetY": 0
+    },
+    {
+      "id": "jump",
+      "label": "jump",
+      "weapon": null,
+      "action": "jump",
+      "source": "frames",
+      "files": [
+        {
+          "src": "assets/movements/jumping_frame1.png",
+          "w": 192,
+          "h": 341
+        },
+        {
+          "src": "assets/movements/jumping_frame2.png",
+          "w": 192,
+          "h": 341
+        },
+        {
+          "src": "assets/movements/jumping_frame3.png",
+          "w": 192,
+          "h": 341
+        },
+        {
+          "src": "assets/movements/jumping_frame4.png",
+          "w": 192,
+          "h": 341
+        },
+        {
+          "src": "assets/movements/jumping_frame5.png",
+          "w": 192,
+          "h": 341
+        },
+        {
+          "src": "assets/movements/jumping_frame6.png",
+          "w": 192,
+          "h": 341
+        },
+        {
+          "src": "assets/movements/jumping_frame7.png",
+          "w": 192,
+          "h": 341
+        },
+        {
+          "src": "assets/movements/jumping_frame8.png",
+          "w": 192,
+          "h": 341
+        }
+      ],
+      "frameSize": [
+        192,
+        341
+      ],
+      "columns": 8,
+      "rows": 1,
+      "frameCount": 8,
+      "fps": 12,
+      "loop": false,
+      "needsConfirmation": false,
+      "align": "action",
+      "facing": "right",
+      "scale": 1,
+      "offsetX": 0,
+      "offsetY": 0
+    },
+    {
+      "id": "dash",
+      "label": "dash",
+      "weapon": null,
+      "action": "dash",
+      "source": "frames",
+      "files": [
+        {
+          "src": "assets/movements/dashing_frame1.png",
+          "w": 192,
+          "h": 341
+        },
+        {
+          "src": "assets/movements/dashing_frame2.png",
+          "w": 192,
+          "h": 341
+        },
+        {
+          "src": "assets/movements/dashing_frame3.png",
+          "w": 192,
+          "h": 341
+        },
+        {
+          "src": "assets/movements/dashing_frame4.png",
+          "w": 192,
+          "h": 341
+        },
+        {
+          "src": "assets/movements/dashing_frame5.png",
+          "w": 192,
+          "h": 341
+        },
+        {
+          "src": "assets/movements/dashing_frame6.png",
+          "w": 192,
+          "h": 341
+        },
+        {
+          "src": "assets/movements/dashing_frame7.png",
+          "w": 192,
+          "h": 341
+        },
+        {
+          "src": "assets/movements/dashing_frame8.png",
+          "w": 192,
+          "h": 341
+        }
+      ],
+      "frameSize": [
+        192,
+        341
+      ],
+      "columns": 8,
+      "rows": 1,
+      "frameCount": 8,
+      "fps": 20,
+      "loop": false,
+      "needsConfirmation": false,
+      "align": "action",
+      "facing": "right",
+      "scale": 1,
+      "offsetX": 0,
+      "offsetY": 0
+    },
+    {
+      "id": "bow_attack",
+      "label": "bow attack",
+      "weapon": "bow",
+      "action": "attack",
+      "source": "frames",
+      "files": [
+        {
+          "src": "assets/characters_assets/bow_animation_frame1.png",
+          "w": 256,
+          "h": 256
+        },
+        {
+          "src": "assets/characters_assets/bow_animation_frame2.png",
+          "w": 256,
+          "h": 256
+        },
+        {
+          "src": "assets/characters_assets/bow_animation_frame3.png",
+          "w": 256,
+          "h": 256
+        },
+        {
+          "src": "assets/characters_assets/bow_animation_frame4.png",
+          "w": 237,
+          "h": 224
+        },
+        {
+          "src": "assets/characters_assets/bow_animation_frame5.png",
+          "w": 272,
+          "h": 217
+        },
+        {
+          "src": "assets/characters_assets/bow_animation_frame6.png",
+          "w": 210,
+          "h": 216
+        }
+      ],
+      "frameSize": [
+        272,
+        256
+      ],
+      "columns": 6,
+      "rows": 1,
+      "frameCount": 6,
+      "fps": 15,
+      "loop": false,
+      "needsConfirmation": false,
+      "align": "action",
+      "facing": "right",
+      "scale": 1,
+      "offsetX": 0,
+      "offsetY": 0
+    },
+    {
+      "id": "claymore_attack",
+      "label": "claymore attack",
+      "weapon": "claymore",
+      "action": "attack",
+      "source": "frames",
+      "files": [
+        {
+          "src": "assets/characters_assets/claymore_animation_frame1.png",
+          "w": 256,
+          "h": 256
+        },
+        {
+          "src": "assets/characters_assets/claymore_animation_frame2.png",
+          "w": 256,
+          "h": 256
+        },
+        {
+          "src": "assets/characters_assets/claymore_animation_frame3.png",
+          "w": 256,
+          "h": 256
+        },
+        {
+          "src": "assets/characters_assets/claymore_animation_frame4.png",
+          "w": 288,
+          "h": 245
+        },
+        {
+          "src": "assets/characters_assets/claymore_animation_frame5.png",
+          "w": 230,
+          "h": 237
+        },
+        {
+          "src": "assets/characters_assets/claymore_animation_frame6.png",
+          "w": 256,
+          "h": 256
+        }
+      ],
+      "frameSize": [
+        288,
+        256
+      ],
+      "columns": 6,
+      "rows": 1,
+      "frameCount": 6,
+      "fps": 15,
+      "loop": false,
+      "needsConfirmation": false,
+      "align": "action",
+      "facing": "right",
+      "scale": 1,
+      "offsetX": 0,
+      "offsetY": 0
+    },
+    {
+      "id": "polearm_attack",
+      "label": "polearm attack",
+      "weapon": "polearm",
+      "action": "attack",
+      "source": "frames",
+      "files": [
+        {
+          "src": "assets/characters_assets/polearm_animation_frame1.png",
+          "w": 256,
+          "h": 256
+        },
+        {
+          "src": "assets/characters_assets/polearm_animation_frame2.png",
+          "w": 256,
+          "h": 256
+        },
+        {
+          "src": "assets/characters_assets/polearm_animation_frame3.png",
+          "w": 256,
+          "h": 256
+        },
+        {
+          "src": "assets/characters_assets/polearm_animation_frame4.png",
+          "w": 256,
+          "h": 256
+        },
+        {
+          "src": "assets/characters_assets/polearm_animation_frame5.png",
+          "w": 275,
+          "h": 202
+        },
+        {
+          "src": "assets/characters_assets/polearm_animation_frame6.png",
+          "w": 184,
+          "h": 201
+        }
+      ],
+      "frameSize": [
+        275,
+        256
+      ],
+      "columns": 6,
+      "rows": 1,
+      "frameCount": 6,
+      "fps": 15,
+      "loop": false,
+      "needsConfirmation": false,
+      "align": "action",
+      "facing": "right",
+      "scale": 1,
+      "offsetX": 0,
+      "offsetY": 0
+    },
+    {
+      "id": "sword_attack",
+      "label": "sword attack",
+      "weapon": "sword",
+      "action": "attack",
+      "source": "frames",
+      "files": [
+        {
+          "src": "assets/characters_assets/sword_animation_frame1.png",
+          "w": 256,
+          "h": 256
+        },
+        {
+          "src": "assets/characters_assets/sword_animation_frame2.png",
+          "w": 256,
+          "h": 256
+        },
+        {
+          "src": "assets/characters_assets/sword_animation_frame3.png",
+          "w": 256,
+          "h": 256
+        },
+        {
+          "src": "assets/characters_assets/sword_animation_frame4.png",
+          "w": 256,
+          "h": 256
+        },
+        {
+          "src": "assets/characters_assets/sword_animation_frame5.png",
+          "w": 256,
+          "h": 256
+        },
+        {
+          "src": "assets/characters_assets/sword_animation_frame6.png",
+          "w": 256,
+          "h": 256
+        }
+      ],
+      "frameSize": [
+        256,
+        256
+      ],
+      "columns": 6,
+      "rows": 1,
+      "frameCount": 6,
+      "fps": 15,
+      "loop": false,
+      "needsConfirmation": false,
+      "align": "action",
+      "facing": "right",
+      "scale": 1,
+      "offsetX": 0,
+      "offsetY": 0
+    }
+  ],
+  "backgrounds": [
+    {
+      "id": "background_landscape_1",
+      "index": 1,
+      "src": "assets/backgrounds/background_landscape_1.png",
+      "w": 1672,
+      "h": 941
+    },
+    {
+      "id": "background_landscape_2",
+      "index": 2,
+      "src": "assets/backgrounds/background_landscape_2.png",
+      "w": 1672,
+      "h": 941
+    },
+    {
+      "id": "background_landscape_3",
+      "index": 3,
+      "src": "assets/backgrounds/background_landscape_3.png",
+      "w": 1672,
+      "h": 941
+    },
+    {
+      "id": "background_landscape_4",
+      "index": 4,
+      "src": "assets/backgrounds/background_landscape_4.png",
+      "w": 1672,
+      "h": 941
+    },
+    {
+      "id": "background_landscape_5",
+      "index": 5,
+      "src": "assets/backgrounds/background_landscape_5.png",
+      "w": 1672,
+      "h": 941
+    },
+    {
+      "id": "background_landscape_6",
+      "index": 6,
+      "src": "assets/backgrounds/background_landscape_6.png",
+      "w": 1672,
+      "h": 941
+    }
+  ],
+  "logo": {
+    "src": "assets/logo_icon.png",
+    "w": 230,
+    "h": 208
+  },
+  "icons": [
+    {
+      "src": "assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "w": 192,
+      "h": 192
+    },
+    {
+      "src": "assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "w": 512,
+      "h": 512
+    }
+  ],
+  "unmapped": [],
+  "warnings": []
+}

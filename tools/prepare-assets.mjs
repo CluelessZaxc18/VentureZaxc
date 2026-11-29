@@ -1,0 +1,382 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { readPNGSize, decodePNG, encodePNG, scaleToSquare } from './png.mjs';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const OUT = path.join(ROOT, 'public', 'assets');
+const SKIP = new Set(['node_modules', '.git', 'public', 'src', 'tools', 'config', 'dist', 'dist-single', 'release', '.opencode', '.vscode', '.idea']);
+
+const norm = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '') || 'file';
+const nat = (a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' });
+
+const WEAPONS = [
+  ['claymore', ['claymore']],
+  ['polearm', ['polearm', 'spear', 'halberd', 'lance', 'staff']],
+  ['sword', ['sword', 'blade', 'saber', 'katana']],
+  ['bow', ['bow', 'arrow', 'archer']],
+];
+const ACTIONS = [
+  ['idle', ['idle', 'standing', 'stand', 'breathe', 'breathing']],
+  ['run', ['running', 'run', 'sprint', 'walking', 'walk']],
+  ['jump', ['jumping', 'jump', 'leap']],
+  ['fall', ['falling', 'fall', 'descend']],
+  ['dash', ['dashing', 'dash', 'roll', 'dodge']],
+  ['attack', ['attacking', 'attack', 'swing', 'shoot', 'cast', 'animation']],
+  ['hurt', ['hurt', 'damage', 'hit']],
+  ['death', ['death', 'dying', 'dead', 'die']],
+];
+const ACTION_ORDER = ['idle', 'run', 'jump', 'fall', 'dash', 'attack', 'hurt', 'death'];
+const FPS = { idle: 6, run: 12, jump: 12, fall: 10, dash: 20, attack: 15, hurt: 12, death: 10 };
+
+function walk(dir, out = []) {
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (e.isDirectory()) {
+      if (SKIP.has(e.name)) continue;
+      walk(path.join(dir, e.name), out);
+    } else {
+      out.push(path.join(dir, e.name));
+    }
+  }
+  return out;
+}
+
+function copyIfChanged(src, dest) {
+  const s = fs.statSync(src);
+  if (fs.existsSync(dest)) {
+    const d = fs.statSync(dest);
+    if (d.size === s.size && Math.abs(d.mtimeMs - s.mtimeMs) < 1500) return false;
+  }
+  fs.mkdirSync(path.dirname(dest), { recursive: true });
+  fs.copyFileSync(src, dest);
+  fs.utimesSync(dest, s.atime, s.mtime);
+  return true;
+}
+
+function cellHasAlpha(img, x0, y0, size) {
+  const d = img.data;
+  for (let y = y0; y < y0 + size; y += 2) {
+    let i = (y * img.width + x0) * 4 + 3;
+    for (let x = 0; x < size; x += 2, i += 8) {
+      if (d[i] > 8) return true;
+    }
+  }
+  return false;
+}
+
+function detectSheet(file) {
+  const { w, h } = file;
+  if (w > h && w % h === 0) {
+    return { frameSize: [h, h], columns: w / h, rows: 1, frameCount: w / h, confident: true };
+  }
+  const sizes = [256, 192, 128, 96, 64, 48, 32];
+  const cands = sizes.filter((s) => w % s === 0 && h % s === 0 && (w / s) * (h / s) >= 2);
+  if (!cands.length) return { frameSize: [w, h], columns: 1, rows: 1, frameCount: 1, confident: false };
+  let img = null;
+  try { img = decodePNG(fs.readFileSync(file.abs)); } catch { /* header only */ }
+  let best = null;
+  for (const s of cands) {
+    const cols = w / s, rows = h / s;
+    const total = cols * rows;
+    let nonEmpty = 0, last = -1;
+    if (img) {
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          if (cellHasAlpha(img, c * s, r * s, s)) { nonEmpty++; last = r * cols + c; }
+        }
+      }
+    } else {
+      nonEmpty = total; last = total - 1;
+    }
+    if (!nonEmpty) continue;
+    const trimmed = last + 1;
+    if (nonEmpty / trimmed < 0.5) continue;
+    if (!best || s > best.s) best = { s, cols, rows, trimmed };
+  }
+  if (!best) return { frameSize: [w, h], columns: 1, rows: 1, frameCount: 1, confident: false };
+  return { frameSize: [best.s, best.s], columns: best.cols, rows: best.rows, frameCount: best.trimmed, confident: cands.length === 1 };
+}
+
+function readAtlas(jsonAbs) {
+  try {
+    const j = JSON.parse(fs.readFileSync(jsonAbs, 'utf8'));
+    if (!j || !j.frames) return null;
+    let frames;
+    if (Array.isArray(j.frames)) {
+      frames = j.frames.map((f) => {
+        const r = f.frame || f;
+        return { name: String(f.filename || f.name || ''), x: r.x, y: r.y, w: r.w, h: r.h };
+      });
+    } else {
+      frames = Object.entries(j.frames).map(([name, f]) => {
+        const r = f.frame || f;
+        return { name, x: r.x, y: r.y, w: r.w, h: r.h };
+      });
+    }
+    frames = frames.filter((f) => Number.isFinite(f.x) && Number.isFinite(f.y) && f.w > 0 && f.h > 0);
+    if (!frames.length) return null;
+    return { frames: frames.sort((a, b) => nat(a.name, b.name)) };
+  } catch {
+    return null;
+  }
+}
+
+function detectTokens(fileNorm) {
+  let weapon = null;
+  for (const [w, toks] of WEAPONS) {
+    if (toks.some((t) => fileNorm.includes(t))) { weapon = w; break; }
+  }
+  let action = null;
+  for (const [a, toks] of ACTIONS) {
+    if (toks.some((t) => fileNorm.includes(t))) { action = a; break; }
+  }
+  return { weapon, action };
+}
+
+function main() {
+  fs.mkdirSync(OUT, { recursive: true });
+
+  const all = walk(ROOT);
+  const images = all.filter((f) => /\.(png|jpe?g|webp)$/i.test(f));
+  const jsons = all.filter((f) => /\.json$/i.test(f));
+
+  const jsonByBase = new Map();
+  for (const j of jsons) {
+    const key = path.join(path.dirname(j), path.parse(j).name).toLowerCase();
+    jsonByBase.set(key, j);
+  }
+
+  const overridesPath = path.join(ROOT, 'config', 'assets.override.json');
+  let overrides = {};
+  try {
+    const raw = JSON.parse(fs.readFileSync(overridesPath, 'utf8'));
+    overrides = raw.actions || raw || {};
+  } catch { overrides = {}; }
+
+  const usedDest = new Map();
+  const manifest = {
+    version: 1,
+    generatedAt: new Date().toISOString(),
+    base: 'assets',
+    actions: [],
+    backgrounds: [],
+    logo: null,
+    icons: [],
+    unmapped: [],
+    warnings: [],
+  };
+
+  const groups = new Map();
+  let copied = 0, skipped = 0;
+  const logoFiles = [];
+
+  for (const abs of images) {
+    const rel = path.relative(ROOT, abs);
+    const dirRel = path.relative(ROOT, path.dirname(abs));
+    const dirNorm = dirRel ? dirRel.split(path.sep).map(norm).join('/') : '';
+    const base = path.parse(abs).name;
+    const ext = path.extname(abs).toLowerCase();
+    const nameNorm = norm(base);
+    const buf = fs.readFileSync(abs);
+    const size = ext === '.png' ? readPNGSize(buf) : null;
+    const file = { abs, rel, dirRel, dirNorm, base, nameNorm, ext, w: size?.w || 0, h: size?.h || 0 };
+
+    let destRel;
+    if (/logo/i.test(base)) {
+      destRel = 'logo_icon' + ext;
+      logoFiles.push(file);
+    } else if (/background/i.test(base) || /background/i.test(dirRel)) {
+      destRel = 'backgrounds/' + norm(base) + ext;
+    } else if (dirNorm) {
+      destRel = dirNorm + '/' + norm(base) + ext;
+    } else {
+      destRel = norm(base) + ext;
+    }
+    if (usedDest.has(destRel) && usedDest.get(destRel) !== rel) {
+      destRel = (dirNorm ? dirNorm + '/' : '') + norm(base) + '_' + (manifest.unmapped.length + 2) + ext;
+    }
+    usedDest.set(destRel, rel);
+    const destAbs = path.join(OUT, destRel);
+    if (copyIfChanged(abs, destAbs)) copied++; else skipped++;
+
+    file.src = 'assets/' + destRel.split(path.sep).join('/');
+    file.destAbs = destAbs;
+
+    if (/background/i.test(base) || /background/i.test(dirRel)) {
+      if (!size) { manifest.warnings.push('background without readable size: ' + rel); continue; }
+      const numMatch = base.match(/(\d+)\s*$/);
+      manifest.backgrounds.push({
+        id: norm(base),
+        index: numMatch ? parseInt(numMatch[1], 10) : manifest.backgrounds.length + 1,
+        src: file.src,
+        w: file.w,
+        h: file.h,
+      });
+      continue;
+    }
+    if (/logo/i.test(base)) continue;
+
+    const { weapon, action } = detectTokens(nameNorm);
+    if (!action) {
+      manifest.unmapped.push({ src: file.src, source: rel.split(path.sep).join('/'), w: file.w, h: file.h, reason: 'no action token in name' });
+      continue;
+    }
+    const id = weapon ? weapon + '_' + action : action;
+    if (!groups.has(id)) groups.set(id, { id, weapon, action, files: [] });
+    groups.get(id).files.push(file);
+  }
+
+  manifest.backgrounds.sort((a, b) => a.index - b.index || nat(a.id, b.id));
+
+  for (const g of groups.values()) {
+    g.files.sort((a, b) => nat(a.base, b.base));
+    const first = g.files[0];
+    let entry = {
+      id: g.id,
+      label: (g.weapon ? g.weapon + ' ' : '') + g.action,
+      weapon: g.weapon,
+      action: g.action,
+      source: 'frames',
+      files: g.files.map((f) => ({ src: f.src, w: f.w, h: f.h })),
+      frameSize: [Math.max(...g.files.map((f) => f.w || 0)), Math.max(...g.files.map((f) => f.h || 0))],
+      columns: g.files.length,
+      rows: 1,
+      frameCount: g.files.length,
+      fps: FPS[g.action] || 12,
+      loop: g.action === 'idle' || g.action === 'run',
+      needsConfirmation: false,
+      align: 'action',
+      facing: 'right',
+      scale: 1,
+      offsetX: 0,
+      offsetY: 0,
+    };
+
+    if (g.files.length === 1) {
+      const f = g.files[0];
+      const atlasPath = jsonByBase.get(path.join(path.dirname(f.abs), path.parse(f.abs).name).toLowerCase());
+      const atlas = atlasPath ? readAtlas(atlasPath) : null;
+      if (atlas) {
+        entry.source = 'atlas';
+        entry.atlas = { image: f.src, frames: atlas.frames };
+        entry.frameSize = [Math.max(...atlas.frames.map((fr) => fr.w)), Math.max(...atlas.frames.map((fr) => fr.h))];
+        entry.frameCount = atlas.frames.length;
+        entry.columns = 1;
+        entry.rows = 1;
+      } else {
+        const sheet = detectSheet(f);
+        entry.source = 'sheet';
+        entry.frameSize = sheet.frameSize;
+        entry.columns = sheet.columns;
+        entry.rows = sheet.rows;
+        entry.frameCount = sheet.frameCount;
+        entry.needsConfirmation = !sheet.confident;
+        if (!sheet.confident) manifest.warnings.push('uncertain sheet grid for ' + f.src + ' (using whole image)');
+      }
+    }
+
+    const ov = { ...(overrides[entry.id] || {}) };
+    for (const f of g.files) {
+      const o = overrides[f.src] || overrides[f.rel.split(path.sep).join('/')];
+      if (o) Object.assign(ov, o);
+    }
+    if (ov.name) entry.label = ov.name;
+    if (Number.isFinite(ov.fps)) entry.fps = ov.fps;
+    if (typeof ov.loop === 'boolean') entry.loop = ov.loop;
+    if (Array.isArray(ov.frameSize) && ov.frameSize.length === 2) entry.frameSize = ov.frameSize;
+    if (Number.isFinite(ov.columns)) entry.columns = ov.columns;
+    if (Number.isFinite(ov.rows)) entry.rows = ov.rows;
+    if (Number.isFinite(ov.frameCount)) entry.frameCount = ov.frameCount;
+    if (ov.align === 'frame' || ov.align === 'action') entry.align = ov.align;
+    if (ov.facing === 'left' || ov.facing === 'right') entry.facing = ov.facing;
+    if (Number.isFinite(ov.scale)) entry.scale = ov.scale;
+    if (Number.isFinite(ov.offsetX)) entry.offsetX = ov.offsetX;
+    if (Number.isFinite(ov.offsetY)) entry.offsetY = ov.offsetY;
+    if (ov.needsConfirmation === true) entry.needsConfirmation = true;
+
+    manifest.actions.push(entry);
+  }
+
+  manifest.actions.sort((a, b) => {
+    const ai = ACTION_ORDER.indexOf(a.action), bi = ACTION_ORDER.indexOf(b.action);
+    if (ai !== bi) return ai - bi;
+    return String(a.weapon || '').localeCompare(String(b.weapon || ''));
+  });
+
+  // logo + square icons
+  const logo = logoFiles[0];
+  if (logo) {
+    manifest.logo = { src: logo.src, w: logo.w, h: logo.h };
+    try {
+      const img = decodePNG(fs.readFileSync(logo.abs));
+      fs.mkdirSync(path.join(OUT, 'icons'), { recursive: true });
+      for (const size of [192, 512]) {
+        const px = scaleToSquare(img, size);
+        const iconRel = 'icons/icon-' + size + '.png';
+        fs.writeFileSync(path.join(OUT, iconRel), encodePNG(size, size, px));
+        manifest.icons.push({ src: 'assets/' + iconRel, sizes: size + 'x' + size, w: size, h: size });
+      }
+    } catch (err) {
+      manifest.warnings.push('icon generation failed: ' + err.message);
+      manifest.icons.push({ src: logo.src, sizes: logo.w + 'x' + logo.h, w: logo.w, h: logo.h });
+    }
+  } else {
+    manifest.warnings.push('no logo image found');
+  }
+
+  manifest.unmapped.sort((a, b) => nat(a.source, b.source));
+
+  fs.writeFileSync(path.join(OUT, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
+
+  const webmanifest = {
+    name: 'VentureZaxc',
+    short_name: 'VentureZaxc',
+    description: 'VentureZaxc - 2D pixel side-view action roam test',
+    start_url: './',
+    scope: './',
+    display: 'fullscreen',
+    display_override: ['fullscreen', 'standalone'],
+    orientation: 'landscape',
+    background_color: '#080a0d',
+    theme_color: '#080a0d',
+    icons: manifest.icons.map((i) => ({ src: i.src, sizes: i.sizes, type: 'image/png', purpose: 'any' })),
+  };
+  fs.writeFileSync(path.join(ROOT, 'public', 'manifest.webmanifest'), JSON.stringify(webmanifest, null, 2) + '\n');
+
+  const lines = [];
+  lines.push('VentureZaxc asset report');
+  lines.push('generated: ' + manifest.generatedAt);
+  lines.push('copied: ' + copied + '  skipped (unchanged): ' + skipped);
+  lines.push('');
+  lines.push('ACTIONS (' + manifest.actions.length + ')');
+  for (const a of manifest.actions) {
+    lines.push(
+      '  ' + a.id.padEnd(18) +
+      ' source=' + a.source.padEnd(7) +
+      ' frames=' + String(a.frameCount).padEnd(3) +
+      ' size=' + a.frameSize.join('x').padEnd(9) +
+      ' grid=' + a.columns + 'x' + a.rows +
+      ' fps=' + a.fps +
+      (a.needsConfirmation ? '  [NEEDS CONFIRMATION]' : '')
+    );
+  }
+  lines.push('');
+  lines.push('BACKGROUNDS (' + manifest.backgrounds.length + ')');
+  for (const b of manifest.backgrounds) lines.push('  ' + b.index + '. ' + b.id + '  ' + b.w + 'x' + b.h + '  ' + b.src);
+  lines.push('');
+  lines.push('LOGO: ' + (manifest.logo ? manifest.logo.src + ' ' + manifest.logo.w + 'x' + manifest.logo.h : 'none'));
+  lines.push('ICONS: ' + manifest.icons.map((i) => i.sizes).join(', '));
+  lines.push('');
+  lines.push('UNMAPPED (' + manifest.unmapped.length + ')');
+  for (const u of manifest.unmapped) lines.push('  ' + u.source + '  (' + u.reason + ')');
+  if (manifest.warnings.length) {
+    lines.push('');
+    lines.push('WARNINGS (' + manifest.warnings.length + ')');
+    for (const w of manifest.warnings) lines.push('  ' + w);
+  }
+  fs.writeFileSync(path.join(ROOT, 'assets_report.txt'), lines.join('\n') + '\n');
+
+  console.log('[assets] actions=' + manifest.actions.length + ' backgrounds=' + manifest.backgrounds.length + ' unmapped=' + manifest.unmapped.length + ' copied=' + copied + ' skipped=' + skipped);
+}
+
+main();

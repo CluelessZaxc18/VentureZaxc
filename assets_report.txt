@@ -1,0 +1,25 @@
+VentureZaxc asset report
+generated: 2026-11-28T04:04:45.767Z
+copied: 0  skipped (unchanged): 55
+
+ACTIONS (7)
+  run                source=frames  frames=8   size=192x341   grid=8x1 fps=12
+  jump               source=frames  frames=8   size=192x341   grid=8x1 fps=12
+  dash               source=frames  frames=8   size=192x341   grid=8x1 fps=20
+  bow_attack         source=frames  frames=6   size=272x256   grid=6x1 fps=15
+  claymore_attack    source=frames  frames=6   size=288x256   grid=6x1 fps=15
+  polearm_attack     source=frames  frames=6   size=275x256   grid=6x1 fps=15
+  sword_attack       source=frames  frames=6   size=256x256   grid=6x1 fps=15
+
+BACKGROUNDS (6)
+  1. background_landscape_1  1672x941  assets/backgrounds/background_landscape_1.png
+  2. background_landscape_2  1672x941  assets/backgrounds/background_landscape_2.png
+  3. background_landscape_3  1672x941  assets/backgrounds/background_landscape_3.png
+  4. background_landscape_4  1672x941  assets/backgrounds/background_landscape_4.png
+  5. background_landscape_5  1672x941  assets/backgrounds/background_landscape_5.png
+  6. background_landscape_6  1672x941  assets/backgrounds/background_landscape_6.png
+
+LOGO: assets/logo_icon.png 230x208
+ICONS: 192x192, 512x512
+
+UNMAPPED (0)

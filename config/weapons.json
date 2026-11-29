@@ -1,0 +1,46 @@
+{
+  "order": ["sword", "bow", "claymore", "polearm"],
+  "weapons": {
+    "sword": {
+      "label": "Sword",
+      "reach": 88,
+      "duration": 0.4,
+      "hitTime": 0.42,
+      "hitstop": 45,
+      "shake": 2.2,
+      "damage": 1,
+      "arrow": false
+    },
+    "bow": {
+      "label": "Bow",
+      "reach": 48,
+      "duration": 0.42,
+      "hitTime": 0.46,
+      "hitstop": 25,
+      "shake": 1.2,
+      "damage": 1,
+      "arrow": true,
+      "arrowSpeed": 760
+    },
+    "claymore": {
+      "label": "Claymore",
+      "reach": 106,
+      "duration": 0.5,
+      "hitTime": 0.48,
+      "hitstop": 65,
+      "shake": 3.4,
+      "damage": 2,
+      "arrow": false
+    },
+    "polearm": {
+      "label": "Polearm",
+      "reach": 134,
+      "duration": 0.46,
+      "hitTime": 0.44,
+      "hitstop": 55,
+      "shake": 2.6,
+      "damage": 2,
+      "arrow": false
+    }
+  }
+}

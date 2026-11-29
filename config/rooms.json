@@ -1,0 +1,16 @@
+{
+  "defaults": {
+    "groundFallback": 0.81,
+    "groundOffset": 0,
+    "overscan": 1.06,
+    "walls": { "left": "auto", "right": "auto" }
+  },
+  "rooms": {
+    "background_landscape_1": { "groundY": 447 },
+    "background_landscape_2": { "groundY": 435 },
+    "background_landscape_3": { "groundY": 470 },
+    "background_landscape_4": { "groundY": 428 },
+    "background_landscape_5": { "groundY": 447 },
+    "background_landscape_6": { "groundY": 450 }
+  }
+}
