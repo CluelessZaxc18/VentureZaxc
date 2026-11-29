@@ -1,8 +1,9 @@
 VentureZaxc asset report
-generated: 2026-11-28T04:04:45.767Z
-copied: 0  skipped (unchanged): 55
+generated: 2026-11-29T02:51:23.028Z
+copied: 4  skipped (unchanged): 55
 
-ACTIONS (7)
+ACTIONS (8)
+  idle               source=frames  frames=4   size=236x314   grid=4x1 fps=6
   run                source=frames  frames=8   size=192x341   grid=8x1 fps=12
   jump               source=frames  frames=8   size=192x341   grid=8x1 fps=12
   dash               source=frames  frames=8   size=192x341   grid=8x1 fps=20

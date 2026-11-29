@@ -61,7 +61,7 @@ export const DEFAULTS: Tuning = {
   airDash: true,
   attackMove: 0.6,
   attackBuffer: 0.25,
-  charScale: 0.72,
+  charScale: 0.66,
   gameSpeed: 1,
   bgStrength: 1,
   bgEffects: true,
@@ -82,7 +82,7 @@ export const DEFAULTS: Tuning = {
   weapon: 'sword',
 };
 
-const KEY = 'vz.tuning.v1';
+const KEY = 'vz.tuning.v2';
 
 function load(): Tuning {
   try {

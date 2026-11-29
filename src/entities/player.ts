@@ -19,6 +19,9 @@ interface WeaponDef {
 
 const WEAPONS = (weaponsJson as unknown as { weapons: Record<WeaponId, WeaponDef> }).weapons;
 
+/** Pixels the boots sink into the grass so the character reads as touching, not hovering. */
+const FOOT_SINK = 6;
+
 export type PlayerState = 'idle' | 'run' | 'jump' | 'fall' | 'dash' | 'attack';
 
 export interface HitRect {
@@ -434,7 +437,7 @@ export class Player {
     const scaleY = base * this.squashY;
     const bottom = action.refBottom < 0 ? frame.texH - (frame.bbox.y + frame.bbox.h) : action.refBottom;
     const px = Math.round(this.x + action.offsetX * this.facing);
-    const py = Math.round(this.y + bottom * base + action.offsetY + extraY);
+    const py = Math.round(this.y + bottom * base + action.offsetY + extraY + FOOT_SINK);
     this.sprite.setTexture(frame.key, frame.frame);
     this.sprite.setPosition(px, py);
     this.sprite.setScale(scaleX, scaleY);

@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readPNGSize, decodePNG, encodePNG, scaleToSquare } from './png.mjs';
+import { readPNGSize, decodePNG, encodePNG, resizeImage, scaleToSquare } from './png.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, 'public', 'assets');
@@ -293,6 +293,32 @@ function main() {
     if (Number.isFinite(ov.offsetX)) entry.offsetX = ov.offsetX;
     if (Number.isFinite(ov.offsetY)) entry.offsetY = ov.offsetY;
     if (ov.needsConfirmation === true) entry.needsConfirmation = true;
+
+    // Bake-time downscale, so art drawn at a different resolution (e.g. the high-res
+    // idle frames) is rasterised down to the same pixel density as the other actions
+    // instead of being crushed by nearest-neighbour scaling at runtime.
+    if (Number.isFinite(ov.resize) && ov.resize > 0 && ov.resize !== 1) {
+      if (entry.source !== 'frames') {
+        manifest.warnings.push('resize only supports multi-frame actions: ' + entry.id);
+      } else {
+        for (const f of g.files) {
+          if (!f.w || !f.h) continue;
+          const dw = Math.max(1, Math.round(f.w * ov.resize));
+          const dh = Math.max(1, Math.round(f.h * ov.resize));
+          if (dw === f.w && dh === f.h) continue;
+          try {
+            const img = decodePNG(fs.readFileSync(f.destAbs));
+            fs.writeFileSync(f.destAbs, encodePNG(dw, dh, resizeImage(img, dw, dh)));
+            f.w = dw;
+            f.h = dh;
+          } catch (err) {
+            manifest.warnings.push('resize failed for ' + f.src + ': ' + err.message);
+          }
+        }
+        entry.files = g.files.map((f) => ({ src: f.src, w: f.w, h: f.h }));
+        entry.frameSize = [Math.max(...g.files.map((f) => f.w)), Math.max(...g.files.map((f) => f.h))];
+      }
+    }
 
     manifest.actions.push(entry);
   }

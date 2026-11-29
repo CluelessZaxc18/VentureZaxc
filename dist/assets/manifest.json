@@ -1,8 +1,52 @@
 {
   "version": 1,
-  "generatedAt": "2026-11-28T04:04:25.064Z",
+  "generatedAt": "2026-11-29T02:50:52.835Z",
   "base": "assets",
   "actions": [
+    {
+      "id": "idle",
+      "label": "idle",
+      "weapon": null,
+      "action": "idle",
+      "source": "frames",
+      "files": [
+        {
+          "src": "assets/movements/standing01.png",
+          "w": 236,
+          "h": 314
+        },
+        {
+          "src": "assets/movements/standing02.png",
+          "w": 236,
+          "h": 314
+        },
+        {
+          "src": "assets/movements/standing03.png",
+          "w": 236,
+          "h": 314
+        },
+        {
+          "src": "assets/movements/standing04.png",
+          "w": 236,
+          "h": 314
+        }
+      ],
+      "frameSize": [
+        236,
+        314
+      ],
+      "columns": 4,
+      "rows": 1,
+      "frameCount": 4,
+      "fps": 6,
+      "loop": true,
+      "needsConfirmation": false,
+      "align": "action",
+      "facing": "right",
+      "scale": 1,
+      "offsetX": 8,
+      "offsetY": 0
+    },
     {
       "id": "run",
       "label": "run",

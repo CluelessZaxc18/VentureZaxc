@@ -114,6 +114,47 @@ export function encodePNG(w, h, rgba) {
   ]);
 }
 
+export function resizeImage(img, dw, dh) {
+  const { width: sw, height: sh, data: sd } = img;
+  const out = Buffer.alloc(dw * dh * 4);
+  const xScale = sw / dw;
+  const yScale = sh / dh;
+  for (let dy = 0; dy < dh; dy++) {
+    const sy0 = dy * yScale, sy1 = sy0 + yScale;
+    const yStart = Math.floor(sy0), yEnd = Math.min(sh, Math.ceil(sy1));
+    for (let dx = 0; dx < dw; dx++) {
+      const sx0 = dx * xScale, sx1 = sx0 + xScale;
+      const xStart = Math.floor(sx0), xEnd = Math.min(sw, Math.ceil(sx1));
+      let r = 0, g = 0, b = 0, a = 0, wsum = 0;
+      for (let sy = yStart; sy < yEnd; sy++) {
+        const wy = Math.min(sy + 1, sy1) - Math.max(sy, sy0);
+        if (wy <= 0) continue;
+        for (let sx = xStart; sx < xEnd; sx++) {
+          const wx = Math.min(sx + 1, sx1) - Math.max(sx, sx0);
+          if (wx <= 0) continue;
+          const w = wx * wy;
+          const i = (sy * sw + sx) * 4;
+          const af = sd[i + 3] / 255;
+          r += sd[i] * af * w;
+          g += sd[i + 1] * af * w;
+          b += sd[i + 2] * af * w;
+          a += sd[i + 3] * w;
+          wsum += w;
+        }
+      }
+      const di = (dy * dw + dx) * 4;
+      if (a > 0) {
+        const aw = a / 255;
+        out[di] = Math.round(r / aw);
+        out[di + 1] = Math.round(g / aw);
+        out[di + 2] = Math.round(b / aw);
+      }
+      out[di + 3] = Math.round(a / Math.max(wsum, 1e-6));
+    }
+  }
+  return out;
+}
+
 export function scaleToSquare(img, size, padRatio = 0.08) {
   const inner = Math.round(size * (1 - padRatio * 2));
   const s = Math.min(inner / img.width, inner / img.height);
