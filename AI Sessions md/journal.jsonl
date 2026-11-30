@@ -1,0 +1,10 @@
+{"t":"2026-11-28T10:47","did":"Built v0.1 roam test: Vite+TS+Phaser 4, asset pipeline, 6 rooms, player state machine, touch pads, single-file build","why":"First playable milestone","session":1}
+{"t":"2026-11-28T12:14","did":"Fixed build:single by inlining the title-screen logo; fixed inspector origin, bootGame rename, room-switch clamp","why":"Offline build failed with unresolved local refs and game threw on start","session":2}
+{"t":"2026-11-29T10:31","did":"v1.1 polish pass; attempted Cloudflare Pages deploy, wrangler login timed out","why":"Wanted a phone-testable hosted URL","session":3}
+{"t":"2026-11-29T11:15","did":"Sized high-res idle art with scale 0.434 in assets.override; diagnosed Pages serving repo root instead of dist","why":"Idle frames were 2.3x the movement bbox and would render giant","session":4}
+{"t":"2026-11-29T11:17","did":"Committed 1588c28 Version 1.1 Fixed","why":"Checkpoint before the weapon-art migration","session":4}
+{"t":"2026-11-29T19:15","did":"Migrated attacks to NEW Weapon NA 8-frame sets, added frames.json per-frame anchors, fixed Pages to build npm run build into dist","why":"Old 6-frame attacks replaced; bbox alignment jittered; live site was broken","session":5}
+{"t":"2026-11-30T09:04","did":"Skills experiment left the game broken (skills.ts, skills.json, input/UI/pipeline edits, green-screen keying)","why":"Unfinished feature attempted on top of uncommitted weapon work","session":6}
+{"t":"2026-11-30T11:07","did":"Removed the skills experiment surgically, kept the Nov 29 weapon migration, rebuilt release/VentureZaxc.html","why":"HEAD predated the migration, so a reset would have destroyed it","session":6}
+{"t":"2026-11-30T11:13","did":"Committed 0094e54 Version 1.2","why":"Checkpoint of the restored v1.1 plus weapon migration and new art","session":6}
+{"t":"2026-11-30T11:30","did":"Added HANDOFF.md, AGENTS.md, session index, template and this journal; kept raw session logs as archive","why":"Whole-transcript reads cost 160k-650k tokens per file and invite partial reads","session":6}
