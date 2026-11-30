@@ -6,6 +6,9 @@ import { bodyMetrics, type ActionRuntime, type Manifest } from '../systems/asset
 import { RoomManager } from '../systems/rooms';
 import { Player } from '../entities/player';
 import { Juice } from '../fx/juice';
+import { SkillDummyManager } from '../skills/dummies';
+import { SkillSystem } from '../skills/system';
+import type { SkillId, SkillRuntimeAssets, SkillTarget } from '../skills/types';
 
 interface Arrow {
   r: Phaser.GameObjects.Rectangle;
@@ -37,6 +40,8 @@ export class GameScene extends Phaser.Scene {
   private statT = 0;
   private actions: ActionRuntime[] = [];
   private manifest!: Manifest;
+  private skillSystem: SkillSystem | null = null;
+  private skillDummies: SkillDummyManager | null = null;
   private unsub: (() => void)[] = [];
 
   constructor() {
@@ -53,6 +58,16 @@ export class GameScene extends Phaser.Scene {
     this.fade = this.add.rectangle(VIEW_W / 2, VIEW_H / 2, VIEW_W, VIEW_H, 0x05070a).setDepth(900).setVisible(false).setScrollFactor(0);
     this.unsub.push(bus.on('inspector:open', () => this.openInspector()));
     this.unsub.push(bus.on('weapon:set', (id) => this.setWeapon(id as WeaponId, false)));
+    this.unsub.push(bus.on('skill:fireNow', (id) => {
+      if (this.ready && this.skillSystem) this.skillSystem.fireNow(id as SkillId, this.player.x, this.player.y, this.player.facing);
+    }));
+    this.unsub.push(bus.on('skill:previewImpact', (id) => {
+      if (this.ready && this.skillSystem) this.skillSystem.previewImpact(id as SkillId);
+    }));
+    this.unsub.push(bus.on('tuning', () => {
+      if (!tuning.skillsEnabled) this.skillSystem?.resetAll();
+      this.skillSystem?.emitHud();
+    }));
     this.events.once('shutdown', () => this.cleanup());
     void this.bootGame();
   }
@@ -65,6 +80,20 @@ export class GameScene extends Phaser.Scene {
     this.player.onArrow = (x, y, dir, speed) => this.spawnArrow(x, y, dir, speed);
     this.player.reset(240, this.rooms.groundY);
     this.makeDummy();
+    const skillAssets = this.registry.get('skillAssets') as Map<SkillId, SkillRuntimeAssets> | undefined;
+    if (skillAssets) {
+      this.skillDummies = new SkillDummyManager(this, this.rooms.groundY);
+      this.skillSystem = new SkillSystem(this, skillAssets, this.fx);
+      const sys = this.skillSystem;
+      this.player.castHook = {
+        get isCasting() { return sys.isCasting; },
+        get moveScale() { return sys.activeCastMoveScale; },
+        get cancelableByDash() { return sys.activeCastCancelableByDash; },
+        get lockedFacing() { return sys.lockedFacing; },
+        onDashCancel: () => sys.cancelCast(),
+        getPose: () => sys.getCastPose(),
+      };
+    }
     this.ready = true;
     bus.emit('game:show');
     bus.emit('room', { index: this.rooms.index + 1, total: this.rooms.count });
@@ -160,6 +189,8 @@ export class GameScene extends Phaser.Scene {
           this.player.y = this.rooms.groundY;
           this.player.vy = 0;
           this.placeDummy();
+          this.skillDummies?.setGroundY(this.rooms.groundY);
+          this.skillSystem?.clearProjectiles();
           bus.emit('room', { index: next + 1, total: this.rooms.count });
           this.tweens.add({
             targets: this.fade,
@@ -190,6 +221,10 @@ export class GameScene extends Phaser.Scene {
     this.dummy?.body.destroy();
     this.dummy?.head.destroy();
     this.dummy = null;
+    this.skillSystem?.destroy();
+    this.skillSystem = null;
+    this.skillDummies?.destroy();
+    this.skillDummies = null;
   }
 
   private drawDebug(): void {
@@ -215,6 +250,8 @@ export class GameScene extends Phaser.Scene {
         g.strokeRect(this.dummy.x - this.dummy.w / 2, this.rooms.groundY - this.dummy.h, this.dummy.w, this.dummy.h);
       }
     }
+    this.skillDummies?.drawDebug(g);
+    this.skillSystem?.drawDebug(g);
   }
 
   private emitStats(): void {
@@ -234,7 +271,8 @@ export class GameScene extends Phaser.Scene {
   update(time: number, delta: number): void {
     if (!this.ready) return;
     const raw = Math.min(delta / 1000, 1 / 30);
-    const dt = raw * Math.max(0.05, tuning.gameSpeed);
+    const slow = tuning.skillsEnabled && tuning.skillSlowMo ? 0.35 : 1;
+    const dt = raw * Math.max(0.05, tuning.gameSpeed) * slow;
 
     if (input.consume('weapon1')) this.setWeapon('sword');
     if (input.consume('weapon2')) this.setWeapon('bow');
@@ -261,6 +299,36 @@ export class GameScene extends Phaser.Scene {
     if (!this.fx.frozen) {
       this.player.update(dt, this.rooms.groundY, time / 1000);
       this.rooms.update(dt, this.player.x);
+      if (this.skillDummies || this.skillSystem) {
+        this.skillDummies?.update(dt);
+        const targets: SkillTarget[] = this.skillDummies?.getTargets() ?? [];
+        if (tuning.dummy && this.dummy) {
+          const d = this.dummy;
+          const gY = this.rooms.groundY;
+          targets.push({
+            id: 'legacy_dummy',
+            x: d.x - d.w / 2,
+            y: gY - d.h,
+            w: d.w,
+            h: d.h,
+            alive: true,
+            hit: () => {
+              d.flash = 0.16;
+              d.body.setFillStyle(0xffe3b8);
+              d.head.setFillStyle(0xffe3b8);
+            },
+          });
+        }
+        this.skillSystem?.update(
+          dt,
+          this.player.x,
+          this.player.y,
+          this.player.facing,
+          this.player.metrics.bodyH,
+          this.player.state,
+          targets,
+        );
+      }
     }
     this.fx.update(raw);
     this.updateArrows(dt);

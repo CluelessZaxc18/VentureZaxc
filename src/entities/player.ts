@@ -31,6 +31,15 @@ export interface HitRect {
   h: number;
 }
 
+export interface CastHook {
+  readonly isCasting: boolean;
+  readonly moveScale: number;
+  readonly cancelableByDash: boolean;
+  readonly lockedFacing: number | null;
+  onDashCancel(): void;
+  getPose(): { action: ActionRuntime; frame: FrameInfo } | null;
+}
+
 export class Player {
   scene: Phaser.Scene;
   actions: ActionRuntime[];
@@ -48,6 +57,7 @@ export class Player {
 
   onHit: ((rect: HitRect, damage: number) => void) | null = null;
   onArrow: ((x: number, y: number, dir: number, speed: number) => void) | null = null;
+  castHook: CastHook | null = null;
 
   private runAction: ActionRuntime;
   private jumpAction: ActionRuntime;
@@ -112,6 +122,7 @@ export class Player {
     this.attackT = 0;
     this.usedDouble = false;
     this.airDashUsed = false;
+    this.castHook?.onDashCancel();
   }
 
   get weapon(): WeaponDef {
@@ -234,12 +245,20 @@ export class Player {
     if (input.consume('jump')) this.jumpBuffer = tuning.jumpBuffer;
     const jumpHeld = input.isDown('jump');
 
-    if (input.consume('dash') && this.dashCd <= 0 && this.state !== 'dash') {
-      const canAir = this.onGround || (tuning.airDash && !this.airDashUsed);
-      if (canAir) this.startDash();
+    const casting = Boolean(tuning.skillsEnabled && this.castHook?.isCasting);
+    if (casting && this.castHook?.lockedFacing != null) {
+      this.facing = this.castHook.lockedFacing;
     }
 
-    if (this.state !== 'attack' && this.state !== 'dash' && input.consume('attack')) {
+    if (input.consume('dash') && this.dashCd <= 0 && this.state !== 'dash') {
+      const canAir = this.onGround || (tuning.airDash && !this.airDashUsed);
+      if (canAir && (!casting || this.castHook?.cancelableByDash)) {
+        if (casting) this.castHook?.onDashCancel();
+        this.startDash();
+      }
+    }
+
+    if (this.state !== 'attack' && this.state !== 'dash' && !casting && input.consume('attack')) {
       this.startAttack();
     }
 
@@ -280,13 +299,14 @@ export class Player {
     }
 
     if (this.state !== 'dash') {
-      const moveScale = this.state === 'attack' ? tuning.attackMove : 1;
+      const stillCasting = Boolean(tuning.skillsEnabled && this.castHook?.isCasting);
+      const moveScale = this.state === 'attack' ? tuning.attackMove : stillCasting ? (this.castHook?.moveScale ?? 1) : 1;
       const target = ix * tuning.runSpeed * moveScale;
       const accel = (this.onGround ? tuning.accel : tuning.airAccel) * (this.state === 'attack' ? 0.7 : 1);
       if (ix !== 0) {
         const turning = this.vx !== 0 && Math.sign(target) !== Math.sign(this.vx);
         this.vx = this.approach(this.vx, target, accel * (turning ? 1.9 : 1) * dt);
-        if (this.state !== 'attack') this.facing = ix;
+        if (this.state !== 'attack' && !stillCasting) this.facing = ix;
       } else {
         const decel = this.onGround ? tuning.stopSlide : tuning.airAccel * 0.55;
         this.vx = this.approach(this.vx, 0, decel * dt);
@@ -381,6 +401,13 @@ export class Player {
   }
 
   private animate(dt: number, time: number): void {
+    if (tuning.skillsEnabled && this.castHook?.isCasting) {
+      const pose = this.castHook.getPose();
+      if (pose) {
+        this.renderFrame(pose.frame, pose.action, 0);
+        return;
+      }
+    }
     let action: ActionRuntime = this.runAction;
     let frame: FrameInfo = this.neutral;
     let extraY = 0;

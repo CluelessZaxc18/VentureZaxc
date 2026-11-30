@@ -1,0 +1,1307 @@
+{
+  "version": 1,
+  "generatedAt": "2026-11-30T11:12:45.589Z",
+  "charOnScreenH": 114,
+  "targetProjectileH": 40,
+  "targetImpactH": 137,
+  "sharedCast": false,
+  "skills": [
+    {
+      "id": "skill_1",
+      "number": 1,
+      "cast": {
+        "count": 4,
+        "resizeFactor": 1,
+        "scale": 0.63,
+        "medianBBox": [
+          336,
+          305
+        ],
+        "frames": [
+          {
+            "src": "assets/skills/skill_1_cast_casting_action_skill_1_frame_1.png",
+            "source": "Characters Assets/Casting Actions/Casting Action Skill 1 Frame 1.png",
+            "frame": 1,
+            "w": 384,
+            "h": 1024,
+            "origW": 384,
+            "origH": 1024,
+            "bbox": {
+              "x": 71,
+              "y": 398,
+              "w": 248,
+              "h": 282
+            },
+            "groundGap": 344
+          },
+          {
+            "src": "assets/skills/skill_1_cast_casting_action_skill_1_frame_2.png",
+            "source": "Characters Assets/Casting Actions/Casting Action Skill 1 Frame 2.png",
+            "frame": 2,
+            "w": 384,
+            "h": 1024,
+            "origW": 384,
+            "origH": 1024,
+            "bbox": {
+              "x": 26,
+              "y": 403,
+              "w": 327,
+              "h": 275
+            },
+            "groundGap": 346
+          },
+          {
+            "src": "assets/skills/skill_1_cast_casting_action_skill_1_frame_3.png",
+            "source": "Characters Assets/Casting Actions/Casting Action Skill 1 Frame 3.png",
+            "frame": 3,
+            "w": 384,
+            "h": 1024,
+            "origW": 384,
+            "origH": 1024,
+            "bbox": {
+              "x": 5,
+              "y": 373,
+              "w": 336,
+              "h": 305
+            },
+            "groundGap": 346
+          },
+          {
+            "src": "assets/skills/skill_1_cast_casting_action_skill_1_frame_4.png",
+            "source": "Characters Assets/Casting Actions/Casting Action Skill 1 Frame 4.png",
+            "frame": 4,
+            "w": 384,
+            "h": 1024,
+            "origW": 384,
+            "origH": 1024,
+            "bbox": {
+              "x": 0,
+              "y": 347,
+              "w": 366,
+              "h": 333
+            },
+            "groundGap": 344
+          }
+        ]
+      },
+      "projectile": {
+        "count": 4,
+        "resizeFactor": 0.308,
+        "scale": 1,
+        "medianBBox": [
+          93,
+          41
+        ],
+        "frames": [
+          {
+            "src": "assets/skills/skill_1_projectile_projectile_skill_1_frame_1.png",
+            "source": "Effects/Skill Projectiles/Projectile Skill 1 Frame 1.png",
+            "frame": 1,
+            "w": 123,
+            "h": 79,
+            "origW": 400,
+            "origH": 256,
+            "bbox": {
+              "x": 29,
+              "y": 26,
+              "w": 65,
+              "h": 27
+            },
+            "groundGap": 26
+          },
+          {
+            "src": "assets/skills/skill_1_projectile_projectile_skill_1_frame_2.png",
+            "source": "Effects/Skill Projectiles/Projectile Skill 1 Frame 2.png",
+            "frame": 2,
+            "w": 123,
+            "h": 79,
+            "origW": 400,
+            "origH": 256,
+            "bbox": {
+              "x": 23,
+              "y": 21,
+              "w": 76,
+              "h": 33
+            },
+            "groundGap": 25
+          },
+          {
+            "src": "assets/skills/skill_1_projectile_projectile_skill_1_frame_3.png",
+            "source": "Effects/Skill Projectiles/Projectile Skill 1 Frame 3.png",
+            "frame": 3,
+            "w": 123,
+            "h": 79,
+            "origW": 400,
+            "origH": 256,
+            "bbox": {
+              "x": 15,
+              "y": 19,
+              "w": 93,
+              "h": 41
+            },
+            "groundGap": 19
+          },
+          {
+            "src": "assets/skills/skill_1_projectile_projectile_skill_1_frame_4.png",
+            "source": "Effects/Skill Projectiles/Projectile Skill 1 Frame 4.png",
+            "frame": 4,
+            "w": 123,
+            "h": 79,
+            "origW": 400,
+            "origH": 256,
+            "bbox": {
+              "x": 1,
+              "y": 17,
+              "w": 120,
+              "h": 44
+            },
+            "groundGap": 18
+          }
+        ]
+      },
+      "impact": {
+        "count": 18,
+        "resizeFactor": 1,
+        "scale": 2.14,
+        "medianBBox": [
+          64,
+          64
+        ],
+        "frames": [
+          {
+            "src": "assets/skills/skill_1_impact_skill_1_impact_frame_1.png",
+            "source": "Effects/Skill Impact Effects/Skill 1 Impact Frame 1.png",
+            "frame": 1,
+            "w": 64,
+            "h": 64,
+            "origW": 64,
+            "origH": 64,
+            "bbox": {
+              "x": 0,
+              "y": 0,
+              "w": 64,
+              "h": 64
+            },
+            "groundGap": 0
+          },
+          {
+            "src": "assets/skills/skill_1_impact_skill_1_impact_frame_2.png",
+            "source": "Effects/Skill Impact Effects/Skill 1 Impact Frame 2.png",
+            "frame": 2,
+            "w": 64,
+            "h": 64,
+            "origW": 64,
+            "origH": 64,
+            "bbox": {
+              "x": 0,
+              "y": 0,
+              "w": 64,
+              "h": 64
+            },
+            "groundGap": 0
+          },
+          {
+            "src": "assets/skills/skill_1_impact_skill_1_impact_frame_3.png",
+            "source": "Effects/Skill Impact Effects/Skill 1 Impact Frame 3.png",
+            "frame": 3,
+            "w": 64,
+            "h": 64,
+            "origW": 64,
+            "origH": 64,
+            "bbox": {
+              "x": 0,
+              "y": 0,
+              "w": 64,
+              "h": 64
+            },
+            "groundGap": 0
+          },
+          {
+            "src": "assets/skills/skill_1_impact_skill_1_impact_frame_4.png",
+            "source": "Effects/Skill Impact Effects/Skill 1 Impact Frame 4.png",
+            "frame": 4,
+            "w": 64,
+            "h": 64,
+            "origW": 64,
+            "origH": 64,
+            "bbox": {
+              "x": 1,
+              "y": 1,
+              "w": 62,
+              "h": 62
+            },
+            "groundGap": 1
+          },
+          {
+            "src": "assets/skills/skill_1_impact_skill_1_impact_frame_5.png",
+            "source": "Effects/Skill Impact Effects/Skill 1 Impact Frame 5.png",
+            "frame": 5,
+            "w": 64,
+            "h": 64,
+            "origW": 64,
+            "origH": 64,
+            "bbox": {
+              "x": 3,
+              "y": 3,
+              "w": 58,
+              "h": 58
+            },
+            "groundGap": 3
+          },
+          {
+            "src": "assets/skills/skill_1_impact_skill_1_impact_frame_6.png",
+            "source": "Effects/Skill Impact Effects/Skill 1 Impact Frame 6.png",
+            "frame": 6,
+            "w": 64,
+            "h": 64,
+            "origW": 64,
+            "origH": 64,
+            "bbox": {
+              "x": 4,
+              "y": 4,
+              "w": 56,
+              "h": 56
+            },
+            "groundGap": 4
+          },
+          {
+            "src": "assets/skills/skill_1_impact_skill_1_impact_frame_7.png",
+            "source": "Effects/Skill Impact Effects/Skill 1 Impact Frame 7.png",
+            "frame": 7,
+            "w": 64,
+            "h": 64,
+            "origW": 64,
+            "origH": 64,
+            "bbox": {
+              "x": 2,
+              "y": 2,
+              "w": 60,
+              "h": 60
+            },
+            "groundGap": 2
+          },
+          {
+            "src": "assets/skills/skill_1_impact_skill_1_impact_frame_8.png",
+            "source": "Effects/Skill Impact Effects/Skill 1 Impact Frame 8.png",
+            "frame": 8,
+            "w": 64,
+            "h": 64,
+            "origW": 64,
+            "origH": 64,
+            "bbox": {
+              "x": 1,
+              "y": 1,
+              "w": 62,
+              "h": 62
+            },
+            "groundGap": 1
+          },
+          {
+            "src": "assets/skills/skill_1_impact_skill_1_impact_frame_9.png",
+            "source": "Effects/Skill Impact Effects/Skill 1 Impact Frame 9.png",
+            "frame": 9,
+            "w": 64,
+            "h": 64,
+            "origW": 64,
+            "origH": 64,
+            "bbox": {
+              "x": 0,
+              "y": 0,
+              "w": 64,
+              "h": 64
+            },
+            "groundGap": 0
+          },
+          {
+            "src": "assets/skills/skill_1_impact_skill_1_impact_frame_10.png",
+            "source": "Effects/Skill Impact Effects/Skill 1 Impact Frame 10.png",
+            "frame": 10,
+            "w": 64,
+            "h": 64,
+            "origW": 64,
+            "origH": 64,
+            "bbox": {
+              "x": 0,
+              "y": 0,
+              "w": 64,
+              "h": 64
+            },
+            "groundGap": 0
+          },
+          {
+            "src": "assets/skills/skill_1_impact_skill_1_impact_frame_11.png",
+            "source": "Effects/Skill Impact Effects/Skill 1 Impact Frame 11.png",
+            "frame": 11,
+            "w": 64,
+            "h": 64,
+            "origW": 64,
+            "origH": 64,
+            "bbox": {
+              "x": 0,
+              "y": 0,
+              "w": 64,
+              "h": 64
+            },
+            "groundGap": 0
+          },
+          {
+            "src": "assets/skills/skill_1_impact_skill_1_impact_frame_12.png",
+            "source": "Effects/Skill Impact Effects/Skill 1 Impact Frame 12.png",
+            "frame": 12,
+            "w": 64,
+            "h": 64,
+            "origW": 64,
+            "origH": 64,
+            "bbox": {
+              "x": 0,
+              "y": 0,
+              "w": 64,
+              "h": 64
+            },
+            "groundGap": 0
+          },
+          {
+            "src": "assets/skills/skill_1_impact_skill_1_impact_frame_13.png",
+            "source": "Effects/Skill Impact Effects/Skill 1 Impact Frame 13.png",
+            "frame": 13,
+            "w": 64,
+            "h": 64,
+            "origW": 64,
+            "origH": 64,
+            "bbox": {
+              "x": 0,
+              "y": 0,
+              "w": 64,
+              "h": 64
+            },
+            "groundGap": 0
+          },
+          {
+            "src": "assets/skills/skill_1_impact_skill_1_impact_frame_14.png",
+            "source": "Effects/Skill Impact Effects/Skill 1 Impact Frame 14.png",
+            "frame": 14,
+            "w": 64,
+            "h": 64,
+            "origW": 64,
+            "origH": 64,
+            "bbox": {
+              "x": 0,
+              "y": 0,
+              "w": 64,
+              "h": 64
+            },
+            "groundGap": 0
+          },
+          {
+            "src": "assets/skills/skill_1_impact_skill_1_impact_frame_15.png",
+            "source": "Effects/Skill Impact Effects/Skill 1 Impact Frame 15.png",
+            "frame": 15,
+            "w": 64,
+            "h": 64,
+            "origW": 64,
+            "origH": 64,
+            "bbox": {
+              "x": 0,
+              "y": 0,
+              "w": 64,
+              "h": 64
+            },
+            "groundGap": 0
+          },
+          {
+            "src": "assets/skills/skill_1_impact_skill_1_impact_frame_16.png",
+            "source": "Effects/Skill Impact Effects/Skill 1 Impact Frame 16.png",
+            "frame": 16,
+            "w": 64,
+            "h": 64,
+            "origW": 64,
+            "origH": 64,
+            "bbox": {
+              "x": 0,
+              "y": 0,
+              "w": 64,
+              "h": 64
+            },
+            "groundGap": 0
+          },
+          {
+            "src": "assets/skills/skill_1_impact_skill_1_impact_frame_17.png",
+            "source": "Effects/Skill Impact Effects/Skill 1 Impact Frame 17.png",
+            "frame": 17,
+            "w": 64,
+            "h": 64,
+            "origW": 64,
+            "origH": 64,
+            "bbox": {
+              "x": 0,
+              "y": 0,
+              "w": 64,
+              "h": 64
+            },
+            "groundGap": 0
+          },
+          {
+            "src": "assets/skills/skill_1_impact_skill_1_impact_frame_18.png",
+            "source": "Effects/Skill Impact Effects/Skill 1 Impact Frame 18.png",
+            "frame": 18,
+            "w": 64,
+            "h": 64,
+            "origW": 64,
+            "origH": 64,
+            "bbox": {
+              "x": 3,
+              "y": 3,
+              "w": 58,
+              "h": 58
+            },
+            "groundGap": 3
+          }
+        ]
+      }
+    },
+    {
+      "id": "skill_2",
+      "number": 2,
+      "cast": {
+        "count": 4,
+        "resizeFactor": 1,
+        "scale": 0.63,
+        "medianBBox": [
+          324,
+          268
+        ],
+        "frames": [
+          {
+            "src": "assets/skills/skill_2_cast_casting_action_skill_2_frame_1.png",
+            "source": "Characters Assets/Casting Actions/Casting Action Skill 2 Frame 1.png",
+            "frame": 1,
+            "w": 384,
+            "h": 512,
+            "origW": 384,
+            "origH": 512,
+            "bbox": {
+              "x": 95,
+              "y": 155,
+              "w": 242,
+              "h": 269
+            },
+            "groundGap": 88
+          },
+          {
+            "src": "assets/skills/skill_2_cast_casting_action_skill_2_frame_2.png",
+            "source": "Characters Assets/Casting Actions/Casting Action Skill 2 Frame 2.png",
+            "frame": 2,
+            "w": 384,
+            "h": 512,
+            "origW": 384,
+            "origH": 512,
+            "bbox": {
+              "x": 44,
+              "y": 181,
+              "w": 340,
+              "h": 242
+            },
+            "groundGap": 89
+          },
+          {
+            "src": "assets/skills/skill_2_cast_casting_action_skill_2_frame_3.png",
+            "source": "Characters Assets/Casting Actions/Casting Action Skill 2 Frame 3.png",
+            "frame": 3,
+            "w": 376,
+            "h": 512,
+            "origW": 376,
+            "origH": 512,
+            "bbox": {
+              "x": 25,
+              "y": 184,
+              "w": 314,
+              "h": 239
+            },
+            "groundGap": 89
+          },
+          {
+            "src": "assets/skills/skill_2_cast_casting_action_skill_2_frame_4.png",
+            "source": "Characters Assets/Casting Actions/Casting Action Skill 2 Frame 4.png",
+            "frame": 4,
+            "w": 384,
+            "h": 512,
+            "origW": 384,
+            "origH": 512,
+            "bbox": {
+              "x": 16,
+              "y": 155,
+              "w": 324,
+              "h": 268
+            },
+            "groundGap": 89
+          }
+        ]
+      },
+      "projectile": {
+        "count": 4,
+        "resizeFactor": 0.219,
+        "scale": 1,
+        "medianBBox": [
+          49,
+          41
+        ],
+        "frames": [
+          {
+            "src": "assets/skills/skill_2_projectile_projectile_skill_2_frame_1.png",
+            "source": "Effects/Skill Projectiles/Projectile Skill 2 Frame 1.png",
+            "frame": 1,
+            "w": 88,
+            "h": 56,
+            "origW": 400,
+            "origH": 256,
+            "bbox": {
+              "x": 35,
+              "y": 16,
+              "w": 28,
+              "h": 27
+            },
+            "groundGap": 13
+          },
+          {
+            "src": "assets/skills/skill_2_projectile_projectile_skill_2_frame_2.png",
+            "source": "Effects/Skill Projectiles/Projectile Skill 2 Frame 2.png",
+            "frame": 2,
+            "w": 88,
+            "h": 56,
+            "origW": 400,
+            "origH": 256,
+            "bbox": {
+              "x": 29,
+              "y": 10,
+              "w": 36,
+              "h": 35
+            },
+            "groundGap": 11
+          },
+          {
+            "src": "assets/skills/skill_2_projectile_projectile_skill_2_frame_3.png",
+            "source": "Effects/Skill Projectiles/Projectile Skill 2 Frame 3.png",
+            "frame": 3,
+            "w": 88,
+            "h": 56,
+            "origW": 400,
+            "origH": 256,
+            "bbox": {
+              "x": 24,
+              "y": 7,
+              "w": 49,
+              "h": 41
+            },
+            "groundGap": 8
+          },
+          {
+            "src": "assets/skills/skill_2_projectile_projectile_skill_2_frame_4.png",
+            "source": "Effects/Skill Projectiles/Projectile Skill 2 Frame 4.png",
+            "frame": 4,
+            "w": 88,
+            "h": 56,
+            "origW": 400,
+            "origH": 256,
+            "bbox": {
+              "x": 11,
+              "y": 5,
+              "w": 67,
+              "h": 46
+            },
+            "groundGap": 5
+          }
+        ]
+      },
+      "impact": {
+        "count": 15,
+        "resizeFactor": 1,
+        "scale": 2.85,
+        "medianBBox": [
+          48,
+          48
+        ],
+        "frames": [
+          {
+            "src": "assets/skills/skill_2_impact_skill_2_impact_frame_1.png",
+            "source": "Effects/Skill Impact Effects/Skill 2 Impact Frame 1.png",
+            "frame": 1,
+            "w": 64,
+            "h": 64,
+            "origW": 64,
+            "origH": 64,
+            "bbox": {
+              "x": 8,
+              "y": 8,
+              "w": 48,
+              "h": 48
+            },
+            "groundGap": 8
+          },
+          {
+            "src": "assets/skills/skill_2_impact_skill_2_impact_frame_2.png",
+            "source": "Effects/Skill Impact Effects/Skill 2 Impact Frame 2.png",
+            "frame": 2,
+            "w": 64,
+            "h": 64,
+            "origW": 64,
+            "origH": 64,
+            "bbox": {
+              "x": 8,
+              "y": 8,
+              "w": 48,
+              "h": 48
+            },
+            "groundGap": 8
+          },
+          {
+            "src": "assets/skills/skill_2_impact_skill_2_impact_frame_3.png",
+            "source": "Effects/Skill Impact Effects/Skill 2 Impact Frame 3.png",
+            "frame": 3,
+            "w": 64,
+            "h": 64,
+            "origW": 64,
+            "origH": 64,
+            "bbox": {
+              "x": 8,
+              "y": 8,
+              "w": 48,
+              "h": 48
+            },
+            "groundGap": 8
+          },
+          {
+            "src": "assets/skills/skill_2_impact_skill_2_impact_frame_4.png",
+            "source": "Effects/Skill Impact Effects/Skill 2 Impact Frame 4.png",
+            "frame": 4,
+            "w": 64,
+            "h": 64,
+            "origW": 64,
+            "origH": 64,
+            "bbox": {
+              "x": 8,
+              "y": 8,
+              "w": 48,
+              "h": 48
+            },
+            "groundGap": 8
+          },
+          {
+            "src": "assets/skills/skill_2_impact_skill_2_impact_frame_5.png",
+            "source": "Effects/Skill Impact Effects/Skill 2 Impact Frame 5.png",
+            "frame": 5,
+            "w": 64,
+            "h": 64,
+            "origW": 64,
+            "origH": 64,
+            "bbox": {
+              "x": 8,
+              "y": 8,
+              "w": 48,
+              "h": 48
+            },
+            "groundGap": 8
+          },
+          {
+            "src": "assets/skills/skill_2_impact_skill_2_impact_frame_6.png",
+            "source": "Effects/Skill Impact Effects/Skill 2 Impact Frame 6.png",
+            "frame": 6,
+            "w": 64,
+            "h": 64,
+            "origW": 64,
+            "origH": 64,
+            "bbox": {
+              "x": 8,
+              "y": 8,
+              "w": 48,
+              "h": 48
+            },
+            "groundGap": 8
+          },
+          {
+            "src": "assets/skills/skill_2_impact_skill_2_impact_frame_7.png",
+            "source": "Effects/Skill Impact Effects/Skill 2 Impact Frame 7.png",
+            "frame": 7,
+            "w": 64,
+            "h": 64,
+            "origW": 64,
+            "origH": 64,
+            "bbox": {
+              "x": 8,
+              "y": 8,
+              "w": 48,
+              "h": 48
+            },
+            "groundGap": 8
+          },
+          {
+            "src": "assets/skills/skill_2_impact_skill_2_impact_frame_8.png",
+            "source": "Effects/Skill Impact Effects/Skill 2 Impact Frame 8.png",
+            "frame": 8,
+            "w": 64,
+            "h": 64,
+            "origW": 64,
+            "origH": 64,
+            "bbox": {
+              "x": 8,
+              "y": 8,
+              "w": 48,
+              "h": 48
+            },
+            "groundGap": 8
+          },
+          {
+            "src": "assets/skills/skill_2_impact_skill_2_impact_frame_9.png",
+            "source": "Effects/Skill Impact Effects/Skill 2 Impact Frame 9.png",
+            "frame": 9,
+            "w": 64,
+            "h": 64,
+            "origW": 64,
+            "origH": 64,
+            "bbox": {
+              "x": 8,
+              "y": 8,
+              "w": 48,
+              "h": 48
+            },
+            "groundGap": 8
+          },
+          {
+            "src": "assets/skills/skill_2_impact_skill_2_impact_frame_10.png",
+            "source": "Effects/Skill Impact Effects/Skill 2 Impact Frame 10.png",
+            "frame": 10,
+            "w": 64,
+            "h": 64,
+            "origW": 64,
+            "origH": 64,
+            "bbox": {
+              "x": 8,
+              "y": 8,
+              "w": 48,
+              "h": 48
+            },
+            "groundGap": 8
+          },
+          {
+            "src": "assets/skills/skill_2_impact_skill_2_impact_frame_11.png",
+            "source": "Effects/Skill Impact Effects/Skill 2 Impact Frame 11.png",
+            "frame": 11,
+            "w": 64,
+            "h": 64,
+            "origW": 64,
+            "origH": 64,
+            "bbox": {
+              "x": 8,
+              "y": 8,
+              "w": 48,
+              "h": 48
+            },
+            "groundGap": 8
+          },
+          {
+            "src": "assets/skills/skill_2_impact_skill_2_impact_frame_12.png",
+            "source": "Effects/Skill Impact Effects/Skill 2 Impact Frame 12.png",
+            "frame": 12,
+            "w": 64,
+            "h": 64,
+            "origW": 64,
+            "origH": 64,
+            "bbox": {
+              "x": 8,
+              "y": 8,
+              "w": 48,
+              "h": 48
+            },
+            "groundGap": 8
+          },
+          {
+            "src": "assets/skills/skill_2_impact_skill_2_impact_frame_13.png",
+            "source": "Effects/Skill Impact Effects/Skill 2 Impact Frame 13.png",
+            "frame": 13,
+            "w": 64,
+            "h": 64,
+            "origW": 64,
+            "origH": 64,
+            "bbox": {
+              "x": 8,
+              "y": 8,
+              "w": 48,
+              "h": 48
+            },
+            "groundGap": 8
+          },
+          {
+            "src": "assets/skills/skill_2_impact_skill_2_impact_frame_14.png",
+            "source": "Effects/Skill Impact Effects/Skill 2 Impact Frame 14.png",
+            "frame": 14,
+            "w": 64,
+            "h": 64,
+            "origW": 64,
+            "origH": 64,
+            "bbox": {
+              "x": 8,
+              "y": 8,
+              "w": 48,
+              "h": 48
+            },
+            "groundGap": 8
+          },
+          {
+            "src": "assets/skills/skill_2_impact_skill_2_impact_frame_15.png",
+            "source": "Effects/Skill Impact Effects/Skill 2 Impact Frame 15.png",
+            "frame": 15,
+            "w": 64,
+            "h": 64,
+            "origW": 64,
+            "origH": 64,
+            "bbox": {
+              "x": 8,
+              "y": 8,
+              "w": 48,
+              "h": 48
+            },
+            "groundGap": 8
+          }
+        ]
+      }
+    },
+    {
+      "id": "skill_3",
+      "number": 3,
+      "cast": {
+        "count": 4,
+        "resizeFactor": 1,
+        "scale": 0.63,
+        "medianBBox": [
+          287,
+          275
+        ],
+        "frames": [
+          {
+            "src": "assets/skills/skill_3_cast_casting_action_skill_3_frame_1.png",
+            "source": "Characters Assets/Casting Actions/Casting Action Skill 3 Frame 1.png",
+            "frame": 1,
+            "w": 384,
+            "h": 512,
+            "origW": 384,
+            "origH": 512,
+            "bbox": {
+              "x": 102,
+              "y": 95,
+              "w": 235,
+              "h": 275
+            },
+            "groundGap": 142
+          },
+          {
+            "src": "assets/skills/skill_3_cast_casting_action_skill_3_frame_2.png",
+            "source": "Characters Assets/Casting Actions/Casting Action Skill 3 Frame 2.png",
+            "frame": 2,
+            "w": 384,
+            "h": 512,
+            "origW": 384,
+            "origH": 512,
+            "bbox": {
+              "x": 90,
+              "y": 106,
+              "w": 275,
+              "h": 264
+            },
+            "groundGap": 142
+          },
+          {
+            "src": "assets/skills/skill_3_cast_casting_action_skill_3_frame_3.png",
+            "source": "Characters Assets/Casting Actions/Casting Action Skill 3 Frame 3.png",
+            "frame": 3,
+            "w": 384,
+            "h": 512,
+            "origW": 384,
+            "origH": 512,
+            "bbox": {
+              "x": 65,
+              "y": 102,
+              "w": 287,
+              "h": 257
+            },
+            "groundGap": 153
+          },
+          {
+            "src": "assets/skills/skill_3_cast_casting_action_skill_3_frame_4.png",
+            "source": "Characters Assets/Casting Actions/Casting Action Skill 3 Frame 4.png",
+            "frame": 4,
+            "w": 384,
+            "h": 512,
+            "origW": 384,
+            "origH": 512,
+            "bbox": {
+              "x": 48,
+              "y": 80,
+              "w": 300,
+              "h": 281
+            },
+            "groundGap": 151
+          }
+        ]
+      },
+      "projectile": {
+        "count": 4,
+        "resizeFactor": 0.221,
+        "scale": 1,
+        "medianBBox": [
+          51,
+          42
+        ],
+        "frames": [
+          {
+            "src": "assets/skills/skill_3_projectile_projectile_skill_3_frame_1.png",
+            "source": "Effects/Skill Projectiles/Projectile Skill 3 Frame 1.png",
+            "frame": 1,
+            "w": 88,
+            "h": 57,
+            "origW": 400,
+            "origH": 256,
+            "bbox": {
+              "x": 33,
+              "y": 16,
+              "w": 30,
+              "h": 26
+            },
+            "groundGap": 15
+          },
+          {
+            "src": "assets/skills/skill_3_projectile_projectile_skill_3_frame_2.png",
+            "source": "Effects/Skill Projectiles/Projectile Skill 3 Frame 2.png",
+            "frame": 2,
+            "w": 88,
+            "h": 57,
+            "origW": 400,
+            "origH": 256,
+            "bbox": {
+              "x": 25,
+              "y": 12,
+              "w": 41,
+              "h": 34
+            },
+            "groundGap": 11
+          },
+          {
+            "src": "assets/skills/skill_3_projectile_projectile_skill_3_frame_3.png",
+            "source": "Effects/Skill Projectiles/Projectile Skill 3 Frame 3.png",
+            "frame": 3,
+            "w": 88,
+            "h": 57,
+            "origW": 400,
+            "origH": 256,
+            "bbox": {
+              "x": 21,
+              "y": 7,
+              "w": 51,
+              "h": 42
+            },
+            "groundGap": 8
+          },
+          {
+            "src": "assets/skills/skill_3_projectile_projectile_skill_3_frame_4.png",
+            "source": "Effects/Skill Projectiles/Projectile Skill 3 Frame 4.png",
+            "frame": 4,
+            "w": 88,
+            "h": 57,
+            "origW": 400,
+            "origH": 256,
+            "bbox": {
+              "x": 9,
+              "y": 6,
+              "w": 63,
+              "h": 45
+            },
+            "groundGap": 6
+          }
+        ]
+      },
+      "impact": {
+        "count": 17,
+        "resizeFactor": 1,
+        "scale": 2.69,
+        "medianBBox": [
+          48,
+          51
+        ],
+        "frames": [
+          {
+            "src": "assets/skills/skill_3_impact_skill_3_impact_frame_1.png",
+            "source": "Effects/Skill Impact Effects/Skill 3 Impact Frame 1.png",
+            "frame": 1,
+            "w": 64,
+            "h": 64,
+            "origW": 64,
+            "origH": 64,
+            "bbox": {
+              "x": 16,
+              "y": 19,
+              "w": 32,
+              "h": 27
+            },
+            "groundGap": 18
+          },
+          {
+            "src": "assets/skills/skill_3_impact_skill_3_impact_frame_2.png",
+            "source": "Effects/Skill Impact Effects/Skill 3 Impact Frame 2.png",
+            "frame": 2,
+            "w": 64,
+            "h": 64,
+            "origW": 64,
+            "origH": 64,
+            "bbox": {
+              "x": 15,
+              "y": 14,
+              "w": 34,
+              "h": 37
+            },
+            "groundGap": 13
+          },
+          {
+            "src": "assets/skills/skill_3_impact_skill_3_impact_frame_3.png",
+            "source": "Effects/Skill Impact Effects/Skill 3 Impact Frame 3.png",
+            "frame": 3,
+            "w": 64,
+            "h": 64,
+            "origW": 64,
+            "origH": 64,
+            "bbox": {
+              "x": 14,
+              "y": 13,
+              "w": 37,
+              "h": 39
+            },
+            "groundGap": 12
+          },
+          {
+            "src": "assets/skills/skill_3_impact_skill_3_impact_frame_4.png",
+            "source": "Effects/Skill Impact Effects/Skill 3 Impact Frame 4.png",
+            "frame": 4,
+            "w": 64,
+            "h": 64,
+            "origW": 64,
+            "origH": 64,
+            "bbox": {
+              "x": 12,
+              "y": 12,
+              "w": 41,
+              "h": 40
+            },
+            "groundGap": 12
+          },
+          {
+            "src": "assets/skills/skill_3_impact_skill_3_impact_frame_5.png",
+            "source": "Effects/Skill Impact Effects/Skill 3 Impact Frame 5.png",
+            "frame": 5,
+            "w": 64,
+            "h": 64,
+            "origW": 64,
+            "origH": 64,
+            "bbox": {
+              "x": 10,
+              "y": 11,
+              "w": 44,
+              "h": 42
+            },
+            "groundGap": 11
+          },
+          {
+            "src": "assets/skills/skill_3_impact_skill_3_impact_frame_6.png",
+            "source": "Effects/Skill Impact Effects/Skill 3 Impact Frame 6.png",
+            "frame": 6,
+            "w": 64,
+            "h": 64,
+            "origW": 64,
+            "origH": 64,
+            "bbox": {
+              "x": 9,
+              "y": 9,
+              "w": 46,
+              "h": 46
+            },
+            "groundGap": 9
+          },
+          {
+            "src": "assets/skills/skill_3_impact_skill_3_impact_frame_7.png",
+            "source": "Effects/Skill Impact Effects/Skill 3 Impact Frame 7.png",
+            "frame": 7,
+            "w": 64,
+            "h": 64,
+            "origW": 64,
+            "origH": 64,
+            "bbox": {
+              "x": 9,
+              "y": 8,
+              "w": 46,
+              "h": 49
+            },
+            "groundGap": 7
+          },
+          {
+            "src": "assets/skills/skill_3_impact_skill_3_impact_frame_8.png",
+            "source": "Effects/Skill Impact Effects/Skill 3 Impact Frame 8.png",
+            "frame": 8,
+            "w": 64,
+            "h": 64,
+            "origW": 64,
+            "origH": 64,
+            "bbox": {
+              "x": 8,
+              "y": 7,
+              "w": 48,
+              "h": 50
+            },
+            "groundGap": 7
+          },
+          {
+            "src": "assets/skills/skill_3_impact_skill_3_impact_frame_9.png",
+            "source": "Effects/Skill Impact Effects/Skill 3 Impact Frame 9.png",
+            "frame": 9,
+            "w": 64,
+            "h": 64,
+            "origW": 64,
+            "origH": 64,
+            "bbox": {
+              "x": 8,
+              "y": 7,
+              "w": 48,
+              "h": 51
+            },
+            "groundGap": 6
+          },
+          {
+            "src": "assets/skills/skill_3_impact_skill_3_impact_frame_10.png",
+            "source": "Effects/Skill Impact Effects/Skill 3 Impact Frame 10.png",
+            "frame": 10,
+            "w": 64,
+            "h": 64,
+            "origW": 64,
+            "origH": 64,
+            "bbox": {
+              "x": 7,
+              "y": 6,
+              "w": 49,
+              "h": 52
+            },
+            "groundGap": 6
+          },
+          {
+            "src": "assets/skills/skill_3_impact_skill_3_impact_frame_11.png",
+            "source": "Effects/Skill Impact Effects/Skill 3 Impact Frame 11.png",
+            "frame": 11,
+            "w": 64,
+            "h": 64,
+            "origW": 64,
+            "origH": 64,
+            "bbox": {
+              "x": 7,
+              "y": 6,
+              "w": 49,
+              "h": 53
+            },
+            "groundGap": 5
+          },
+          {
+            "src": "assets/skills/skill_3_impact_skill_3_impact_frame_12.png",
+            "source": "Effects/Skill Impact Effects/Skill 3 Impact Frame 12.png",
+            "frame": 12,
+            "w": 64,
+            "h": 64,
+            "origW": 64,
+            "origH": 64,
+            "bbox": {
+              "x": 7,
+              "y": 6,
+              "w": 50,
+              "h": 53
+            },
+            "groundGap": 5
+          },
+          {
+            "src": "assets/skills/skill_3_impact_skill_3_impact_frame_13.png",
+            "source": "Effects/Skill Impact Effects/Skill 3 Impact Frame 13.png",
+            "frame": 13,
+            "w": 64,
+            "h": 64,
+            "origW": 64,
+            "origH": 64,
+            "bbox": {
+              "x": 7,
+              "y": 6,
+              "w": 50,
+              "h": 53
+            },
+            "groundGap": 5
+          },
+          {
+            "src": "assets/skills/skill_3_impact_skill_3_impact_frame_14.png",
+            "source": "Effects/Skill Impact Effects/Skill 3 Impact Frame 14.png",
+            "frame": 14,
+            "w": 64,
+            "h": 64,
+            "origW": 64,
+            "origH": 64,
+            "bbox": {
+              "x": 7,
+              "y": 5,
+              "w": 50,
+              "h": 55
+            },
+            "groundGap": 4
+          },
+          {
+            "src": "assets/skills/skill_3_impact_skill_3_impact_frame_15.png",
+            "source": "Effects/Skill Impact Effects/Skill 3 Impact Frame 15.png",
+            "frame": 15,
+            "w": 64,
+            "h": 64,
+            "origW": 64,
+            "origH": 64,
+            "bbox": {
+              "x": 7,
+              "y": 5,
+              "w": 51,
+              "h": 55
+            },
+            "groundGap": 4
+          },
+          {
+            "src": "assets/skills/skill_3_impact_skill_3_impact_frame_16.png",
+            "source": "Effects/Skill Impact Effects/Skill 3 Impact Frame 16.png",
+            "frame": 16,
+            "w": 64,
+            "h": 64,
+            "origW": 64,
+            "origH": 64,
+            "bbox": {
+              "x": 7,
+              "y": 6,
+              "w": 51,
+              "h": 54
+            },
+            "groundGap": 4
+          },
+          {
+            "src": "assets/skills/skill_3_impact_skill_3_impact_frame_17.png",
+            "source": "Effects/Skill Impact Effects/Skill 3 Impact Frame 17.png",
+            "frame": 17,
+            "w": 64,
+            "h": 64,
+            "origW": 64,
+            "origH": 64,
+            "bbox": {
+              "x": 6,
+              "y": 6,
+              "w": 52,
+              "h": 52
+            },
+            "groundGap": 6
+          }
+        ]
+      }
+    }
+  ],
+  "unmapped": [],
+  "conflicts": []
+}

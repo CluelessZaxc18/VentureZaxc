@@ -39,6 +39,11 @@ export interface Tuning {
   showRoom: boolean;
   dummy: boolean;
   weapon: WeaponId;
+  skillsEnabled: boolean;
+  unlockAllForTesting: boolean;
+  skillDummies: boolean;
+  skillHitboxes: boolean;
+  skillSlowMo: boolean;
 }
 
 export const DEFAULTS: Tuning = {
@@ -80,6 +85,11 @@ export const DEFAULTS: Tuning = {
   showRoom: true,
   dummy: false,
   weapon: 'sword',
+  skillsEnabled: true,
+  unlockAllForTesting: true,
+  skillDummies: false,
+  skillHitboxes: false,
+  skillSlowMo: false,
 };
 
 const KEY = 'vz.tuning.v2';

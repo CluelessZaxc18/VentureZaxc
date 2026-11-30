@@ -1,0 +1,82 @@
+{
+  "globalCooldown": 0.2,
+  "inputBuffer": 0.15,
+  "maxProjectiles": 32,
+  "projectileScale": 1,
+  "impactScale": 1,
+  "impactDuration": 0.3,
+  "impactSpeed": 1,
+  "projectileFps": 24,
+  "order": ["skill_1", "skill_2", "skill_3"],
+  "skills": {
+    "skill_1": {
+      "id": "skill_1",
+      "name": "Arcane Bolt",
+      "button": "S1",
+      "castTime": 0.18,
+      "cooldown": 0.9,
+      "moveWhileCasting": 0.6,
+      "cancelableByDash": true,
+      "speed": 1000,
+      "lifetime": 1.1,
+      "pierce": 0,
+      "hitInterval": 0.18,
+      "hitboxScale": 0.7,
+      "spawnOffset": { "x": 26, "y": -56 },
+      "damage": 12,
+      "hitStop": 25,
+      "screenShake": 1.6,
+      "visuals": {
+        "cast": { "fps": 22 },
+        "projectile": { "fps": 24, "loopStart": 1, "loopEnd": 3, "scale": 1, "facing": "right" },
+        "impact": { "targetDuration": 0.3, "impactSpeed": 1, "scale": 1 }
+      }
+    },
+    "skill_2": {
+      "id": "skill_2",
+      "name": "Sigil Lance",
+      "button": "S2",
+      "castTime": 0.28,
+      "cooldown": 2.2,
+      "moveWhileCasting": 0.35,
+      "cancelableByDash": true,
+      "speed": 800,
+      "lifetime": 1.5,
+      "pierce": 1,
+      "hitInterval": 0.18,
+      "hitboxScale": 0.7,
+      "spawnOffset": { "x": 28, "y": -58 },
+      "damage": 24,
+      "hitStop": 45,
+      "screenShake": 2.8,
+      "visuals": {
+        "cast": { "fps": 16 },
+        "projectile": { "fps": 24, "loopStart": 1, "loopEnd": 3, "scale": 1, "facing": "right" },
+        "impact": { "targetDuration": 0.3, "impactSpeed": 1, "scale": 1 }
+      }
+    },
+    "skill_3": {
+      "id": "skill_3",
+      "name": "Vortex Orb",
+      "button": "S3",
+      "castTime": 0.45,
+      "cooldown": 4.0,
+      "moveWhileCasting": 0.15,
+      "cancelableByDash": true,
+      "speed": 650,
+      "lifetime": 2.0,
+      "pierce": 3,
+      "hitInterval": 0.22,
+      "hitboxScale": 0.88,
+      "spawnOffset": { "x": 30, "y": -60 },
+      "damage": 42,
+      "hitStop": 75,
+      "screenShake": 4.5,
+      "visuals": {
+        "cast": { "fps": 12 },
+        "projectile": { "fps": 24, "loopStart": 1, "loopEnd": 3, "scale": 1.15, "facing": "right" },
+        "impact": { "targetDuration": 0.3, "impactSpeed": 1, "scale": 1.15 }
+      }
+    }
+  }
+}

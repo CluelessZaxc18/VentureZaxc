@@ -1,8 +1,11 @@
 import type { ActionRuntime, Manifest } from '../systems/assets';
+import type { SkillInspectorItem } from '../skills/inspectorTab';
 import { bus } from '../systems/bus';
 
 export interface InspectorCallbacks {
   onSelect: (id: string) => void;
+  onSelectSkill?: (key: string) => void;
+  onTabChange?: (tab: 'actions' | 'skills') => void;
   onFlip: () => void;
   onClose: () => void;
 }
@@ -19,14 +22,18 @@ export class InspectorPanel {
   private listEl: HTMLElement;
   private infoEl: HTMLElement;
   private actions: ActionRuntime[];
+  private skillItems: SkillInspectorItem[];
   private manifest: Manifest;
   private cb: InspectorCallbacks;
   private rows = new Map<string, HTMLElement>();
   private selectedId = '';
+  private tab: 'actions' | 'skills' = 'actions';
+  private tabBtns = new Map<'actions' | 'skills', HTMLButtonElement>();
 
-  constructor(manifest: Manifest, actions: ActionRuntime[], cb: InspectorCallbacks) {
+  constructor(manifest: Manifest, actions: ActionRuntime[], cb: InspectorCallbacks, skillItems: SkillInspectorItem[] = []) {
     this.manifest = manifest;
     this.actions = actions;
+    this.skillItems = skillItems;
     this.cb = cb;
 
     this.root = document.createElement('div');
@@ -49,8 +56,79 @@ export class InspectorPanel {
     this.listEl = document.createElement('div');
     this.listEl.className = 'insp-list';
 
-    const hasIdle = actions.some((a) => a.action === 'idle');
-    for (const a of actions) {
+    if (this.skillItems.length) {
+      const tabs = document.createElement('div');
+      tabs.className = 'insp-tabs';
+      for (const [id, label] of [['actions', 'ACTIONS'], ['skills', 'SKILLS']] as const) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = label;
+        b.classList.toggle('active', id === this.tab);
+        b.addEventListener('click', () => this.switchTab(id));
+        tabs.appendChild(b);
+        this.tabBtns.set(id, b);
+      }
+      panel.append(head, tabs, this.listEl);
+    } else {
+      panel.append(head, this.listEl);
+    }
+
+    this.renderList();
+
+    this.infoEl = document.createElement('div');
+    this.infoEl.className = 'insp-info';
+
+    const foot = document.createElement('div');
+    foot.className = 'insp-foot';
+    const flip = document.createElement('button');
+    flip.type = 'button';
+    flip.textContent = 'FLIP FACING';
+    flip.addEventListener('click', () => this.cb.onFlip());
+    const copy = document.createElement('button');
+    copy.type = 'button';
+    copy.textContent = 'COPY OVERRIDES';
+    copy.addEventListener('click', () => this.copyOverrides());
+    foot.append(flip, copy);
+
+    panel.append(this.infoEl, foot);
+    this.root.appendChild(panel);
+    document.getElementById('app')?.appendChild(this.root);
+  }
+
+  private switchTab(tab: 'actions' | 'skills'): void {
+    if (this.tab === tab) return;
+    this.tab = tab;
+    for (const [k, b] of this.tabBtns) b.classList.toggle('active', k === tab);
+    this.renderList();
+    this.cb.onTabChange?.(tab);
+    if (tab === 'skills' && this.skillItems[0]) this.cb.onSelectSkill?.(this.skillItems[0].key);
+    if (tab === 'actions' && this.actions[0]) this.cb.onSelect(this.actions[0].id);
+  }
+
+  private renderList(): void {
+    this.listEl.innerHTML = '';
+    this.rows.clear();
+    if (this.tab === 'skills') {
+      for (const s of this.skillItems) {
+        const row = document.createElement('button');
+        row.type = 'button';
+        row.className = 'insp-row';
+        row.dataset.id = s.key;
+        const name = document.createElement('div');
+        name.textContent = s.label;
+        const meta = document.createElement('div');
+        meta.className = 'meta';
+        meta.textContent = `${s.sizeText} · ${s.count}f @ ${s.fps}fps · scale ${s.scale}`;
+        row.append(name, meta);
+        row.addEventListener('click', () => this.cb.onSelectSkill?.(s.key));
+        this.listEl.appendChild(row);
+        this.rows.set(s.key, row);
+      }
+      return;
+    }
+
+    const hasIdle = this.actions.some((a) => a.action === 'idle');
+    for (const a of this.actions) {
       const row = document.createElement('button');
       row.type = 'button';
       row.className = 'insp-row';
@@ -68,12 +146,12 @@ export class InspectorPanel {
       this.rows.set(a.id, row);
     }
 
-    if (manifest.unmapped.length) {
+    if (this.manifest.unmapped.length) {
       const sec = document.createElement('div');
       sec.className = 'dbg-sec';
-      sec.textContent = `UNMAPPED (${manifest.unmapped.length})`;
+      sec.textContent = `UNMAPPED (${this.manifest.unmapped.length})`;
       this.listEl.appendChild(sec);
-      for (const u of manifest.unmapped) {
+      for (const u of this.manifest.unmapped) {
         const row = document.createElement('div');
         row.className = 'insp-row';
         const n = document.createElement('div');
@@ -85,25 +163,19 @@ export class InspectorPanel {
         this.listEl.appendChild(row);
       }
     }
+  }
 
-    this.infoEl = document.createElement('div');
-    this.infoEl.className = 'insp-info';
-
-    const foot = document.createElement('div');
-    foot.className = 'insp-foot';
-    const flip = document.createElement('button');
-    flip.type = 'button';
-    flip.textContent = 'FLIP FACING';
-    flip.addEventListener('click', () => this.cb.onFlip());
-    const copy = document.createElement('button');
-    copy.type = 'button';
-    copy.textContent = 'COPY OVERRIDES';
-    copy.addEventListener('click', () => this.copyOverrides());
-    foot.append(flip, copy);
-
-    panel.append(head, this.listEl, this.infoEl, foot);
-    this.root.appendChild(panel);
-    document.getElementById('app')?.appendChild(this.root);
+  setActiveSkill(key: string): void {
+    this.selectedId = key;
+    for (const [rid, row] of this.rows) row.classList.toggle('active', rid === key);
+    const s = this.skillItems.find((x) => x.key === key);
+    this.infoEl.innerHTML = '';
+    if (!s) return;
+    for (const line of [`id: ${s.skillId} (${s.kind})`, `frames: ${s.count} · ${s.sizeText} · ${s.fps} fps · scale ${s.scale}`]) {
+      const d = document.createElement('div');
+      d.textContent = line;
+      this.infoEl.appendChild(d);
+    }
   }
 
   setActive(id: string): void {

@@ -6,6 +6,9 @@
     { "id": "right", "label": "", "action": "right", "group": "move", "icon": "right" },
     { "id": "dash", "label": "DASH", "action": "dash", "group": "act", "icon": "dash" },
     { "id": "jump", "label": "JUMP", "action": "jump", "group": "act", "icon": "jump" },
-    { "id": "attack", "label": "ATK", "action": "attack", "group": "act", "icon": "attack" }
+    { "id": "attack", "label": "ATK", "action": "attack", "group": "act", "icon": "attack" },
+    { "id": "skill_1", "label": "S1", "action": "skill1", "group": "act", "icon": "skill_1" },
+    { "id": "skill_2", "label": "S2", "action": "skill2", "group": "act", "icon": "skill_2" },
+    { "id": "skill_3", "label": "S3", "action": "skill3", "group": "act", "icon": "skill_3" }
   ]
 }

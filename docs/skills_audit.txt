@@ -1,0 +1,12 @@
+Nov 30 skills experiment (Session 6 revert audit)
+Touched new: src/systems/skills.ts, config/skills.json (plus temp .tmp-* test files).
+Touched existing: src/entities/player.ts, src/scenes/GameScene.ts, src/systems/input.ts,
+  src/ui/dom.ts, src/styles.css, config/controls.json, config/assets.override.json,
+  tools/prepare-assets.mjs, index.html, package.json, README.md.
+Why it broke the game:
+1. Unfinished skill state, input, UI, and green-screen keying were mixed directly into
+   core files on top of uncommitted Nov 29 weapon-migration work with no feature flag.
+2. prepare-assets.mjs matched the "cast" token in Casting Actions into generic attack
+   until Casting Actions was added to SKIP.
+3. assets.override.json got a duplicate polearm entry and broken pipeline plumbing.
+Lesson: keep new skill code in src/skills/ behind skillsEnabled, and keep its asset script separate.

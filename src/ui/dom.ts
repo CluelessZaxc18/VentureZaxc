@@ -2,6 +2,8 @@ import Phaser from 'phaser';
 import controlsJson from '../../config/controls.json';
 import weaponsJson from '../../config/weapons.json';
 import { resetTuning, saveTuning, tuning, type Tuning, type WeaponId } from '../config/tuning';
+import { buildSkillsDebugSection, SKILL_ICONS, SkillHudOverlay } from '../skills/ui';
+import type { SkillId } from '../skills/types';
 import { input, type Action } from '../systems/input';
 import { bus } from '../systems/bus';
 import type { Manifest } from '../systems/assets';
@@ -33,6 +35,7 @@ const ICONS: Record<string, string> = {
   jump: `${SVG_OPEN}<path d="M12 20V5M5 12l7-7 7 7"/></svg>`,
   dash: `${SVG_OPEN}<path d="M3 7h7M3 12h11M3 17h7M15 8l4 4-4 4"/></svg>`,
   attack: `${SVG_OPEN}<path d="M20 4l-1.2 4.6L11 16l-3-3 7.4-7.8L20 4z"/><path d="M4 13.5l6.5 6.5M8.5 15.5 3 21"/></svg>`,
+  ...SKILL_ICONS,
 };
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string): HTMLElementTagNameMap[K] {
@@ -61,6 +64,7 @@ export class UI {
   private gameActive = false;
   private toastTimer = 0;
   private lastTap = new Map<string, number>();
+  private skillHud = new SkillHudOverlay();
   private unsub: (() => void)[] = [];
 
   constructor(game: Phaser.Game) {
@@ -95,6 +99,7 @@ export class UI {
     this.unsub.push(bus.on('weapon:changed', (d) => this.highlightWeapon(String(d))));
     this.unsub.push(bus.on('inspector:show', () => this.setInspectorMode(true)));
     this.unsub.push(bus.on('inspector:hide', () => this.setInspectorMode(false)));
+    this.skillHud.bind();
     this.unsub.push(
       bus.on('tuning', () => {
         this.roomEl.classList.toggle('show', this.gameActive && tuning.showRoom);
@@ -239,6 +244,9 @@ export class UI {
       face.append(glyph, el('span', 'vz-label', b.label));
       btn.appendChild(face);
       (b.group === 'move' ? padMove : padAct).appendChild(btn);
+      if (b.id === 'skill_1' || b.id === 'skill_2' || b.id === 'skill_3') {
+        this.skillHud.registerButton(b.id as SkillId, btn);
+      }
       this.btnList.push({ el: btn, cfg: b });
       this.bindButton(btn, b);
     }
@@ -393,6 +401,8 @@ export class UI {
       this.weaponBtns.set(id, b);
     }
     root.appendChild(wgrid);
+
+    buildSkillsDebugSection(root, (m) => this.toast(m), () => this.buildDebug());
 
     sec('TOOLS');
     const insp = el('button', 'dbg-btn', 'OPEN ASSET INSPECTOR');

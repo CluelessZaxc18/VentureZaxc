@@ -1,6 +1,8 @@
 import Phaser from 'phaser';
 import { bus } from '../systems/bus';
 import type { ActionRuntime, FrameInfo, Manifest } from '../systems/assets';
+import { buildSkillInspectorItems, renderSkillInspectorFrame, type SkillInspectorItem } from '../skills/inspectorTab';
+import type { SkillId, SkillRuntimeAssets, SkillsManifest } from '../skills/types';
 import { InspectorPanel } from '../ui/inspector';
 
 const VIEW_W = 960;
@@ -11,6 +13,9 @@ export class InspectorScene extends Phaser.Scene {
   private manifest!: Manifest;
   private actions: ActionRuntime[] = [];
   private selected: ActionRuntime | null = null;
+  private skillItems: SkillInspectorItem[] = [];
+  private selectedSkill: SkillInspectorItem | null = null;
+  private tab: 'actions' | 'skills' = 'actions';
   private sprite: Phaser.GameObjects.Image | null = null;
   private gridG!: Phaser.GameObjects.Graphics;
   private overlay!: Phaser.GameObjects.Graphics;
@@ -48,13 +53,27 @@ export class InspectorScene extends Phaser.Scene {
       .setDepth(6);
     this.sprite = this.add.image(this.cx, this.baseY, '__DEFAULT').setOrigin(0.5, 1).setDepth(5).setVisible(false);
 
-    this.panel = new InspectorPanel(this.manifest, this.actions, {
-      onSelect: (id) => this.select(id),
-      onFlip: () => {
-        this.facingLeft = !this.facingLeft;
+    const skillsManifest = (this.registry.get('skillsManifest') as SkillsManifest | null) ?? null;
+    const skillAssets = (this.registry.get('skillAssets') as Map<SkillId, SkillRuntimeAssets> | undefined) ?? null;
+    this.skillItems = buildSkillInspectorItems(skillsManifest, skillAssets);
+
+    this.panel = new InspectorPanel(
+      this.manifest,
+      this.actions,
+      {
+        onSelect: (id) => this.select(id),
+        onSelectSkill: (key) => this.selectSkill(key),
+        onTabChange: (tab) => {
+          this.tab = tab;
+          this.t = 0;
+        },
+        onFlip: () => {
+          this.facingLeft = !this.facingLeft;
+        },
+        onClose: () => this.close(),
       },
-      onClose: () => this.close(),
-    });
+      this.skillItems,
+    );
 
     const preferred = this.actions.find((a) => a.action === 'run' && !a.weapon) ?? this.actions[0];
     if (preferred) this.select(preferred.id);
@@ -86,6 +105,14 @@ export class InspectorScene extends Phaser.Scene {
     this.panel?.setActive(id);
   }
 
+  private selectSkill(key: string): void {
+    const s = this.skillItems.find((x) => x.key === key);
+    if (!s) return;
+    this.selectedSkill = s;
+    this.t = 0;
+    this.panel?.setActiveSkill(key);
+  }
+
   private previewScale(a: ActionRuntime): number {
     let mw = 1, mh = 1;
     for (const f of a.frames) {
@@ -100,10 +127,16 @@ export class InspectorScene extends Phaser.Scene {
   }
 
   update(_time: number, delta: number): void {
-    if (!this.selected || !this.sprite) return;
-    const a = this.selected;
+    if (!this.sprite) return;
     const dt = Math.min(delta / 1000, 0.1);
     this.t += dt;
+    if (this.tab === 'skills' && this.selectedSkill) {
+      renderSkillInspectorFrame(this.selectedSkill, this.t, this.facingLeft, this.cx, this.baseY, this.sprite, this.overlay, this.label);
+      return;
+    }
+    if (!this.selected) return;
+    this.sprite.setOrigin(0.5, 1);
+    const a = this.selected;
     const n = a.frames.length;
     const idx = Math.floor(this.t * a.fps) % n;
     const f = a.frames[idx];

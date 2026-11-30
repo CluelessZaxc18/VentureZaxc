@@ -9,7 +9,10 @@ export type Action =
   | 'weapon1'
   | 'weapon2'
   | 'weapon3'
-  | 'weapon4';
+  | 'weapon4'
+  | 'skill1'
+  | 'skill2'
+  | 'skill3';
 
 const KEYMAP: Record<string, Action> = {
   KeyA: 'left',
@@ -28,6 +31,9 @@ const KEYMAP: Record<string, Action> = {
   Digit2: 'weapon2',
   Digit3: 'weapon3',
   Digit4: 'weapon4',
+  KeyU: 'skill1',
+  KeyI: 'skill2',
+  KeyO: 'skill3',
   Backquote: 'debug',
 };
 

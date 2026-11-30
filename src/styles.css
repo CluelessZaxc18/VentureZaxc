@@ -647,3 +647,135 @@ body {
     width: 62vw;
   }
 }
+
+.vz-act .vz-btn.vz-skill {
+  position: absolute;
+  width: calc(var(--btn) * 0.78);
+  height: calc(var(--btn) * 0.78);
+  margin: 0;
+}
+
+.vz-act .vz-btn.vz-skill[data-action='skill1'] {
+  right: calc(var(--btn) * 2.95);
+  bottom: calc(var(--btn) * 1.15);
+}
+
+.vz-act .vz-btn.vz-skill[data-action='skill2'] {
+  right: calc(var(--btn) * 1.98);
+  bottom: calc(var(--btn) * 1.48);
+}
+
+.vz-act .vz-btn.vz-skill[data-action='skill3'] {
+  right: calc(var(--btn) * 0.96);
+  bottom: calc(var(--btn) * 1.56);
+}
+
+.vz-skill .vz-face {
+  position: relative;
+  overflow: hidden;
+}
+
+.vz-cd-sweep {
+  position: absolute;
+  inset: 0;
+  display: none;
+  pointer-events: none;
+  background: conic-gradient(rgba(4, 10, 16, 0.78) calc(var(--p, 0) * 360deg), transparent 0deg);
+}
+
+.vz-cd-txt {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: calc(var(--btn) * 0.21);
+  font-weight: 700;
+  color: #fff3cf;
+  text-shadow: 0 1px 3px #000;
+  pointer-events: none;
+}
+
+@keyframes vzReadyPulse {
+  0%,
+  100% {
+    filter: drop-shadow(0 4px 7px rgba(0, 0, 0, 0.6)) drop-shadow(0 0 6px rgba(127, 227, 255, 0.35));
+  }
+  50% {
+    filter: drop-shadow(0 4px 7px rgba(0, 0, 0, 0.6)) drop-shadow(0 0 11px rgba(127, 227, 255, 0.72));
+  }
+}
+
+.vz-btn.vz-skill.sk-ready {
+  animation: vzReadyPulse 1.8s ease-in-out infinite;
+}
+
+.vz-btn.vz-skill.sk-casting {
+  filter: drop-shadow(0 0 12px rgba(255, 220, 130, 0.95)) brightness(1.22);
+}
+
+.vz-btn.vz-skill.sk-cooldown,
+.vz-btn.vz-skill.sk-blocked {
+  opacity: 0.72;
+  filter: saturate(0.55) brightness(0.82);
+}
+
+.dbg-sk-tabs {
+  grid-template-columns: repeat(3, 1fr);
+  margin-bottom: 4px;
+}
+
+.dbg-sk-tabs .dbg-btn.active {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: rgba(35, 85, 110, 0.5);
+}
+
+.dbg-step {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.dbg-step-btn {
+  width: 22px;
+  height: 20px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: rgba(20, 34, 46, 0.8);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+  line-height: 1;
+}
+
+.dbg-step output {
+  min-width: 38px;
+  text-align: center;
+  font-size: 11px;
+}
+
+#inspector .insp-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--line);
+}
+
+#inspector .insp-tabs button {
+  flex: 1;
+  border: 1px solid var(--line);
+  background: rgba(16, 28, 38, 0.7);
+  color: var(--dim);
+  font: inherit;
+  font-size: 10px;
+  padding: 4px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+#inspector .insp-tabs button.active {
+  border-color: var(--accent);
+  color: var(--ink);
+  background: rgba(40, 90, 115, 0.5);
+}

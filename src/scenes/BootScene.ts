@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { allActionFiles, buildActions, ensureImages, loadManifest, roomKey } from '../systems/assets';
+import { allSkillFiles, buildSkillAssets, loadSkillsManifest } from '../skills/assets';
 import { bus } from '../systems/bus';
 
 export class BootScene extends Phaser.Scene {
@@ -13,17 +14,20 @@ export class BootScene extends Phaser.Scene {
 
   private async boot(): Promise<void> {
     try {
-      const manifest = await loadManifest();
+      const [manifest, skillsManifest] = await Promise.all([loadManifest(), loadSkillsManifest()]);
       this.registry.set('manifest', manifest);
+      this.registry.set('skillsManifest', skillsManifest);
       bus.emit('manifest', manifest);
 
       const items = allActionFiles(manifest);
+      if (skillsManifest) items.push(...allSkillFiles(skillsManifest));
       if (manifest.logo) items.push({ key: 'vz:logo', url: manifest.logo.src });
       if (manifest.backgrounds[0]) items.push({ key: roomKey(0), url: manifest.backgrounds[0].src });
       if (manifest.backgrounds[1]) items.push({ key: roomKey(1), url: manifest.backgrounds[1].src });
 
       await ensureImages(this, items);
       this.registry.set('actions', buildActions(this, manifest));
+      if (skillsManifest) this.registry.set('skillAssets', buildSkillAssets(this, skillsManifest));
       this.makeFxTextures();
 
       const params = new URLSearchParams(location.search);

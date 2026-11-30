@@ -47,7 +47,19 @@ function main() {
   (manifest.icons || []).forEach((i) => inlineSrc(i));
 
   const manifestJson = JSON.stringify(manifest).replace(/</g, '\\u003c');
-  const inject = '<script>window.__VZ_MANIFEST__=' + manifestJson + ';</script>';
+  let inject = '<script>window.__VZ_MANIFEST__=' + manifestJson + ';</script>';
+
+  const skillsManifestPath = path.join(DIST, 'assets', 'skills_manifest.json');
+  if (fs.existsSync(skillsManifestPath)) {
+    const sm = JSON.parse(fs.readFileSync(skillsManifestPath, 'utf8'));
+    (sm.skills || []).forEach((s) => {
+      ['cast', 'projectile', 'impact'].forEach((k) => {
+        (s[k]?.frames || []).forEach((f) => inlineSrc(f));
+      });
+    });
+    const smJson = JSON.stringify(sm).replace(/</g, '\\u003c');
+    inject += '\n<script>window.__VZ_SKILLS_MANIFEST__=' + smJson + ';</script>';
+  }
 
   let css = '';
   let js = '';

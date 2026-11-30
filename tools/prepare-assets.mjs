@@ -5,7 +5,7 @@ import { readPNGSize, decodePNG, encodePNG, resizeImage, scaleToSquare } from '.
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, 'public', 'assets');
-const SKIP = new Set(['node_modules', '.git', 'public', 'src', 'tools', 'config', 'dist', 'dist-single', 'release', 'frames_clean', 'Casting Actions', '.opencode', '.vscode', '.idea']);
+const SKIP = new Set(['node_modules', '.git', 'public', 'src', 'tools', 'config', 'dist', 'dist-single', 'release', 'build', 'frames_clean', 'Casting Actions', 'Skill Projectiles', 'Skill Impact Effects', '.opencode', '.vscode', '.idea']);
 
 const norm = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '') || 'file';
 const nat = (a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' });

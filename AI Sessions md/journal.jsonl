@@ -8,3 +8,4 @@
 {"t":"2026-11-30T11:07","did":"Removed the skills experiment surgically, kept the Nov 29 weapon migration, rebuilt release/VentureZaxc.html","why":"HEAD predated the migration, so a reset would have destroyed it","session":6}
 {"t":"2026-11-30T11:13","did":"Committed 0094e54 Version 1.2","why":"Checkpoint of the restored v1.1 plus weapon migration and new art","session":6}
 {"t":"2026-11-30T11:30","did":"Added HANDOFF.md, AGENTS.md, session index, template and this journal; kept raw session logs as archive","why":"Whole-transcript reads cost 160k-650k tokens per file and invite partial reads","session":6}
+{"t":"2026-11-30T19:12","did":"Added additive skill system in src/skills/, config/skills.json, and tools/prepare-skill-assets.mjs behind tuning.skillsEnabled","why":"Wire Casting Actions, chroma-keyed Projectiles, and Impact Effects cleanly with Inspector, HUD arc, and 3-dummy test setup","session":7}
