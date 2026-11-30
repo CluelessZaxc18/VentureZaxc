@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-11-29T02:50:52.835Z",
+  "generatedAt": "2026-11-30T03:06:56.914Z",
   "base": "assets",
   "actions": [
     {
@@ -247,49 +247,75 @@
       "source": "frames",
       "files": [
         {
-          "src": "assets/characters_assets/bow_animation_frame1.png",
-          "w": 256,
-          "h": 256
+          "src": "assets/characters_assets/new_weapon_na/bow_attack_01.png",
+          "w": 123,
+          "h": 125,
+          "anchorBottom": 1,
+          "anchorX": 61.5
         },
         {
-          "src": "assets/characters_assets/bow_animation_frame2.png",
-          "w": 256,
-          "h": 256
+          "src": "assets/characters_assets/new_weapon_na/bow_attack_02.png",
+          "w": 116,
+          "h": 123,
+          "anchorBottom": 1,
+          "anchorX": 59.5
         },
         {
-          "src": "assets/characters_assets/bow_animation_frame3.png",
-          "w": 256,
-          "h": 256
+          "src": "assets/characters_assets/new_weapon_na/bow_attack_03.png",
+          "w": 158,
+          "h": 125,
+          "anchorBottom": 1,
+          "anchorX": 79
         },
         {
-          "src": "assets/characters_assets/bow_animation_frame4.png",
-          "w": 237,
-          "h": 224
+          "src": "assets/characters_assets/new_weapon_na/bow_attack_04.png",
+          "w": 169,
+          "h": 119,
+          "anchorBottom": 5,
+          "anchorX": 58.5
         },
         {
-          "src": "assets/characters_assets/bow_animation_frame5.png",
-          "w": 272,
-          "h": 217
+          "src": "assets/characters_assets/new_weapon_na/bow_attack_05.png",
+          "w": 208,
+          "h": 125,
+          "anchorBottom": 1,
+          "anchorX": 88.5
         },
         {
-          "src": "assets/characters_assets/bow_animation_frame6.png",
-          "w": 210,
-          "h": 216
+          "src": "assets/characters_assets/new_weapon_na/bow_attack_06.png",
+          "w": 153,
+          "h": 132,
+          "anchorBottom": 1,
+          "anchorX": 80
+        },
+        {
+          "src": "assets/characters_assets/new_weapon_na/bow_attack_07.png",
+          "w": 127,
+          "h": 126,
+          "anchorBottom": 1,
+          "anchorX": 63.5
+        },
+        {
+          "src": "assets/characters_assets/new_weapon_na/bow_attack_08.png",
+          "w": 122,
+          "h": 118,
+          "anchorBottom": 1,
+          "anchorX": 61
         }
       ],
       "frameSize": [
-        272,
-        256
+        208,
+        132
       ],
-      "columns": 6,
+      "columns": 8,
       "rows": 1,
-      "frameCount": 6,
-      "fps": 15,
+      "frameCount": 8,
+      "fps": 20,
       "loop": false,
       "needsConfirmation": false,
       "align": "action",
       "facing": "right",
-      "scale": 1,
+      "scale": 1.43,
       "offsetX": 0,
       "offsetY": 0
     },
@@ -301,49 +327,75 @@
       "source": "frames",
       "files": [
         {
-          "src": "assets/characters_assets/claymore_animation_frame1.png",
-          "w": 256,
-          "h": 256
+          "src": "assets/characters_assets/new_weapon_na/claymore_attack_01.png",
+          "w": 152,
+          "h": 130,
+          "anchorBottom": 1,
+          "anchorX": 76
         },
         {
-          "src": "assets/characters_assets/claymore_animation_frame2.png",
-          "w": 256,
-          "h": 256
+          "src": "assets/characters_assets/new_weapon_na/claymore_attack_02.png",
+          "w": 182,
+          "h": 118,
+          "anchorBottom": 1,
+          "anchorX": 91
         },
         {
-          "src": "assets/characters_assets/claymore_animation_frame3.png",
-          "w": 256,
-          "h": 256
+          "src": "assets/characters_assets/new_weapon_na/claymore_attack_03.png",
+          "w": 141,
+          "h": 149,
+          "anchorBottom": 1,
+          "anchorX": 71.5
         },
         {
-          "src": "assets/characters_assets/claymore_animation_frame4.png",
-          "w": 288,
-          "h": 245
+          "src": "assets/characters_assets/new_weapon_na/claymore_attack_04.png",
+          "w": 122,
+          "h": 186,
+          "anchorBottom": 1,
+          "anchorX": 61
         },
         {
-          "src": "assets/characters_assets/claymore_animation_frame5.png",
-          "w": 230,
-          "h": 237
+          "src": "assets/characters_assets/new_weapon_na/claymore_attack_05.png",
+          "w": 195,
+          "h": 171,
+          "anchorBottom": 1,
+          "anchorX": 97.5
         },
         {
-          "src": "assets/characters_assets/claymore_animation_frame6.png",
-          "w": 256,
-          "h": 256
+          "src": "assets/characters_assets/new_weapon_na/claymore_attack_06.png",
+          "w": 195,
+          "h": 159,
+          "anchorBottom": 1,
+          "anchorX": 97.5
+        },
+        {
+          "src": "assets/characters_assets/new_weapon_na/claymore_attack_07.png",
+          "w": 209,
+          "h": 120,
+          "anchorBottom": 1,
+          "anchorX": 104.5
+        },
+        {
+          "src": "assets/characters_assets/new_weapon_na/claymore_attack_08.png",
+          "w": 142,
+          "h": 126,
+          "anchorBottom": 2,
+          "anchorX": 71
         }
       ],
       "frameSize": [
-        288,
-        256
+        209,
+        186
       ],
-      "columns": 6,
+      "columns": 8,
       "rows": 1,
-      "frameCount": 6,
-      "fps": 15,
+      "frameCount": 8,
+      "fps": 20,
       "loop": false,
       "needsConfirmation": false,
       "align": "action",
       "facing": "right",
-      "scale": 1,
+      "scale": 1.43,
       "offsetX": 0,
       "offsetY": 0
     },
@@ -355,49 +407,75 @@
       "source": "frames",
       "files": [
         {
-          "src": "assets/characters_assets/polearm_animation_frame1.png",
-          "w": 256,
-          "h": 256
+          "src": "assets/characters_assets/new_weapon_na/polearm_attack_01.png",
+          "w": 140,
+          "h": 171,
+          "anchorBottom": 1,
+          "anchorX": 70
         },
         {
-          "src": "assets/characters_assets/polearm_animation_frame2.png",
-          "w": 256,
-          "h": 256
+          "src": "assets/characters_assets/new_weapon_na/polearm_attack_02.png",
+          "w": 162,
+          "h": 127,
+          "anchorBottom": 3,
+          "anchorX": 81
         },
         {
-          "src": "assets/characters_assets/polearm_animation_frame3.png",
-          "w": 256,
-          "h": 256
+          "src": "assets/characters_assets/new_weapon_na/polearm_attack_03.png",
+          "w": 170,
+          "h": 122,
+          "anchorBottom": 1,
+          "anchorX": 85
         },
         {
-          "src": "assets/characters_assets/polearm_animation_frame4.png",
-          "w": 256,
-          "h": 256
+          "src": "assets/characters_assets/new_weapon_na/polearm_attack_04.png",
+          "w": 136,
+          "h": 177,
+          "anchorBottom": 1,
+          "anchorX": 68
         },
         {
-          "src": "assets/characters_assets/polearm_animation_frame5.png",
-          "w": 275,
-          "h": 202
+          "src": "assets/characters_assets/new_weapon_na/polearm_attack_05.png",
+          "w": 191,
+          "h": 162,
+          "anchorBottom": 1,
+          "anchorX": 95.5
         },
         {
-          "src": "assets/characters_assets/polearm_animation_frame6.png",
-          "w": 184,
-          "h": 201
+          "src": "assets/characters_assets/new_weapon_na/polearm_attack_06.png",
+          "w": 182,
+          "h": 148,
+          "anchorBottom": 1,
+          "anchorX": 91
+        },
+        {
+          "src": "assets/characters_assets/new_weapon_na/polearm_attack_07.png",
+          "w": 175,
+          "h": 112,
+          "anchorBottom": 1,
+          "anchorX": 87.5
+        },
+        {
+          "src": "assets/characters_assets/new_weapon_na/polearm_attack_08.png",
+          "w": 149,
+          "h": 176,
+          "anchorBottom": 4,
+          "anchorX": 74.5
         }
       ],
       "frameSize": [
-        275,
-        256
+        191,
+        177
       ],
-      "columns": 6,
+      "columns": 8,
       "rows": 1,
-      "frameCount": 6,
-      "fps": 15,
+      "frameCount": 8,
+      "fps": 20,
       "loop": false,
       "needsConfirmation": false,
       "align": "action",
       "facing": "right",
-      "scale": 1,
+      "scale": 1.43,
       "offsetX": 0,
       "offsetY": 0
     },
@@ -409,49 +487,75 @@
       "source": "frames",
       "files": [
         {
-          "src": "assets/characters_assets/sword_animation_frame1.png",
-          "w": 256,
-          "h": 256
+          "src": "assets/characters_assets/new_weapon_na/sword_attack_01.png",
+          "w": 137,
+          "h": 125,
+          "anchorBottom": 1,
+          "anchorX": 68.5
         },
         {
-          "src": "assets/characters_assets/sword_animation_frame2.png",
-          "w": 256,
-          "h": 256
+          "src": "assets/characters_assets/new_weapon_na/sword_attack_02.png",
+          "w": 171,
+          "h": 127,
+          "anchorBottom": 1,
+          "anchorX": 74
         },
         {
-          "src": "assets/characters_assets/sword_animation_frame3.png",
-          "w": 256,
-          "h": 256
+          "src": "assets/characters_assets/new_weapon_na/sword_attack_03.png",
+          "w": 123,
+          "h": 128,
+          "anchorBottom": 1,
+          "anchorX": 65.5
         },
         {
-          "src": "assets/characters_assets/sword_animation_frame4.png",
-          "w": 256,
-          "h": 256
+          "src": "assets/characters_assets/new_weapon_na/sword_attack_04.png",
+          "w": 130,
+          "h": 170,
+          "anchorBottom": 9,
+          "anchorX": 64.5
         },
         {
-          "src": "assets/characters_assets/sword_animation_frame5.png",
-          "w": 256,
-          "h": 256
+          "src": "assets/characters_assets/new_weapon_na/sword_attack_05.png",
+          "w": 165,
+          "h": 141,
+          "anchorBottom": 1,
+          "anchorX": 82.5
         },
         {
-          "src": "assets/characters_assets/sword_animation_frame6.png",
-          "w": 256,
-          "h": 256
+          "src": "assets/characters_assets/new_weapon_na/sword_attack_06.png",
+          "w": 180,
+          "h": 134,
+          "anchorBottom": 2,
+          "anchorX": 90
+        },
+        {
+          "src": "assets/characters_assets/new_weapon_na/sword_attack_07.png",
+          "w": 160,
+          "h": 117,
+          "anchorBottom": 1,
+          "anchorX": 83.5
+        },
+        {
+          "src": "assets/characters_assets/new_weapon_na/sword_attack_08.png",
+          "w": 155,
+          "h": 225,
+          "anchorBottom": 1,
+          "anchorX": 68.5
         }
       ],
       "frameSize": [
-        256,
-        256
+        180,
+        225
       ],
-      "columns": 6,
+      "columns": 8,
       "rows": 1,
-      "frameCount": 6,
-      "fps": 15,
+      "frameCount": 8,
+      "fps": 20,
       "loop": false,
       "needsConfirmation": false,
       "align": "action",
       "facing": "right",
-      "scale": 1,
+      "scale": 1.43,
       "offsetX": 0,
       "offsetY": 0
     }
@@ -519,6 +623,441 @@
       "h": 512
     }
   ],
-  "unmapped": [],
+  "unmapped": [
+    {
+      "src": "assets/effects/skill_impact_effects/skill_1_impact_frame_1.png",
+      "source": "Effects/Skill Impact Effects/Skill 1 Impact Frame 1.png",
+      "w": 64,
+      "h": 64,
+      "reason": "no action token in name"
+    },
+    {
+      "src": "assets/effects/skill_impact_effects/skill_1_impact_frame_2.png",
+      "source": "Effects/Skill Impact Effects/Skill 1 Impact Frame 2.png",
+      "w": 64,
+      "h": 64,
+      "reason": "no action token in name"
+    },
+    {
+      "src": "assets/effects/skill_impact_effects/skill_1_impact_frame_3.png",
+      "source": "Effects/Skill Impact Effects/Skill 1 Impact Frame 3.png",
+      "w": 64,
+      "h": 64,
+      "reason": "no action token in name"
+    },
+    {
+      "src": "assets/effects/skill_impact_effects/skill_1_impact_frame_4.png",
+      "source": "Effects/Skill Impact Effects/Skill 1 Impact Frame 4.png",
+      "w": 64,
+      "h": 64,
+      "reason": "no action token in name"
+    },
+    {
+      "src": "assets/effects/skill_impact_effects/skill_1_impact_frame_5.png",
+      "source": "Effects/Skill Impact Effects/Skill 1 Impact Frame 5.png",
+      "w": 64,
+      "h": 64,
+      "reason": "no action token in name"
+    },
+    {
+      "src": "assets/effects/skill_impact_effects/skill_1_impact_frame_6.png",
+      "source": "Effects/Skill Impact Effects/Skill 1 Impact Frame 6.png",
+      "w": 64,
+      "h": 64,
+      "reason": "no action token in name"
+    },
+    {
+      "src": "assets/effects/skill_impact_effects/skill_1_impact_frame_7.png",
+      "source": "Effects/Skill Impact Effects/Skill 1 Impact Frame 7.png",
+      "w": 64,
+      "h": 64,
+      "reason": "no action token in name"
+    },
+    {
+      "src": "assets/effects/skill_impact_effects/skill_1_impact_frame_8.png",
+      "source": "Effects/Skill Impact Effects/Skill 1 Impact Frame 8.png",
+      "w": 64,
+      "h": 64,
+      "reason": "no action token in name"
+    },
+    {
+      "src": "assets/effects/skill_impact_effects/skill_1_impact_frame_9.png",
+      "source": "Effects/Skill Impact Effects/Skill 1 Impact Frame 9.png",
+      "w": 64,
+      "h": 64,
+      "reason": "no action token in name"
+    },
+    {
+      "src": "assets/effects/skill_impact_effects/skill_1_impact_frame_10.png",
+      "source": "Effects/Skill Impact Effects/Skill 1 Impact Frame 10.png",
+      "w": 64,
+      "h": 64,
+      "reason": "no action token in name"
+    },
+    {
+      "src": "assets/effects/skill_impact_effects/skill_1_impact_frame_11.png",
+      "source": "Effects/Skill Impact Effects/Skill 1 Impact Frame 11.png",
+      "w": 64,
+      "h": 64,
+      "reason": "no action token in name"
+    },
+    {
+      "src": "assets/effects/skill_impact_effects/skill_1_impact_frame_12.png",
+      "source": "Effects/Skill Impact Effects/Skill 1 Impact Frame 12.png",
+      "w": 64,
+      "h": 64,
+      "reason": "no action token in name"
+    },
+    {
+      "src": "assets/effects/skill_impact_effects/skill_1_impact_frame_13.png",
+      "source": "Effects/Skill Impact Effects/Skill 1 Impact Frame 13.png",
+      "w": 64,
+      "h": 64,
+      "reason": "no action token in name"
+    },
+    {
+      "src": "assets/effects/skill_impact_effects/skill_1_impact_frame_14.png",
+      "source": "Effects/Skill Impact Effects/Skill 1 Impact Frame 14.png",
+      "w": 64,
+      "h": 64,
+      "reason": "no action token in name"
+    },
+    {
+      "src": "assets/effects/skill_impact_effects/skill_1_impact_frame_15.png",
+      "source": "Effects/Skill Impact Effects/Skill 1 Impact Frame 15.png",
+      "w": 64,
+      "h": 64,
+      "reason": "no action token in name"
+    },
+    {
+      "src": "assets/effects/skill_impact_effects/skill_1_impact_frame_16.png",
+      "source": "Effects/Skill Impact Effects/Skill 1 Impact Frame 16.png",
+      "w": 64,
+      "h": 64,
+      "reason": "no action token in name"
+    },
+    {
+      "src": "assets/effects/skill_impact_effects/skill_1_impact_frame_17.png",
+      "source": "Effects/Skill Impact Effects/Skill 1 Impact Frame 17.png",
+      "w": 64,
+      "h": 64,
+      "reason": "no action token in name"
+    },
+    {
+      "src": "assets/effects/skill_impact_effects/skill_1_impact_frame_18.png",
+      "source": "Effects/Skill Impact Effects/Skill 1 Impact Frame 18.png",
+      "w": 64,
+      "h": 64,
+      "reason": "no action token in name"
+    },
+    {
+      "src": "assets/effects/skill_impact_effects/skill_2_impact_frame_1.png",
+      "source": "Effects/Skill Impact Effects/Skill 2 Impact Frame 1.png",
+      "w": 64,
+      "h": 64,
+      "reason": "no action token in name"
+    },
+    {
+      "src": "assets/effects/skill_impact_effects/skill_2_impact_frame_2.png",
+      "source": "Effects/Skill Impact Effects/Skill 2 Impact Frame 2.png",
+      "w": 64,
+      "h": 64,
+      "reason": "no action token in name"
+    },
+    {
+      "src": "assets/effects/skill_impact_effects/skill_2_impact_frame_3.png",
+      "source": "Effects/Skill Impact Effects/Skill 2 Impact Frame 3.png",
+      "w": 64,
+      "h": 64,
+      "reason": "no action token in name"
+    },
+    {
+      "src": "assets/effects/skill_impact_effects/skill_2_impact_frame_4.png",
+      "source": "Effects/Skill Impact Effects/Skill 2 Impact Frame 4.png",
+      "w": 64,
+      "h": 64,
+      "reason": "no action token in name"
+    },
+    {
+      "src": "assets/effects/skill_impact_effects/skill_2_impact_frame_5.png",
+      "source": "Effects/Skill Impact Effects/Skill 2 Impact Frame 5.png",
+      "w": 64,
+      "h": 64,
+      "reason": "no action token in name"
+    },
+    {
+      "src": "assets/effects/skill_impact_effects/skill_2_impact_frame_6.png",
+      "source": "Effects/Skill Impact Effects/Skill 2 Impact Frame 6.png",
+      "w": 64,
+      "h": 64,
+      "reason": "no action token in name"
+    },
+    {
+      "src": "assets/effects/skill_impact_effects/skill_2_impact_frame_7.png",
+      "source": "Effects/Skill Impact Effects/Skill 2 Impact Frame 7.png",
+      "w": 64,
+      "h": 64,
+      "reason": "no action token in name"
+    },
+    {
+      "src": "assets/effects/skill_impact_effects/skill_2_impact_frame_8.png",
+      "source": "Effects/Skill Impact Effects/Skill 2 Impact Frame 8.png",
+      "w": 64,
+      "h": 64,
+      "reason": "no action token in name"
+    },
+    {
+      "src": "assets/effects/skill_impact_effects/skill_2_impact_frame_9.png",
+      "source": "Effects/Skill Impact Effects/Skill 2 Impact Frame 9.png",
+      "w": 64,
+      "h": 64,
+      "reason": "no action token in name"
+    },
+    {
+      "src": "assets/effects/skill_impact_effects/skill_2_impact_frame_10.png",
+      "source": "Effects/Skill Impact Effects/Skill 2 Impact Frame 10.png",
+      "w": 64,
+      "h": 64,
+      "reason": "no action token in name"
+    },
+    {
+      "src": "assets/effects/skill_impact_effects/skill_2_impact_frame_11.png",
+      "source": "Effects/Skill Impact Effects/Skill 2 Impact Frame 11.png",
+      "w": 64,
+      "h": 64,
+      "reason": "no action token in name"
+    },
+    {
+      "src": "assets/effects/skill_impact_effects/skill_2_impact_frame_12.png",
+      "source": "Effects/Skill Impact Effects/Skill 2 Impact Frame 12.png",
+      "w": 64,
+      "h": 64,
+      "reason": "no action token in name"
+    },
+    {
+      "src": "assets/effects/skill_impact_effects/skill_2_impact_frame_13.png",
+      "source": "Effects/Skill Impact Effects/Skill 2 Impact Frame 13.png",
+      "w": 64,
+      "h": 64,
+      "reason": "no action token in name"
+    },
+    {
+      "src": "assets/effects/skill_impact_effects/skill_2_impact_frame_14.png",
+      "source": "Effects/Skill Impact Effects/Skill 2 Impact Frame 14.png",
+      "w": 64,
+      "h": 64,
+      "reason": "no action token in name"
+    },
+    {
+      "src": "assets/effects/skill_impact_effects/skill_2_impact_frame_15.png",
+      "source": "Effects/Skill Impact Effects/Skill 2 Impact Frame 15.png",
+      "w": 64,
+      "h": 64,
+      "reason": "no action token in name"
+    },
+    {
+      "src": "assets/effects/skill_impact_effects/skill_3_impact_frame_1.png",
+      "source": "Effects/Skill Impact Effects/Skill 3 Impact Frame 1.png",
+      "w": 64,
+      "h": 64,
+      "reason": "no action token in name"
+    },
+    {
+      "src": "assets/effects/skill_impact_effects/skill_3_impact_frame_2.png",
+      "source": "Effects/Skill Impact Effects/Skill 3 Impact Frame 2.png",
+      "w": 64,
+      "h": 64,
+      "reason": "no action token in name"
+    },
+    {
+      "src": "assets/effects/skill_impact_effects/skill_3_impact_frame_3.png",
+      "source": "Effects/Skill Impact Effects/Skill 3 Impact Frame 3.png",
+      "w": 64,
+      "h": 64,
+      "reason": "no action token in name"
+    },
+    {
+      "src": "assets/effects/skill_impact_effects/skill_3_impact_frame_4.png",
+      "source": "Effects/Skill Impact Effects/Skill 3 Impact Frame 4.png",
+      "w": 64,
+      "h": 64,
+      "reason": "no action token in name"
+    },
+    {
+      "src": "assets/effects/skill_impact_effects/skill_3_impact_frame_5.png",
+      "source": "Effects/Skill Impact Effects/Skill 3 Impact Frame 5.png",
+      "w": 64,
+      "h": 64,
+      "reason": "no action token in name"
+    },
+    {
+      "src": "assets/effects/skill_impact_effects/skill_3_impact_frame_6.png",
+      "source": "Effects/Skill Impact Effects/Skill 3 Impact Frame 6.png",
+      "w": 64,
+      "h": 64,
+      "reason": "no action token in name"
+    },
+    {
+      "src": "assets/effects/skill_impact_effects/skill_3_impact_frame_7.png",
+      "source": "Effects/Skill Impact Effects/Skill 3 Impact Frame 7.png",
+      "w": 64,
+      "h": 64,
+      "reason": "no action token in name"
+    },
+    {
+      "src": "assets/effects/skill_impact_effects/skill_3_impact_frame_8.png",
+      "source": "Effects/Skill Impact Effects/Skill 3 Impact Frame 8.png",
+      "w": 64,
+      "h": 64,
+      "reason": "no action token in name"
+    },
+    {
+      "src": "assets/effects/skill_impact_effects/skill_3_impact_frame_9.png",
+      "source": "Effects/Skill Impact Effects/Skill 3 Impact Frame 9.png",
+      "w": 64,
+      "h": 64,
+      "reason": "no action token in name"
+    },
+    {
+      "src": "assets/effects/skill_impact_effects/skill_3_impact_frame_10.png",
+      "source": "Effects/Skill Impact Effects/Skill 3 Impact Frame 10.png",
+      "w": 64,
+      "h": 64,
+      "reason": "no action token in name"
+    },
+    {
+      "src": "assets/effects/skill_impact_effects/skill_3_impact_frame_11.png",
+      "source": "Effects/Skill Impact Effects/Skill 3 Impact Frame 11.png",
+      "w": 64,
+      "h": 64,
+      "reason": "no action token in name"
+    },
+    {
+      "src": "assets/effects/skill_impact_effects/skill_3_impact_frame_12.png",
+      "source": "Effects/Skill Impact Effects/Skill 3 Impact Frame 12.png",
+      "w": 64,
+      "h": 64,
+      "reason": "no action token in name"
+    },
+    {
+      "src": "assets/effects/skill_impact_effects/skill_3_impact_frame_13.png",
+      "source": "Effects/Skill Impact Effects/Skill 3 Impact Frame 13.png",
+      "w": 64,
+      "h": 64,
+      "reason": "no action token in name"
+    },
+    {
+      "src": "assets/effects/skill_impact_effects/skill_3_impact_frame_14.png",
+      "source": "Effects/Skill Impact Effects/Skill 3 Impact Frame 14.png",
+      "w": 64,
+      "h": 64,
+      "reason": "no action token in name"
+    },
+    {
+      "src": "assets/effects/skill_impact_effects/skill_3_impact_frame_15.png",
+      "source": "Effects/Skill Impact Effects/Skill 3 Impact Frame 15.png",
+      "w": 64,
+      "h": 64,
+      "reason": "no action token in name"
+    },
+    {
+      "src": "assets/effects/skill_impact_effects/skill_3_impact_frame_16.png",
+      "source": "Effects/Skill Impact Effects/Skill 3 Impact Frame 16.png",
+      "w": 64,
+      "h": 64,
+      "reason": "no action token in name"
+    },
+    {
+      "src": "assets/effects/skill_impact_effects/skill_3_impact_frame_17.png",
+      "source": "Effects/Skill Impact Effects/Skill 3 Impact Frame 17.png",
+      "w": 64,
+      "h": 64,
+      "reason": "no action token in name"
+    },
+    {
+      "src": "assets/effects/skill_projectiles/projectile_skill_1_frame_1.png",
+      "source": "Effects/Skill Projectiles/Projectile Skill 1 Frame 1.png",
+      "w": 400,
+      "h": 256,
+      "reason": "no action token in name"
+    },
+    {
+      "src": "assets/effects/skill_projectiles/projectile_skill_1_frame_2.png",
+      "source": "Effects/Skill Projectiles/Projectile Skill 1 Frame 2.png",
+      "w": 400,
+      "h": 256,
+      "reason": "no action token in name"
+    },
+    {
+      "src": "assets/effects/skill_projectiles/projectile_skill_1_frame_3.png",
+      "source": "Effects/Skill Projectiles/Projectile Skill 1 Frame 3.png",
+      "w": 400,
+      "h": 256,
+      "reason": "no action token in name"
+    },
+    {
+      "src": "assets/effects/skill_projectiles/projectile_skill_1_frame_4.png",
+      "source": "Effects/Skill Projectiles/Projectile Skill 1 Frame 4.png",
+      "w": 400,
+      "h": 256,
+      "reason": "no action token in name"
+    },
+    {
+      "src": "assets/effects/skill_projectiles/projectile_skill_2_frame_1.png",
+      "source": "Effects/Skill Projectiles/Projectile Skill 2 Frame 1.png",
+      "w": 400,
+      "h": 256,
+      "reason": "no action token in name"
+    },
+    {
+      "src": "assets/effects/skill_projectiles/projectile_skill_2_frame_2.png",
+      "source": "Effects/Skill Projectiles/Projectile Skill 2 Frame 2.png",
+      "w": 400,
+      "h": 256,
+      "reason": "no action token in name"
+    },
+    {
+      "src": "assets/effects/skill_projectiles/projectile_skill_2_frame_3.png",
+      "source": "Effects/Skill Projectiles/Projectile Skill 2 Frame 3.png",
+      "w": 400,
+      "h": 256,
+      "reason": "no action token in name"
+    },
+    {
+      "src": "assets/effects/skill_projectiles/projectile_skill_2_frame_4.png",
+      "source": "Effects/Skill Projectiles/Projectile Skill 2 Frame 4.png",
+      "w": 400,
+      "h": 256,
+      "reason": "no action token in name"
+    },
+    {
+      "src": "assets/effects/skill_projectiles/projectile_skill_3_frame_1.png",
+      "source": "Effects/Skill Projectiles/Projectile Skill 3 Frame 1.png",
+      "w": 400,
+      "h": 256,
+      "reason": "no action token in name"
+    },
+    {
+      "src": "assets/effects/skill_projectiles/projectile_skill_3_frame_2.png",
+      "source": "Effects/Skill Projectiles/Projectile Skill 3 Frame 2.png",
+      "w": 400,
+      "h": 256,
+      "reason": "no action token in name"
+    },
+    {
+      "src": "assets/effects/skill_projectiles/projectile_skill_3_frame_3.png",
+      "source": "Effects/Skill Projectiles/Projectile Skill 3 Frame 3.png",
+      "w": 400,
+      "h": 256,
+      "reason": "no action token in name"
+    },
+    {
+      "src": "assets/effects/skill_projectiles/projectile_skill_3_frame_4.png",
+      "source": "Effects/Skill Projectiles/Projectile Skill 3 Frame 4.png",
+      "w": 400,
+      "h": 256,
+      "reason": "no action token in name"
+    }
+  ],
   "warnings": []
 }

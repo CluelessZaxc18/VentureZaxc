@@ -1,0 +1,610 @@
+[
+  {
+    "file_name": "sword_attack_01.png",
+    "weapon": "sword",
+    "index": 1,
+    "source_rect": {
+      "x": 36,
+      "y": 104,
+      "width": 137,
+      "height": 125
+    },
+    "cropped_size": {
+      "width": 137,
+      "height": 125
+    },
+    "anchor": {
+      "centerX": 68.5,
+      "feetY": 123.0
+    }
+  },
+  {
+    "file_name": "sword_attack_02.png",
+    "weapon": "sword",
+    "index": 2,
+    "source_rect": {
+      "x": 217,
+      "y": 105,
+      "width": 171,
+      "height": 127
+    },
+    "cropped_size": {
+      "width": 171,
+      "height": 127
+    },
+    "anchor": {
+      "centerX": 74.0,
+      "feetY": 125.0
+    }
+  },
+  {
+    "file_name": "sword_attack_03.png",
+    "weapon": "sword",
+    "index": 3,
+    "source_rect": {
+      "x": 406,
+      "y": 104,
+      "width": 123,
+      "height": 128
+    },
+    "cropped_size": {
+      "width": 123,
+      "height": 128
+    },
+    "anchor": {
+      "centerX": 65.5,
+      "feetY": 126.0
+    }
+  },
+  {
+    "file_name": "sword_attack_04.png",
+    "weapon": "sword",
+    "index": 4,
+    "source_rect": {
+      "x": 584,
+      "y": 69,
+      "width": 130,
+      "height": 170
+    },
+    "cropped_size": {
+      "width": 130,
+      "height": 170
+    },
+    "anchor": {
+      "centerX": 64.5,
+      "feetY": 160.0
+    }
+  },
+  {
+    "file_name": "sword_attack_05.png",
+    "weapon": "sword",
+    "index": 5,
+    "source_rect": {
+      "x": 775,
+      "y": 89,
+      "width": 165,
+      "height": 141
+    },
+    "cropped_size": {
+      "width": 165,
+      "height": 141
+    },
+    "anchor": {
+      "centerX": 82.5,
+      "feetY": 139.0
+    }
+  },
+  {
+    "file_name": "sword_attack_06.png",
+    "weapon": "sword",
+    "index": 6,
+    "source_rect": {
+      "x": 971,
+      "y": 98,
+      "width": 180,
+      "height": 134
+    },
+    "cropped_size": {
+      "width": 180,
+      "height": 134
+    },
+    "anchor": {
+      "centerX": 90.0,
+      "feetY": 131.0
+    }
+  },
+  {
+    "file_name": "sword_attack_07.png",
+    "weapon": "sword",
+    "index": 7,
+    "source_rect": {
+      "x": 1162,
+      "y": 111,
+      "width": 160,
+      "height": 117
+    },
+    "cropped_size": {
+      "width": 160,
+      "height": 117
+    },
+    "anchor": {
+      "centerX": 83.5,
+      "feetY": 115.0
+    }
+  },
+  {
+    "file_name": "sword_attack_08.png",
+    "weapon": "sword",
+    "index": 8,
+    "source_rect": {
+      "x": 1370,
+      "y": 5,
+      "width": 155,
+      "height": 225
+    },
+    "cropped_size": {
+      "width": 155,
+      "height": 225
+    },
+    "anchor": {
+      "centerX": 68.5,
+      "feetY": 223.0
+    }
+  },
+  {
+    "file_name": "polearm_attack_01.png",
+    "weapon": "polearm",
+    "index": 1,
+    "source_rect": {
+      "x": 33,
+      "y": 299,
+      "width": 140,
+      "height": 171
+    },
+    "cropped_size": {
+      "width": 140,
+      "height": 171
+    },
+    "anchor": {
+      "centerX": 70.0,
+      "feetY": 169.0
+    }
+  },
+  {
+    "file_name": "polearm_attack_02.png",
+    "weapon": "polearm",
+    "index": 2,
+    "source_rect": {
+      "x": 221,
+      "y": 346,
+      "width": 162,
+      "height": 127
+    },
+    "cropped_size": {
+      "width": 162,
+      "height": 127
+    },
+    "anchor": {
+      "centerX": 81.0,
+      "feetY": 123.0
+    }
+  },
+  {
+    "file_name": "polearm_attack_03.png",
+    "weapon": "polearm",
+    "index": 3,
+    "source_rect": {
+      "x": 411,
+      "y": 350,
+      "width": 170,
+      "height": 122
+    },
+    "cropped_size": {
+      "width": 170,
+      "height": 122
+    },
+    "anchor": {
+      "centerX": 85.0,
+      "feetY": 120.0
+    }
+  },
+  {
+    "file_name": "polearm_attack_04.png",
+    "weapon": "polearm",
+    "index": 4,
+    "source_rect": {
+      "x": 606,
+      "y": 291,
+      "width": 136,
+      "height": 177
+    },
+    "cropped_size": {
+      "width": 136,
+      "height": 177
+    },
+    "anchor": {
+      "centerX": 68.0,
+      "feetY": 175.0
+    }
+  },
+  {
+    "file_name": "polearm_attack_05.png",
+    "weapon": "polearm",
+    "index": 5,
+    "source_rect": {
+      "x": 785,
+      "y": 313,
+      "width": 191,
+      "height": 162
+    },
+    "cropped_size": {
+      "width": 191,
+      "height": 162
+    },
+    "anchor": {
+      "centerX": 95.5,
+      "feetY": 160.0
+    }
+  },
+  {
+    "file_name": "polearm_attack_06.png",
+    "weapon": "polearm",
+    "index": 6,
+    "source_rect": {
+      "x": 970,
+      "y": 328,
+      "width": 182,
+      "height": 148
+    },
+    "cropped_size": {
+      "width": 182,
+      "height": 148
+    },
+    "anchor": {
+      "centerX": 91.0,
+      "feetY": 146.0
+    }
+  },
+  {
+    "file_name": "polearm_attack_07.png",
+    "weapon": "polearm",
+    "index": 7,
+    "source_rect": {
+      "x": 1176,
+      "y": 360,
+      "width": 175,
+      "height": 112
+    },
+    "cropped_size": {
+      "width": 175,
+      "height": 112
+    },
+    "anchor": {
+      "centerX": 87.5,
+      "feetY": 110.0
+    }
+  },
+  {
+    "file_name": "polearm_attack_08.png",
+    "weapon": "polearm",
+    "index": 8,
+    "source_rect": {
+      "x": 1372,
+      "y": 298,
+      "width": 149,
+      "height": 176
+    },
+    "cropped_size": {
+      "width": 149,
+      "height": 176
+    },
+    "anchor": {
+      "centerX": 74.5,
+      "feetY": 171.0
+    }
+  },
+  {
+    "file_name": "bow_attack_01.png",
+    "weapon": "bow",
+    "index": 1,
+    "source_rect": {
+      "x": 35,
+      "y": 581,
+      "width": 123,
+      "height": 125
+    },
+    "cropped_size": {
+      "width": 123,
+      "height": 125
+    },
+    "anchor": {
+      "centerX": 61.5,
+      "feetY": 123.0
+    }
+  },
+  {
+    "file_name": "bow_attack_02.png",
+    "weapon": "bow",
+    "index": 2,
+    "source_rect": {
+      "x": 224,
+      "y": 587,
+      "width": 116,
+      "height": 123
+    },
+    "cropped_size": {
+      "width": 116,
+      "height": 123
+    },
+    "anchor": {
+      "centerX": 59.5,
+      "feetY": 121.0
+    }
+  },
+  {
+    "file_name": "bow_attack_03.png",
+    "weapon": "bow",
+    "index": 3,
+    "source_rect": {
+      "x": 406,
+      "y": 582,
+      "width": 158,
+      "height": 125
+    },
+    "cropped_size": {
+      "width": 158,
+      "height": 125
+    },
+    "anchor": {
+      "centerX": 79.0,
+      "feetY": 123.0
+    }
+  },
+  {
+    "file_name": "bow_attack_04.png",
+    "weapon": "bow",
+    "index": 4,
+    "source_rect": {
+      "x": 602,
+      "y": 587,
+      "width": 169,
+      "height": 119
+    },
+    "cropped_size": {
+      "width": 169,
+      "height": 119
+    },
+    "anchor": {
+      "centerX": 58.5,
+      "feetY": 113.0
+    }
+  },
+  {
+    "file_name": "bow_attack_05.png",
+    "weapon": "bow",
+    "index": 5,
+    "source_rect": {
+      "x": 768,
+      "y": 584,
+      "width": 208,
+      "height": 125
+    },
+    "cropped_size": {
+      "width": 208,
+      "height": 125
+    },
+    "anchor": {
+      "centerX": 88.5,
+      "feetY": 123.0
+    }
+  },
+  {
+    "file_name": "bow_attack_06.png",
+    "weapon": "bow",
+    "index": 6,
+    "source_rect": {
+      "x": 973,
+      "y": 576,
+      "width": 153,
+      "height": 132
+    },
+    "cropped_size": {
+      "width": 153,
+      "height": 132
+    },
+    "anchor": {
+      "centerX": 80.0,
+      "feetY": 130.0
+    }
+  },
+  {
+    "file_name": "bow_attack_07.png",
+    "weapon": "bow",
+    "index": 7,
+    "source_rect": {
+      "x": 1178,
+      "y": 582,
+      "width": 127,
+      "height": 126
+    },
+    "cropped_size": {
+      "width": 127,
+      "height": 126
+    },
+    "anchor": {
+      "centerX": 63.5,
+      "feetY": 124.0
+    }
+  },
+  {
+    "file_name": "bow_attack_08.png",
+    "weapon": "bow",
+    "index": 8,
+    "source_rect": {
+      "x": 1370,
+      "y": 590,
+      "width": 122,
+      "height": 118
+    },
+    "cropped_size": {
+      "width": 122,
+      "height": 118
+    },
+    "anchor": {
+      "centerX": 61.0,
+      "feetY": 116.0
+    }
+  },
+  {
+    "file_name": "claymore_attack_01.png",
+    "weapon": "claymore",
+    "index": 1,
+    "source_rect": {
+      "x": 35,
+      "y": 826,
+      "width": 152,
+      "height": 130
+    },
+    "cropped_size": {
+      "width": 152,
+      "height": 130
+    },
+    "anchor": {
+      "centerX": 76.0,
+      "feetY": 128.0
+    }
+  },
+  {
+    "file_name": "claymore_attack_02.png",
+    "weapon": "claymore",
+    "index": 2,
+    "source_rect": {
+      "x": 216,
+      "y": 838,
+      "width": 182,
+      "height": 118
+    },
+    "cropped_size": {
+      "width": 182,
+      "height": 118
+    },
+    "anchor": {
+      "centerX": 91.0,
+      "feetY": 116.0
+    }
+  },
+  {
+    "file_name": "claymore_attack_03.png",
+    "weapon": "claymore",
+    "index": 3,
+    "source_rect": {
+      "x": 412,
+      "y": 807,
+      "width": 141,
+      "height": 149
+    },
+    "cropped_size": {
+      "width": 141,
+      "height": 149
+    },
+    "anchor": {
+      "centerX": 71.5,
+      "feetY": 147.0
+    }
+  },
+  {
+    "file_name": "claymore_attack_04.png",
+    "weapon": "claymore",
+    "index": 4,
+    "source_rect": {
+      "x": 604,
+      "y": 763,
+      "width": 122,
+      "height": 186
+    },
+    "cropped_size": {
+      "width": 122,
+      "height": 186
+    },
+    "anchor": {
+      "centerX": 61.0,
+      "feetY": 184.0
+    }
+  },
+  {
+    "file_name": "claymore_attack_05.png",
+    "weapon": "claymore",
+    "index": 5,
+    "source_rect": {
+      "x": 761,
+      "y": 783,
+      "width": 195,
+      "height": 171
+    },
+    "cropped_size": {
+      "width": 195,
+      "height": 171
+    },
+    "anchor": {
+      "centerX": 97.5,
+      "feetY": 169.0
+    }
+  },
+  {
+    "file_name": "claymore_attack_06.png",
+    "weapon": "claymore",
+    "index": 6,
+    "source_rect": {
+      "x": 957,
+      "y": 798,
+      "width": 195,
+      "height": 159
+    },
+    "cropped_size": {
+      "width": 195,
+      "height": 159
+    },
+    "anchor": {
+      "centerX": 97.5,
+      "feetY": 157.0
+    }
+  },
+  {
+    "file_name": "claymore_attack_07.png",
+    "weapon": "claymore",
+    "index": 7,
+    "source_rect": {
+      "x": 1169,
+      "y": 833,
+      "width": 209,
+      "height": 120
+    },
+    "cropped_size": {
+      "width": 209,
+      "height": 120
+    },
+    "anchor": {
+      "centerX": 104.5,
+      "feetY": 118.0
+    }
+  },
+  {
+    "file_name": "claymore_attack_08.png",
+    "weapon": "claymore",
+    "index": 8,
+    "source_rect": {
+      "x": 1381,
+      "y": 830,
+      "width": 142,
+      "height": 126
+    },
+    "cropped_size": {
+      "width": 142,
+      "height": 126
+    },
+    "anchor": {
+      "centerX": 71.0,
+      "feetY": 123.0
+    }
+  }
+]

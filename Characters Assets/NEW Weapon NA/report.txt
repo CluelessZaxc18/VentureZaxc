@@ -1,0 +1,7 @@
+Sprite Sheet Cutting Report
+============================
+Frame counts per row: sword=8, polearm=8, bow=8, claymore=8 (Total: 32)
+Lossless check: 0 differing pixels (PASS)
+Cropped frame size range: width 116..209 px, height 112..225 px
+Anomalies:
+- Source image was RGB with baked-in gray/white checkerboard instead of alpha channel or pure #FFFFFF; removed border-connected neutral light background pixels (chroma <= 12, min_channel >= 212) and isolated <4px compression specks so sprites are transparent.

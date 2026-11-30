@@ -435,8 +435,9 @@ export class Player {
     const base = tuning.charScale * (action.scale || 1);
     const scaleX = base * this.squashX;
     const scaleY = base * this.squashY;
-    const bottom = action.refBottom < 0 ? frame.texH - (frame.bbox.y + frame.bbox.h) : action.refBottom;
-    const px = Math.round(this.x + action.offsetX * this.facing);
+    const bottom = action.refBottom < 0 ? frame.groundGap : action.refBottom;
+    const anchorShift = frame.anchorX != null ? (frame.texW / 2 - frame.anchorX) * base * this.facing : 0;
+    const px = Math.round(this.x + action.offsetX * this.facing + anchorShift);
     const py = Math.round(this.y + bottom * base + action.offsetY + extraY + FOOT_SINK);
     this.sprite.setTexture(frame.key, frame.frame);
     this.sprite.setPosition(px, py);

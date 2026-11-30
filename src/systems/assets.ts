@@ -4,6 +4,10 @@ export interface ManifestFile {
   src: string;
   w: number;
   h: number;
+  /** Pixels from the bottom of the frame to the ground contact row (frames.json anchor). */
+  anchorBottom?: number;
+  /** Body centre column inside the frame (frames.json anchor). */
+  anchorX?: number;
 }
 
 export interface ManifestAction {
@@ -61,6 +65,9 @@ export interface FrameInfo {
   texW: number;
   texH: number;
   bbox: BBox;
+  /** Gap from the texture bottom to the ground contact row. */
+  groundGap: number;
+  anchorX?: number;
 }
 
 export interface ActionRuntime extends ManifestAction {
@@ -166,7 +173,9 @@ export function buildActions(scene: Phaser.Scene, manifest: Manifest): ActionRun
         if (!scene.textures.exists(key)) return;
         const tex = scene.textures.get(key);
         const img = tex.getSourceImage() as HTMLImageElement;
-        frames.push({ key, texW: f.w, texH: f.h, bbox: alphaBBox(img, 0, 0, f.w, f.h) });
+        const bbox = alphaBBox(img, 0, 0, f.w, f.h);
+        const groundGap = Number.isFinite(f.anchorBottom) ? (f.anchorBottom as number) : f.h - (bbox.y + bbox.h);
+        frames.push({ key, texW: f.w, texH: f.h, bbox, groundGap, anchorX: f.anchorX });
       });
     } else {
       const key = sheetKey(a.id);
@@ -181,19 +190,22 @@ export function buildActions(scene: Phaser.Scene, manifest: Manifest): ActionRun
         for (let i = 0; i < count; i++) {
           const name = 'f' + i;
           if (!tex.has(name)) tex.add(name, 0, (i % cols) * fw, Math.floor(i / cols) * fh, fw, fh);
-          frames.push({ key, frame: name, texW: fw, texH: fh, bbox: alphaBBox(img, (i % cols) * fw, Math.floor(i / cols) * fh, fw, fh) });
+          const bbox = alphaBBox(img, (i % cols) * fw, Math.floor(i / cols) * fh, fw, fh);
+          frames.push({ key, frame: name, texW: fw, texH: fh, bbox, groundGap: fh - (bbox.y + bbox.h) });
         }
       } else if (a.atlas) {
         for (const fr of a.atlas.frames) {
           if (!tex.has(fr.name)) tex.add(fr.name, 0, fr.x, fr.y, fr.w, fr.h);
-          frames.push({ key, frame: fr.name, texW: fr.w, texH: fr.h, bbox: alphaBBox(img, fr.x, fr.y, fr.w, fr.h) });
+          const bbox = alphaBBox(img, fr.x, fr.y, fr.w, fr.h);
+          frames.push({ key, frame: fr.name, texW: fr.w, texH: fr.h, bbox, groundGap: fr.h - (bbox.y + bbox.h) });
         }
       }
     }
     if (!frames.length) continue;
-    const bottoms = frames.map((f) => f.texH - (f.bbox.y + f.bbox.h));
+    const bottoms = frames.map((f) => f.groundGap);
     const uniform = frames.every((f) => f.texW === frames[0].texW && f.texH === frames[0].texH);
-    const refBottom = a.align === 'frame' ? -1 : uniform ? Math.min(...bottoms) : median(bottoms);
+    const anchored = a.files.some((f) => Number.isFinite(f.anchorBottom));
+    const refBottom = a.align === 'frame' || anchored ? -1 : uniform ? Math.min(...bottoms) : median(bottoms);
     out.push({ ...a, frames, refBottom });
   }
   return out;

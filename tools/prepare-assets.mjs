@@ -5,7 +5,7 @@ import { readPNGSize, decodePNG, encodePNG, resizeImage, scaleToSquare } from '.
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, 'public', 'assets');
-const SKIP = new Set(['node_modules', '.git', 'public', 'src', 'tools', 'config', 'dist', 'dist-single', 'release', '.opencode', '.vscode', '.idea']);
+const SKIP = new Set(['node_modules', '.git', 'public', 'src', 'tools', 'config', 'dist', 'dist-single', 'release', 'frames_clean', 'Casting Actions', '.opencode', '.vscode', '.idea']);
 
 const norm = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '') || 'file';
 const nat = (a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' });
@@ -27,7 +27,9 @@ const ACTIONS = [
   ['death', ['death', 'dying', 'dead', 'die']],
 ];
 const ACTION_ORDER = ['idle', 'run', 'jump', 'fall', 'dash', 'attack', 'hurt', 'death'];
-const FPS = { idle: 6, run: 12, jump: 12, fall: 10, dash: 20, attack: 15, hurt: 12, death: 10 };
+const FPS = {
+  idle: 6, run: 12, jump: 12, fall: 10, dash: 20, attack: 20, hurt: 12, death: 10,
+};
 
 function walk(dir, out = []) {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -121,6 +123,30 @@ function readAtlas(jsonAbs) {
   }
 }
 
+// Optional per-frame anchors written by a sprite-sheet cutter next to the frames
+// (frames.json: [{ file_name, anchor: { centerX, feetY } }]). feetY is the ground
+// contact row inside the cropped frame; centerX is the body centre column.
+function readFrameAnchors(dirAbs) {
+  const p = path.join(dirAbs, 'frames.json');
+  if (!fs.existsSync(p)) return null;
+  try {
+    const list = JSON.parse(fs.readFileSync(p, 'utf8'));
+    if (!Array.isArray(list)) return null;
+    const map = new Map();
+    for (const it of list) {
+      const raw = it.file_name || it.fileName || it.name || '';
+      const name = norm(path.parse(String(raw)).name);
+      const feetY = Number(it.anchor?.feetY);
+      const centerX = Number(it.anchor?.centerX);
+      if (!name || !Number.isFinite(feetY)) continue;
+      map.set(name, { feetY, centerX: Number.isFinite(centerX) ? centerX : null });
+    }
+    return map.size ? map : null;
+  } catch {
+    return null;
+  }
+}
+
 function detectTokens(fileNorm) {
   let weapon = null;
   for (const [w, toks] of WEAPONS) {
@@ -177,6 +203,10 @@ function main() {
     const base = path.parse(abs).name;
     const ext = path.extname(abs).toLowerCase();
     const nameNorm = norm(base);
+    // Retired art: the original 6-frame weapon animations were replaced by NEW Weapon NA.
+    if (/animation\s*frame\s*\d*/i.test(base)) continue;
+    // Sprite-cutter contact sheet, not game art.
+    if (/^contact[\s_-]*sheet\b/i.test(base)) continue;
     const buf = fs.readFileSync(abs);
     const size = ext === '.png' ? readPNGSize(buf) : null;
     const file = { abs, rel, dirRel, dirNorm, base, nameNorm, ext, w: size?.w || 0, h: size?.h || 0 };
@@ -230,6 +260,22 @@ function main() {
 
   for (const g of groups.values()) {
     g.files.sort((a, b) => nat(a.base, b.base));
+    const anchors = readFrameAnchors(path.dirname(g.files[0].abs));
+    if (anchors) {
+      for (const f of g.files) {
+        const a = anchors.get(f.nameNorm);
+        if (!a || !f.h) continue;
+        const bottom = f.h - 1 - Math.round(a.feetY);
+        if (bottom >= -4 && bottom < f.h) f.anchorBottom = bottom;
+        if (a.centerX != null) f.anchorX = a.centerX;
+      }
+    }
+    const packFile = (f) => {
+      const out = { src: f.src, w: f.w, h: f.h };
+      if (Number.isFinite(f.anchorBottom)) out.anchorBottom = f.anchorBottom;
+      if (Number.isFinite(f.anchorX)) out.anchorX = Math.round(f.anchorX * 10) / 10;
+      return out;
+    };
     const first = g.files[0];
     let entry = {
       id: g.id,
@@ -237,7 +283,7 @@ function main() {
       weapon: g.weapon,
       action: g.action,
       source: 'frames',
-      files: g.files.map((f) => ({ src: f.src, w: f.w, h: f.h })),
+      files: g.files.map(packFile),
       frameSize: [Math.max(...g.files.map((f) => f.w || 0)), Math.max(...g.files.map((f) => f.h || 0))],
       columns: g.files.length,
       rows: 1,
@@ -306,16 +352,20 @@ function main() {
           const dw = Math.max(1, Math.round(f.w * ov.resize));
           const dh = Math.max(1, Math.round(f.h * ov.resize));
           if (dw === f.w && dh === f.h) continue;
+          const sx = dw / f.w;
+          const sy = dh / f.h;
           try {
             const img = decodePNG(fs.readFileSync(f.destAbs));
             fs.writeFileSync(f.destAbs, encodePNG(dw, dh, resizeImage(img, dw, dh)));
+            if (Number.isFinite(f.anchorBottom)) f.anchorBottom = Math.round(f.anchorBottom * sy);
+            if (Number.isFinite(f.anchorX)) f.anchorX = f.anchorX * sx;
             f.w = dw;
             f.h = dh;
           } catch (err) {
             manifest.warnings.push('resize failed for ' + f.src + ': ' + err.message);
           }
         }
-        entry.files = g.files.map((f) => ({ src: f.src, w: f.w, h: f.h }));
+        entry.files = g.files.map(packFile);
         entry.frameSize = [Math.max(...g.files.map((f) => f.w)), Math.max(...g.files.map((f) => f.h))];
       }
     }
@@ -353,6 +403,34 @@ function main() {
   manifest.unmapped.sort((a, b) => nat(a.source, b.source));
 
   fs.writeFileSync(path.join(OUT, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
+
+  // Drop generated copies that are no longer referenced (e.g. retired art).
+  const keep = new Set(['assets/manifest.json']);
+  for (const a of manifest.actions) for (const f of a.files) keep.add(f.src);
+  for (const b of manifest.backgrounds) keep.add(b.src);
+  if (manifest.logo) keep.add(manifest.logo.src);
+  for (const i of manifest.icons) keep.add(i.src);
+  for (const abs of walk(OUT)) {
+    const rel = 'assets/' + path.relative(OUT, abs).split(path.sep).join('/');
+    // assets/shots is a committed gallery, not generated art.
+    if (!keep.has(rel) && !rel.startsWith('assets/shots/')) fs.unlinkSync(abs);
+  }
+  const dirs = [];
+  (function scan(d) {
+    for (const e of fs.readdirSync(d, { withFileTypes: true })) {
+      if (!e.isDirectory()) continue;
+      const p = path.join(d, e.name);
+      scan(p);
+      dirs.push(p);
+    }
+  })(OUT);
+  for (const d of dirs) {
+    try {
+      if (!fs.readdirSync(d).length) fs.rmdirSync(d);
+    } catch {
+      /* ignore */
+    }
+  }
 
   const webmanifest = {
     name: 'VentureZaxc',

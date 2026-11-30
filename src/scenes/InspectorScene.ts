@@ -108,16 +108,17 @@ export class InspectorScene extends Phaser.Scene {
     const idx = Math.floor(this.t * a.fps) % n;
     const f = a.frames[idx];
     const s = this.previewScale(a);
-    const ref = a.refBottom < 0 ? f.texH - (f.bbox.y + f.bbox.h) : a.refBottom;
+    const ref = a.refBottom < 0 ? f.groundGap : a.refBottom;
+    const shift = f.anchorX != null ? (f.texW / 2 - f.anchorX) * s * (this.facingLeft ? -1 : 1) : 0;
 
     const sp = this.sprite;
     sp.setTexture(f.key, f.frame);
-    sp.setPosition(Math.round(this.cx), Math.round(this.baseY + ref * s));
+    sp.setPosition(Math.round(this.cx + shift), Math.round(this.baseY + ref * s));
     sp.setScale(s);
     sp.setFlipX(this.facingLeft);
     sp.setVisible(true);
 
-    this.drawOverlay(a, f, s, ref);
+    this.drawOverlay(a, f, s, ref, shift);
 
     const flags: string[] = [];
     if (a.needsConfirmation) flags.push('NEEDS CONFIRMATION');
@@ -133,7 +134,7 @@ export class InspectorScene extends Phaser.Scene {
     );
   }
 
-  private drawOverlay(a: ActionRuntime, f: FrameInfo, s: number, ref: number): void {
+  private drawOverlay(a: ActionRuntime, f: FrameInfo, s: number, ref: number, shift: number): void {
     const g = this.overlay;
     g.clear();
     g.lineStyle(1, 0x7fe3ff, 0.6);
@@ -142,7 +143,7 @@ export class InspectorScene extends Phaser.Scene {
     g.lineBetween(this.cx - 8, this.baseY, this.cx + 8, this.baseY);
     g.lineBetween(this.cx, this.baseY - 8, this.cx, this.baseY + 8);
 
-    const left = this.cx - (f.texW * s) / 2;
+    const left = this.cx + shift - (f.texW * s) / 2;
     const top = this.baseY + ref * s - f.texH * s;
     g.lineStyle(1, 0xff5bd0, 0.8);
     g.strokeRect(Math.round(left + f.bbox.x * s), Math.round(top + f.bbox.y * s), Math.round(f.bbox.w * s), Math.round(f.bbox.h * s));
