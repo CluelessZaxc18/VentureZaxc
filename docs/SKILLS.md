@@ -34,7 +34,7 @@ All skill definitions live in `config/skills.json`, and skill code is gated behi
 | `hitInterval` | number (s) | Minimum delay before a piercing projectile can hit the same target again. |
 | `hitboxScale` | number | Multiplier on the measured opaque projectile frame size (default `~0.70`–`0.88`). |
 | `spawnOffset` | `{ x, y }` | Spawn position relative to player feet (`x` flips with facing). |
-| `damage` | number | Placeholder damage number shown in floating damage text and applied to dummies. |
+| `damage` | number | Damage shown in the floating text and applied to the enemy hurtbox. |
 | `hitStop` | number (ms) | Freeze-frame hit-stop duration on impact. |
 | `screenShake` | number | Camera shake amplitude on impact (scaled by `tuning.shakeAmount`). |
 | `visuals.cast` | `{ fps }` | Preview fps for the Inspector (`castTime` controls in-game frame timing). |

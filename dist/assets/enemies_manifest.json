@@ -1,0 +1,659 @@
+{
+  "version": 1,
+  "generatedAt": "2026-12-01T12:56:12.052Z",
+  "playerOnScreenH": 114,
+  "targetBodyH": 125,
+  "enemies": [
+    {
+      "id": "first_enemy",
+      "name": "First Enemy",
+      "folder": "First Enemy Assets",
+      "bodyH": 126,
+      "hurtbox": {
+        "x": -50,
+        "y": -112,
+        "w": 84,
+        "h": 113
+      },
+      "feetVariance": {
+        "idle": 7,
+        "run": 21,
+        "attack": 10,
+        "jump": 8,
+        "die": 3
+      },
+      "background": [
+        11,
+        250,
+        15
+      ],
+      "actions": {
+        "idle": {
+          "fps": 6,
+          "loop": true,
+          "count": 3,
+          "frames": [
+            {
+              "frame": 1,
+              "src": "assets/enemies/first_enemy/idle_01.png",
+              "w": 202,
+              "h": 169,
+              "groundGap": 19,
+              "bbox": {
+                "x": 13,
+                "y": 11,
+                "w": 186,
+                "h": 139
+              },
+              "body": {
+                "x": 53,
+                "y": 35,
+                "w": 84,
+                "h": 115
+              },
+              "bodyH": 128,
+              "baked": false
+            },
+            {
+              "frame": 2,
+              "src": "assets/enemies/first_enemy/idle_02.png",
+              "w": 210,
+              "h": 194,
+              "groundGap": 26,
+              "bbox": {
+                "x": 9,
+                "y": 31,
+                "w": 190,
+                "h": 137
+              },
+              "body": {
+                "x": 50,
+                "y": 55,
+                "w": 84,
+                "h": 113
+              },
+              "bodyH": 126,
+              "baked": false
+            },
+            {
+              "frame": 3,
+              "src": "assets/enemies/first_enemy/idle_03.png",
+              "w": 204,
+              "h": 160,
+              "groundGap": 19,
+              "bbox": {
+                "x": 9,
+                "y": 10,
+                "w": 177,
+                "h": 131
+              },
+              "body": {
+                "x": 48,
+                "y": 40,
+                "w": 92,
+                "h": 101
+              },
+              "bodyH": 112,
+              "baked": false
+            }
+          ]
+        },
+        "run": {
+          "fps": 12,
+          "loop": true,
+          "count": 7,
+          "frames": [
+            {
+              "frame": 1,
+              "src": "assets/enemies/first_enemy/run_01.png",
+              "w": 202,
+              "h": 179,
+              "groundGap": 30,
+              "bbox": {
+                "x": 13,
+                "y": 18,
+                "w": 177,
+                "h": 131
+              },
+              "body": {
+                "x": 52,
+                "y": 48,
+                "w": 92,
+                "h": 101
+              },
+              "bodyH": 112,
+              "baked": false
+            },
+            {
+              "frame": 2,
+              "src": "assets/enemies/first_enemy/run_02.png",
+              "w": 213,
+              "h": 164,
+              "groundGap": 18,
+              "bbox": {
+                "x": 22,
+                "y": 15,
+                "w": 177,
+                "h": 131
+              },
+              "body": {
+                "x": 52,
+                "y": 46,
+                "w": 93,
+                "h": 100
+              },
+              "bodyH": 111,
+              "baked": false
+            },
+            {
+              "frame": 3,
+              "src": "assets/enemies/first_enemy/run_03.png",
+              "w": 184,
+              "h": 155,
+              "groundGap": 14,
+              "bbox": {
+                "x": 11,
+                "y": 13,
+                "w": 168,
+                "h": 128
+              },
+              "body": {
+                "x": 45,
+                "y": 44,
+                "w": 87,
+                "h": 97
+              },
+              "bodyH": 108,
+              "baked": false
+            },
+            {
+              "frame": 4,
+              "src": "assets/enemies/first_enemy/run_04.png",
+              "w": 189,
+              "h": 153,
+              "groundGap": 10,
+              "bbox": {
+                "x": 15,
+                "y": 16,
+                "w": 167,
+                "h": 127
+              },
+              "body": {
+                "x": 47,
+                "y": 49,
+                "w": 92,
+                "h": 94
+              },
+              "bodyH": 105,
+              "baked": false
+            },
+            {
+              "frame": 5,
+              "src": "assets/enemies/first_enemy/run_05.png",
+              "w": 181,
+              "h": 149,
+              "groundGap": 9,
+              "bbox": {
+                "x": 7,
+                "y": 9,
+                "w": 168,
+                "h": 131
+              },
+              "body": {
+                "x": 48,
+                "y": 41,
+                "w": 84,
+                "h": 99
+              },
+              "bodyH": 110,
+              "baked": false
+            },
+            {
+              "frame": 6,
+              "src": "assets/enemies/first_enemy/run_06.png",
+              "w": 182,
+              "h": 149,
+              "groundGap": 13,
+              "bbox": {
+                "x": 6,
+                "y": 10,
+                "w": 169,
+                "h": 126
+              },
+              "body": {
+                "x": 42,
+                "y": 38,
+                "w": 87,
+                "h": 98
+              },
+              "bodyH": 109,
+              "baked": false
+            },
+            {
+              "frame": 7,
+              "src": "assets/enemies/first_enemy/run_07.png",
+              "w": 187,
+              "h": 147,
+              "groundGap": 9,
+              "bbox": {
+                "x": 7,
+                "y": 11,
+                "w": 177,
+                "h": 127
+              },
+              "body": {
+                "x": 54,
+                "y": 39,
+                "w": 77,
+                "h": 99
+              },
+              "bodyH": 110,
+              "baked": false
+            }
+          ]
+        },
+        "attack": {
+          "fps": 12,
+          "loop": false,
+          "count": 8,
+          "frames": [
+            {
+              "frame": 1,
+              "src": "assets/enemies/first_enemy/attack_01.png",
+              "w": 244,
+              "h": 180,
+              "groundGap": 13,
+              "bbox": {
+                "x": 10,
+                "y": 7,
+                "w": 231,
+                "h": 160
+              },
+              "body": {
+                "x": 53,
+                "y": 41,
+                "w": 110,
+                "h": 126
+              },
+              "bodyH": 140,
+              "baked": false
+            },
+            {
+              "frame": 2,
+              "src": "assets/enemies/first_enemy/attack_02.png",
+              "w": 260,
+              "h": 176,
+              "groundGap": 9,
+              "bbox": {
+                "x": 3,
+                "y": 10,
+                "w": 253,
+                "h": 157
+              },
+              "body": {
+                "x": 45,
+                "y": 45,
+                "w": 107,
+                "h": 122
+              },
+              "bodyH": 136,
+              "baked": false
+            },
+            {
+              "frame": 3,
+              "src": "assets/enemies/first_enemy/attack_03.png",
+              "w": 262,
+              "h": 169,
+              "groundGap": 5,
+              "bbox": {
+                "x": 3,
+                "y": 6,
+                "w": 251,
+                "h": 158
+              },
+              "body": {
+                "x": 44,
+                "y": 39,
+                "w": 109,
+                "h": 125
+              },
+              "bodyH": 139,
+              "baked": false
+            },
+            {
+              "frame": 4,
+              "src": "assets/enemies/first_enemy/attack_04.png",
+              "w": 251,
+              "h": 168,
+              "groundGap": 3,
+              "bbox": {
+                "x": 5,
+                "y": 7,
+                "w": 244,
+                "h": 158
+              },
+              "body": {
+                "x": 49,
+                "y": 41,
+                "w": 107,
+                "h": 124
+              },
+              "bodyH": 138,
+              "baked": false
+            },
+            {
+              "frame": 5,
+              "src": "assets/enemies/first_enemy/attack_05.png",
+              "w": 270,
+              "h": 160,
+              "groundGap": 4,
+              "bbox": {
+                "x": 0,
+                "y": 2,
+                "w": 266,
+                "h": 154
+              },
+              "body": {
+                "x": 57,
+                "y": 35,
+                "w": 112,
+                "h": 121
+              },
+              "bodyH": 135,
+              "baked": false
+            },
+            {
+              "frame": 6,
+              "src": "assets/enemies/first_enemy/attack_06.png",
+              "w": 267,
+              "h": 164,
+              "groundGap": 4,
+              "bbox": {
+                "x": 0,
+                "y": 6,
+                "w": 265,
+                "h": 154
+              },
+              "body": {
+                "x": 39,
+                "y": 42,
+                "w": 131,
+                "h": 118
+              },
+              "bodyH": 131,
+              "baked": false
+            },
+            {
+              "frame": 7,
+              "src": "assets/enemies/first_enemy/attack_07.png",
+              "w": 246,
+              "h": 163,
+              "groundGap": 4,
+              "bbox": {
+                "x": 0,
+                "y": 5,
+                "w": 245,
+                "h": 154
+              },
+              "body": {
+                "x": 29,
+                "y": 41,
+                "w": 123,
+                "h": 118
+              },
+              "bodyH": 131,
+              "baked": false
+            },
+            {
+              "frame": 8,
+              "src": "assets/enemies/first_enemy/attack_08.png",
+              "w": 244,
+              "h": 163,
+              "groundGap": 5,
+              "bbox": {
+                "x": 0,
+                "y": 5,
+                "w": 239,
+                "h": 153
+              },
+              "body": {
+                "x": 34,
+                "y": 39,
+                "w": 121,
+                "h": 119
+              },
+              "bodyH": 132,
+              "baked": false
+            }
+          ]
+        },
+        "jump": {
+          "fps": 10,
+          "loop": false,
+          "count": 4,
+          "frames": [
+            {
+              "frame": 1,
+              "src": "assets/enemies/first_enemy/jump_01.png",
+              "w": 201,
+              "h": 148,
+              "groundGap": 13,
+              "bbox": {
+                "x": 8,
+                "y": 8,
+                "w": 186,
+                "h": 127
+              },
+              "body": {
+                "x": 48,
+                "y": 38,
+                "w": 90,
+                "h": 97
+              },
+              "bodyH": 108,
+              "baked": false
+            },
+            {
+              "frame": 2,
+              "src": "assets/enemies/first_enemy/jump_02.png",
+              "w": 194,
+              "h": 145,
+              "groundGap": 6,
+              "bbox": {
+                "x": 8,
+                "y": 10,
+                "w": 180,
+                "h": 129
+              },
+              "body": {
+                "x": 56,
+                "y": 42,
+                "w": 88,
+                "h": 97
+              },
+              "bodyH": 108,
+              "baked": false
+            },
+            {
+              "frame": 3,
+              "src": "assets/enemies/first_enemy/jump_03.png",
+              "w": 216,
+              "h": 161,
+              "groundGap": 14,
+              "bbox": {
+                "x": 9,
+                "y": 15,
+                "w": 204,
+                "h": 132
+              },
+              "body": {
+                "x": 58,
+                "y": 40,
+                "w": 74,
+                "h": 107
+              },
+              "bodyH": 119,
+              "baked": false
+            },
+            {
+              "frame": 4,
+              "src": "assets/enemies/first_enemy/jump_04.png",
+              "w": 212,
+              "h": 146,
+              "groundGap": 12,
+              "bbox": {
+                "x": 7,
+                "y": 16,
+                "w": 200,
+                "h": 118
+              },
+              "body": {
+                "x": 57,
+                "y": 35,
+                "w": 81,
+                "h": 99
+              },
+              "bodyH": 110,
+              "baked": false
+            }
+          ]
+        },
+        "die": {
+          "fps": 12,
+          "loop": false,
+          "count": 6,
+          "frames": [
+            {
+              "frame": 1,
+              "src": "assets/enemies/first_enemy/die_01.png",
+              "w": 200,
+              "h": 155,
+              "groundGap": 5,
+              "bbox": {
+                "x": 4,
+                "y": 4,
+                "w": 190,
+                "h": 146
+              },
+              "body": {
+                "x": 55,
+                "y": 35,
+                "w": 92,
+                "h": 115
+              },
+              "bodyH": 128,
+              "baked": false
+            },
+            {
+              "frame": 2,
+              "src": "assets/enemies/first_enemy/die_02.png",
+              "w": 195,
+              "h": 147,
+              "groundGap": 3,
+              "bbox": {
+                "x": 5,
+                "y": 7,
+                "w": 187,
+                "h": 137
+              },
+              "body": {
+                "x": 41,
+                "y": 37,
+                "w": 102,
+                "h": 107
+              },
+              "bodyH": 119,
+              "baked": false
+            },
+            {
+              "frame": 3,
+              "src": "assets/enemies/first_enemy/die_03.png",
+              "w": 192,
+              "h": 137,
+              "groundGap": 2,
+              "bbox": {
+                "x": 2,
+                "y": 4,
+                "w": 184,
+                "h": 131
+              },
+              "body": {
+                "x": 48,
+                "y": 33,
+                "w": 94,
+                "h": 102
+              },
+              "bodyH": 113,
+              "baked": false
+            },
+            {
+              "frame": 4,
+              "src": "assets/enemies/first_enemy/die_04.png",
+              "w": 228,
+              "h": 119,
+              "groundGap": 2,
+              "bbox": {
+                "x": 3,
+                "y": 3,
+                "w": 222,
+                "h": 114
+              },
+              "body": {
+                "x": 44,
+                "y": 29,
+                "w": 118,
+                "h": 88
+              },
+              "bodyH": 98,
+              "baked": false
+            },
+            {
+              "frame": 5,
+              "src": "assets/enemies/first_enemy/die_05.png",
+              "w": 247,
+              "h": 111,
+              "groundGap": 4,
+              "bbox": {
+                "x": 6,
+                "y": 27,
+                "w": 237,
+                "h": 80
+              },
+              "body": {
+                "x": 44,
+                "y": 50,
+                "w": 107,
+                "h": 57
+              },
+              "bodyH": 63,
+              "baked": false
+            },
+            {
+              "frame": 6,
+              "src": "assets/enemies/first_enemy/die_06.png",
+              "w": 243,
+              "h": 83,
+              "groundGap": 3,
+              "bbox": {
+                "x": 9,
+                "y": 4,
+                "w": 230,
+                "h": 76
+              },
+              "body": {
+                "x": 41,
+                "y": 29,
+                "w": 105,
+                "h": 51
+              },
+              "bodyH": 57,
+              "baked": false
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "unmapped": [],
+  "conflicts": []
+}

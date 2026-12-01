@@ -466,8 +466,8 @@ export class SkillSystem {
     }
   }
 
-  drawDebug(g: Phaser.GameObjects.Graphics): void {
-    if (!tuning.skillsEnabled || (!tuning.showHitboxes && !tuning.skillHitboxes)) return;
+  drawDebug(g: Phaser.GameObjects.Graphics, force = false): void {
+    if (!tuning.skillsEnabled || (!force && !tuning.showHitboxes && !tuning.skillHitboxes)) return;
     g.lineStyle(1, 0x5be7ff, 0.95);
     for (const p of this.pool) {
       if (!p.active) continue;

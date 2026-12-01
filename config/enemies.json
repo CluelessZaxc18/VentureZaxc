@@ -1,0 +1,40 @@
+{
+  "maxEnemies": 5,
+  "spawnX": 0.85,
+  "entrance": "leapIn",
+  "bodyHeightScale": 1.1,
+  "healthBar": {
+    "width": 54,
+    "height": 7,
+    "offsetY": 14,
+    "panel": "#0a141d",
+    "border": "#c8a052",
+    "fill": "#b8324a",
+    "highlight": "#e8627a",
+    "ghost": "#e2d2aa",
+    "ghostAlpha": 0.55,
+    "nameColor": "#f0e2bd",
+    "nameSize": 9
+  },
+  "enemies": {
+    "first_enemy": {
+      "name": "First Enemy",
+      "maxHp": 150,
+      "behavior": "melee",
+      "entrance": "leapIn",
+      "facing": "right",
+      "scale": 1,
+      "moveSpeed": 150,
+      "attackRange": 96,
+      "attackCooldown": 1.05,
+      "attackHit": 0.45,
+      "damage": 10,
+      "hurtbox": {
+        "x": -50,
+        "y": -112,
+        "w": 84,
+        "h": 113
+      }
+    }
+  }
+}

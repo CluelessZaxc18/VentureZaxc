@@ -37,6 +37,8 @@ export interface Tuning {
   showHitboxes: boolean;
   showGround: boolean;
   showRoom: boolean;
+  playerMaxHp: number;
+  playerInvuln: number;
   weapon: WeaponId;
   skillsEnabled: boolean;
   unlockAllForTesting: boolean;
@@ -83,6 +85,8 @@ export const DEFAULTS: Tuning = {
   showHitboxes: false,
   showGround: false,
   showRoom: true,
+  playerMaxHp: 100,
+  playerInvuln: 0.9,
   weapon: 'sword',
   skillsEnabled: true,
   unlockAllForTesting: true,

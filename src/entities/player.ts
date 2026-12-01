@@ -54,8 +54,11 @@ export class Player {
   facing = 1;
   state: PlayerState = 'idle';
   onGround = true;
+  hp = tuning.playerMaxHp;
 
   onHit: ((rect: HitRect, damage: number) => void) | null = null;
+  onHurt: ((damage: number) => void) | null = null;
+  onDodge: (() => void) | null = null;
   onArrow: ((x: number, y: number, dir: number, speed: number) => void) | null = null;
   castHook: CastHook | null = null;
 
@@ -77,6 +80,7 @@ export class Player {
   private usedDouble = false;
   private airDashUsed = false;
   private jumpHeldPrev = false;
+  private invuln = 0;
 
   private dashT = 0;
   private dashCd = 0;
@@ -118,6 +122,8 @@ export class Player {
     this.vy = 0;
     this.onGround = true;
     this.state = 'idle';
+    this.hp = tuning.playerMaxHp;
+    this.invuln = 0;
     this.dashT = 0;
     this.attackT = 0;
     this.usedDouble = false;
@@ -127,6 +133,34 @@ export class Player {
 
   get weapon(): WeaponDef {
     return WEAPONS[tuning.weapon];
+  }
+
+  get alive(): boolean {
+    return this.hp > 0;
+  }
+
+  /**
+   * Enemy melee: costs HP unless the i-frames are still running, then knocks back.
+   * Returns false when nothing landed; a hit during the dash counts as a dodge.
+   */
+  takeHit(damage: number, fromX: number): boolean {
+    if (this.hp <= 0) return false;
+    if (this.state === 'dash') {
+      this.onDodge?.();
+      return false;
+    }
+    if (this.invuln > 0) return false;
+    this.hp = Math.max(0, this.hp - damage);
+    this.invuln = tuning.playerInvuln;
+    const dir = Math.sign(this.x - fromX) || 1;
+    this.vx = dir * 240;
+    this.vy = Math.min(this.vy, -150);
+    this.onGround = false;
+    if (tuning.screenShake) this.juice.shake(3.2 * tuning.shakeAmount, 150);
+    this.juice.hitstop(40);
+    this.juice.ring(this.x, this.y - this.metrics.bodyH * 0.5, 9, 0xff9a7a);
+    this.onHurt?.(damage);
+    return true;
   }
 
   get dashCooldown(): number {
@@ -230,6 +264,7 @@ export class Player {
   update(dt: number, groundY: number, time: number): void {
     if (dt <= 0) return;
     this.dashCd = Math.max(0, this.dashCd - dt);
+    this.invuln = Math.max(0, this.invuln - dt);
     this.jumpBuffer = Math.max(0, this.jumpBuffer - dt);
     this.landTimer = Math.max(0, this.landTimer - dt);
     if (this.squashT > 0) {
@@ -472,5 +507,7 @@ export class Player {
     const flip = action.facing === 'left' ? this.facing > 0 : this.facing < 0;
     this.sprite.setFlipX(flip);
     this.sprite.setRotation(this.lean);
+    if (this.invuln > 0 && Math.floor(this.invuln * 18) % 2 === 0) this.sprite.setTint(0xff8a7a);
+    else this.sprite.clearTint();
   }
 }

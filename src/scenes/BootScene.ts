@@ -1,6 +1,8 @@
 import Phaser from 'phaser';
-import { allActionFiles, buildActions, ensureImages, loadManifest, roomKey } from '../systems/assets';
+import { allActionFiles, bodyMetrics, buildActions, ensureImages, loadManifest, roomKey } from '../systems/assets';
 import { allSkillFiles, buildSkillAssets, loadSkillsManifest } from '../skills/assets';
+import { allEnemyFiles, buildEnemyAssets, loadEnemiesManifest } from '../enemies/assets';
+import { tuning } from '../config/tuning';
 import { bus } from '../systems/bus';
 
 export class BootScene extends Phaser.Scene {
@@ -14,20 +16,29 @@ export class BootScene extends Phaser.Scene {
 
   private async boot(): Promise<void> {
     try {
-      const [manifest, skillsManifest] = await Promise.all([loadManifest(), loadSkillsManifest()]);
+      const [manifest, skillsManifest, enemiesManifest] = await Promise.all([
+        loadManifest(),
+        loadSkillsManifest(),
+        loadEnemiesManifest(),
+      ]);
       this.registry.set('manifest', manifest);
       this.registry.set('skillsManifest', skillsManifest);
+      this.registry.set('enemiesManifest', enemiesManifest);
       bus.emit('manifest', manifest);
 
       const items = allActionFiles(manifest);
       if (skillsManifest) items.push(...allSkillFiles(skillsManifest));
+      items.push(...allEnemyFiles(enemiesManifest));
       if (manifest.logo) items.push({ key: 'vz:logo', url: manifest.logo.src });
       if (manifest.backgrounds[0]) items.push({ key: roomKey(0), url: manifest.backgrounds[0].src });
       if (manifest.backgrounds[1]) items.push({ key: roomKey(1), url: manifest.backgrounds[1].src });
 
       await ensureImages(this, items);
-      this.registry.set('actions', buildActions(this, manifest));
+      const actions = buildActions(this, manifest);
+      this.registry.set('actions', actions);
       if (skillsManifest) this.registry.set('skillAssets', buildSkillAssets(this, skillsManifest));
+      const playerBodyH = bodyMetrics(actions, tuning.charScale).bodyH;
+      this.registry.set('enemyAssets', buildEnemyAssets(this, enemiesManifest, playerBodyH));
       this.makeFxTextures();
 
       const params = new URLSearchParams(location.search);

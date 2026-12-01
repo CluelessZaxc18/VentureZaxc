@@ -6,7 +6,8 @@ import { bodyMetrics, projectileKey, type ActionRuntime, type Manifest } from '.
 import { RoomManager } from '../systems/rooms';
 import { Player } from '../entities/player';
 import { Juice } from '../fx/juice';
-import { SkillDummyManager } from '../skills/dummies';
+import { EnemyManager } from '../enemies/manager';
+import type { EnemyRuntime } from '../enemies/types';
 import { SkillSystem } from '../skills/system';
 import type { SkillId, SkillRuntimeAssets, SkillTarget } from '../skills/types';
 
@@ -24,42 +25,62 @@ export class GameScene extends Phaser.Scene {
   private rooms!: RoomManager;
   private fx!: Juice;
   private hudG!: Phaser.GameObjects.Graphics;
+  private hpG!: Phaser.GameObjects.Graphics;
   private fade!: Phaser.GameObjects.Rectangle;
+  private defeated = false;
+  private defeatT = 0;
   private arrows: Arrow[] = [];
   private transitioning = false;
   private actions: ActionRuntime[] = [];
   private manifest!: Manifest;
   private skillSystem: SkillSystem | null = null;
-  private skillDummies: SkillDummyManager | null = null;
+  private enemies: EnemyManager | null = null;
   private unsub: (() => void)[] = [];
+  private hitboxOverlay = new URLSearchParams(location.search).has('hitboxes');
+  private bootId = 0;
 
   constructor() {
     super('Game');
   }
 
   create(): void {
+    // Phaser reuses the scene instance; reset every field a previous run touched.
+    this.ready = false;
+    this.transitioning = false;
+    this.arrows = [];
+    this.enemies = null;
+    this.skillSystem = null;
+    this.defeated = false;
+    this.defeatT = 0;
+    this.unsub = [];
+    const bootId = ++this.bootId;
     this.manifest = this.registry.get('manifest') as Manifest;
     this.actions = (this.registry.get('actions') as ActionRuntime[]) ?? [];
     this.cameras.main.setBackgroundColor('#05070a');
+    input.endFrame();
     this.fx = new Juice(this);
     this.rooms = new RoomManager(this, this.manifest);
     this.hudG = this.add.graphics().setDepth(800);
+    this.hpG = this.add.graphics().setDepth(812);
     this.fade = this.add.rectangle(VIEW_W / 2, VIEW_H / 2, VIEW_W, VIEW_H, 0x05070a).setDepth(900).setVisible(false).setScrollFactor(0);
     this.unsub.push(bus.on('inspector:open', () => this.openInspector()));
+    this.unsub.push(bus.on('game:back', () => this.backToSelect()));
     this.events.once('shutdown', () => this.cleanup());
-    void this.bootGame();
+    void this.bootGame(bootId);
   }
 
-  private async bootGame(): Promise<void> {
+  private async bootGame(bootId: number): Promise<void> {
     await this.rooms.start(0);
+    if (bootId !== this.bootId || !this.scene.isActive()) return;
     const metrics = bodyMetrics(this.actions, tuning.charScale);
     this.player = new Player(this, this.actions, metrics, this.fx);
-    this.player.onHit = (rect, dmg) => this.hitDummies(rect, dmg);
+    this.player.onHit = (rect, dmg) => this.hitTargets(rect, dmg);
     this.player.onArrow = (x, y, dir, speed) => this.spawnArrow(x, y, dir, speed);
+    this.player.onHurt = (dmg) => this.damageText(this.player.x, this.player.y - this.player.metrics.bodyH - 10, dmg, '#ff8d7a');
+    this.player.onDodge = () => this.dodgeText();
     this.player.reset(240, this.rooms.groundY);
     const skillAssets = this.registry.get('skillAssets') as Map<SkillId, SkillRuntimeAssets> | undefined;
     if (skillAssets) {
-      this.skillDummies = new SkillDummyManager(this, this.rooms.groundY);
       this.skillSystem = new SkillSystem(this, skillAssets, this.fx);
       const sys = this.skillSystem;
       this.player.castHook = {
@@ -71,20 +92,76 @@ export class GameScene extends Phaser.Scene {
         getPose: () => sys.getCastPose(),
       };
     }
+    const enemyAssets = this.registry.get('enemyAssets') as Map<string, EnemyRuntime> | undefined;
+    if (enemyAssets && enemyAssets.size) {
+      this.enemies = new EnemyManager(this, this.rooms.groundY, this.fx, [...enemyAssets.values()]);
+      // Every room entry (including the first) brings exactly one enemy in from the right.
+      this.enemies.spawn();
+    }
+    if (bootId !== this.bootId) return;
     this.ready = true;
     bus.emit('game:show');
     bus.emit('room', { index: this.rooms.index + 1, total: this.rooms.count });
   }
 
-  private hitDummies(rect: { x: number; y: number; w: number; h: number }, dmg: number): void {
-    if (!this.skillDummies) return;
-    // Melee damage is a small multiplier (1-2), dummy HP is 100-150: scale it so a
+  private damageText(x: number, y: number, dmg: number, color = '#ffe8a8'): void {
+    const txt = this.add
+      .text(Math.round(x), Math.round(y), String(Math.round(dmg)), {
+        fontFamily: 'ui-monospace, Consolas, monospace',
+        fontSize: '15px',
+        fontStyle: 'bold',
+        color,
+        stroke: '#091018',
+        strokeThickness: 3,
+      })
+      .setOrigin(0.5, 1)
+      .setDepth(860);
+    this.tweens.add({ targets: txt, y: txt.y - 26, alpha: 0, duration: 520, onComplete: () => txt.destroy() });
+  }
+
+  /** "Dodge!" pops beside the player when a dash carries them through an enemy swing. */
+  private dodgeText(): void {
+    const bodyH = this.player.metrics.bodyH;
+    const txt = this.add
+      .text(
+        Math.round(this.player.x + this.player.facing * 30),
+        Math.round(this.player.y - bodyH * 0.62),
+        'Dodge!',
+        {
+          fontFamily: 'ui-monospace, Consolas, monospace',
+          fontSize: '16px',
+          fontStyle: 'bold',
+          color: '#9ff0ff',
+          stroke: '#091018',
+          strokeThickness: 3,
+        },
+      )
+      .setOrigin(0.5, 1)
+      .setDepth(860)
+      .setScale(0.6);
+    this.fx.ring(this.player.x, this.player.y - bodyH * 0.5, 8, 0x9ff0ff);
+    this.tweens.add({ targets: txt, scale: 1, duration: 120, ease: 'Back.Out' });
+    this.tweens.add({
+      targets: txt,
+      y: txt.y - 30,
+      alpha: 0,
+      delay: 130,
+      duration: 520,
+      ease: 'Sine.In',
+      onComplete: () => txt.destroy(),
+    });
+  }
+
+  private hitTargets(rect: { x: number; y: number; w: number; h: number }, dmg: number): void {
+    if (!this.enemies) return;
+    // Melee damage is a small multiplier (1-2); enemy HP is 150, so scale it so a
     // swing reads on the health bar instead of shaving 1%.
-    const hits = this.skillDummies.hitRect(rect, dmg * 8);
+    const hits = this.enemies.hitRect(rect, dmg * 8);
     if (!hits) return;
     this.fx.hitstop(30);
     this.fx.shake(1.8, 80);
     this.fx.dust(rect.x + rect.w / 2, rect.y + rect.h / 2, -this.player.facing, 4, 70);
+    this.damageText(rect.x + rect.w / 2, rect.y + rect.h / 2, dmg * 8);
   }
 
   private spawnArrow(x: number, y: number, dir: number, speed: number): void {
@@ -102,8 +179,9 @@ export class GameScene extends Phaser.Scene {
         this.arrows.splice(i, 1);
         continue;
       }
-      if (this.skillDummies?.hitRect({ x: a.r.x - 11, y: a.r.y - 3, w: 22, h: 6 }, 16)) {
+      if (this.enemies && this.enemies.hitRect({ x: a.r.x - 11, y: a.r.y - 3, w: 22, h: 6 }, 16)) {
         this.fx.ring(a.r.x, a.r.y, 6, 0xbfeaff);
+        this.damageText(a.r.x, a.r.y, 16);
         a.r.destroy();
         this.arrows.splice(i, 1);
       }
@@ -119,6 +197,7 @@ export class GameScene extends Phaser.Scene {
     const next = this.rooms.index + dir;
     if (next < 0 || next >= this.rooms.count) return;
     this.transitioning = true;
+    this.enemies?.clear();
     this.fade.setVisible(true).setAlpha(0);
     this.tweens.add({
       targets: this.fade,
@@ -130,7 +209,6 @@ export class GameScene extends Phaser.Scene {
           this.player.x = dir > 0 ? 44 : 916;
           this.player.y = this.rooms.groundY;
           this.player.vy = 0;
-          this.skillDummies?.setGroundY(this.rooms.groundY);
           this.skillSystem?.clearProjectiles();
           bus.emit('room', { index: next + 1, total: this.rooms.count });
           this.tweens.add({
@@ -141,11 +219,48 @@ export class GameScene extends Phaser.Scene {
             onComplete: () => {
               this.fade.setVisible(false);
               this.transitioning = false;
+              // Spawn after the transition finishes, so the entrance is on screen.
+              this.enemies?.setGroundY(this.rooms.groundY);
+              this.enemies?.spawn();
             },
           });
         });
       },
     });
+  }
+
+  private backToSelect(): void {
+    if (!this.scene.isActive()) return;
+    this.scene.start('WeaponSelect');
+  }
+
+  /** Player HP bar, top-left, drawn as chunky pixel blocks over the game. */
+  private updateHpBar(): void {
+    const g = this.hpG;
+    g.clear();
+    const x = 16;
+    const y = 16;
+    const w = 176;
+    const h = 13;
+    g.fillStyle(0x060c12, 0.85).fillRect(x - 3, y - 3, w + 6, h + 6);
+    g.lineStyle(1, 0xc8a052, 0.9).strokeRect(x - 3, y - 3, w + 6, h + 6);
+    g.fillStyle(0x3a1218, 1).fillRect(x, y, w, h);
+    const ratio = Phaser.Math.Clamp(this.player.hp / tuning.playerMaxHp, 0, 1);
+    const fill = Math.round(w * ratio);
+    if (fill > 0) {
+      g.fillStyle(0xb8324a, 1).fillRect(x, y, fill, h);
+      g.fillStyle(0xe8627a, 1).fillRect(x, y, fill, 3);
+    }
+  }
+
+  private defeat(): void {
+    if (this.defeated) return;
+    this.defeated = true;
+    this.defeatT = 0;
+    this.enemies?.clear();
+    bus.emit('toast', 'DEFEATED');
+    this.fade.setVisible(true).setAlpha(0);
+    this.tweens.add({ targets: this.fade, alpha: 1, duration: 500, ease: 'Sine.In' });
   }
 
   private openInspector(): void {
@@ -154,6 +269,7 @@ export class GameScene extends Phaser.Scene {
   }
 
   private cleanup(): void {
+    this.bootId++;
     for (const u of this.unsub) u();
     this.unsub = [];
     this.fx?.clear();
@@ -161,20 +277,23 @@ export class GameScene extends Phaser.Scene {
     this.arrows = [];
     this.skillSystem?.destroy();
     this.skillSystem = null;
-    this.skillDummies?.destroy();
-    this.skillDummies = null;
+    this.enemies?.destroy();
+    this.enemies = null;
+    input.releaseAll();
+    input.endFrame();
   }
 
   private drawDebug(): void {
     const g = this.hudG;
     g.clear();
+    const showHitboxes = tuning.showHitboxes || this.hitboxOverlay;
     if (tuning.showGround) {
       g.lineStyle(1, 0x35e0ff, 0.9);
       g.lineBetween(0, Math.round(this.rooms.groundY), VIEW_W, Math.round(this.rooms.groundY));
       g.lineStyle(1, 0x35e0ff, 0.35);
       g.lineBetween(0, Math.round(this.rooms.groundY) - 1, VIEW_W, Math.round(this.rooms.groundY) - 1);
     }
-    if (tuning.showHitboxes) {
+    if (showHitboxes) {
       const b = this.player.bodyRect;
       g.lineStyle(1, 0x66ff99, 0.95);
       g.strokeRect(Math.round(b.x), Math.round(b.y), Math.round(b.w), Math.round(b.h));
@@ -183,13 +302,17 @@ export class GameScene extends Phaser.Scene {
         g.lineStyle(1, 0xff6a6a, 0.95);
         g.strokeRect(Math.round(a.x), Math.round(a.y), Math.round(a.w), Math.round(a.h));
       }
+      if (this.hitboxOverlay) {
+        g.lineStyle(1, 0xf2f7ff, 0.85);
+        for (const a of this.arrows) g.strokeRect(a.r.x - 11, a.r.y - 3, 22, 6);
+      }
     }
-    this.skillDummies?.drawDebug(g);
-    this.skillSystem?.drawDebug(g);
+    if (showHitboxes) this.enemies?.drawDebug(g);
+    this.skillSystem?.drawDebug(g, this.hitboxOverlay);
   }
 
   update(time: number, delta: number): void {
-    if (!this.ready) return;
+    if (!this.ready || !this.player) return;
     const raw = Math.min(delta / 1000, 1 / 30);
     const slow = tuning.skillsEnabled && tuning.skillSlowMo ? 0.35 : 1;
     const dt = raw * Math.max(0.05, tuning.gameSpeed) * slow;
@@ -198,6 +321,20 @@ export class GameScene extends Phaser.Scene {
     if (input.consume('weapon2')) this.setWeapon('bow');
     if (input.consume('weapon3')) this.setWeapon('claymore');
     if (input.consume('weapon4')) this.setWeapon('polearm');
+    if (input.consume('spawn')) this.enemies?.spawnExtra();
+    if (input.consume('back')) {
+      this.backToSelect();
+      return;
+    }
+
+    if (this.defeated) {
+      this.defeatT += raw;
+      this.fx.update(raw);
+      this.updateHpBar();
+      if (this.defeatT >= 1.3) this.backToSelect();
+      input.endFrame();
+      return;
+    }
 
     const half = this.player.metrics.bodyW / 2;
     if (!this.transitioning) {
@@ -219,10 +356,10 @@ export class GameScene extends Phaser.Scene {
     if (!this.fx.frozen) {
       this.player.update(dt, this.rooms.groundY, time / 1000);
       this.rooms.update(dt, this.player.x);
-      if (this.skillDummies || this.skillSystem) {
-        this.skillDummies?.update(dt);
-        const targets: SkillTarget[] = this.skillDummies?.getTargets() ?? [];
-        this.skillSystem?.update(
+      this.enemies?.update(dt, this.player);
+      if (this.skillSystem) {
+        const targets: SkillTarget[] = this.enemies?.getTargets() ?? [];
+        this.skillSystem.update(
           dt,
           this.player.x,
           this.player.y,
@@ -233,8 +370,11 @@ export class GameScene extends Phaser.Scene {
         );
       }
     }
+    if (this.player.hp <= 0) this.defeat();
+
     this.fx.update(raw);
     this.updateArrows(dt);
+    this.updateHpBar();
 
     const off = tuning.screenShake ? this.fx.shakeOffset() : { x: 0, y: 0 };
     this.cameras.main.setScroll(off.x, off.y);

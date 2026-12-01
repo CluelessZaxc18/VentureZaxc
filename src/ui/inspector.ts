@@ -1,11 +1,15 @@
 import type { ActionRuntime, Manifest } from '../systems/assets';
 import type { SkillInspectorItem } from '../skills/inspectorTab';
+import type { EnemyInspectorItem } from '../enemies/inspectorTab';
 import { bus } from '../systems/bus';
+
+export type InspectorTab = 'actions' | 'skills' | 'enemies';
 
 export interface InspectorCallbacks {
   onSelect: (id: string) => void;
   onSelectSkill?: (key: string) => void;
-  onTabChange?: (tab: 'actions' | 'skills') => void;
+  onSelectEnemy?: (key: string) => void;
+  onTabChange?: (tab: InspectorTab) => void;
   onFlip: () => void;
   onClose: () => void;
 }
@@ -23,17 +27,25 @@ export class InspectorPanel {
   private infoEl: HTMLElement;
   private actions: ActionRuntime[];
   private skillItems: SkillInspectorItem[];
+  private enemyItems: EnemyInspectorItem[];
   private manifest: Manifest;
   private cb: InspectorCallbacks;
   private rows = new Map<string, HTMLElement>();
   private selectedId = '';
-  private tab: 'actions' | 'skills' = 'actions';
-  private tabBtns = new Map<'actions' | 'skills', HTMLButtonElement>();
+  private tab: InspectorTab = 'actions';
+  private tabBtns = new Map<InspectorTab, HTMLButtonElement>();
 
-  constructor(manifest: Manifest, actions: ActionRuntime[], cb: InspectorCallbacks, skillItems: SkillInspectorItem[] = []) {
+  constructor(
+    manifest: Manifest,
+    actions: ActionRuntime[],
+    cb: InspectorCallbacks,
+    skillItems: SkillInspectorItem[] = [],
+    enemyItems: EnemyInspectorItem[] = [],
+  ) {
     this.manifest = manifest;
     this.actions = actions;
     this.skillItems = skillItems;
+    this.enemyItems = enemyItems;
     this.cb = cb;
 
     this.root = document.createElement('div');
@@ -56,10 +68,13 @@ export class InspectorPanel {
     this.listEl = document.createElement('div');
     this.listEl.className = 'insp-list';
 
-    if (this.skillItems.length) {
+    const tabDefs: [InspectorTab, string][] = [['actions', 'ACTIONS']];
+    if (this.skillItems.length) tabDefs.push(['skills', 'SKILLS']);
+    if (this.enemyItems.length) tabDefs.push(['enemies', 'ENEMIES']);
+    if (tabDefs.length > 1) {
       const tabs = document.createElement('div');
       tabs.className = 'insp-tabs';
-      for (const [id, label] of [['actions', 'ACTIONS'], ['skills', 'SKILLS']] as const) {
+      for (const [id, label] of tabDefs) {
         const b = document.createElement('button');
         b.type = 'button';
         b.textContent = label;
@@ -95,19 +110,39 @@ export class InspectorPanel {
     document.getElementById('app')?.appendChild(this.root);
   }
 
-  private switchTab(tab: 'actions' | 'skills'): void {
+  private switchTab(tab: InspectorTab): void {
     if (this.tab === tab) return;
     this.tab = tab;
     for (const [k, b] of this.tabBtns) b.classList.toggle('active', k === tab);
     this.renderList();
     this.cb.onTabChange?.(tab);
     if (tab === 'skills' && this.skillItems[0]) this.cb.onSelectSkill?.(this.skillItems[0].key);
+    if (tab === 'enemies' && this.enemyItems[0]) this.cb.onSelectEnemy?.(this.enemyItems[0].key);
     if (tab === 'actions' && this.actions[0]) this.cb.onSelect(this.actions[0].id);
   }
 
   private renderList(): void {
     this.listEl.innerHTML = '';
     this.rows.clear();
+    if (this.tab === 'enemies') {
+      for (const e of this.enemyItems) {
+        const row = document.createElement('button');
+        row.type = 'button';
+        row.className = 'insp-row';
+        row.dataset.id = e.key;
+        const name = document.createElement('div');
+        name.textContent = e.label;
+        const meta = document.createElement('div');
+        meta.className = 'meta';
+        meta.textContent = `${e.count}f @ ${e.fps}fps · scale ${e.scale.toFixed(2)}x`;
+        row.append(name, meta);
+        row.addEventListener('click', () => this.cb.onSelectEnemy?.(e.key));
+        this.listEl.appendChild(row);
+        this.rows.set(e.key, row);
+      }
+      return;
+    }
+
     if (this.tab === 'skills') {
       for (const s of this.skillItems) {
         const row = document.createElement('button');
@@ -172,6 +207,23 @@ export class InspectorPanel {
     this.infoEl.innerHTML = '';
     if (!s) return;
     for (const line of [`id: ${s.skillId} (${s.kind})`, `frames: ${s.count} · ${s.sizeText} · ${s.fps} fps · scale ${s.scale}`]) {
+      const d = document.createElement('div');
+      d.textContent = line;
+      this.infoEl.appendChild(d);
+    }
+  }
+
+  setActiveEnemy(key: string): void {
+    this.selectedId = key;
+    for (const [rid, row] of this.rows) row.classList.toggle('active', rid === key);
+    const e = this.enemyItems.find((x) => x.key === key);
+    this.infoEl.innerHTML = '';
+    if (!e) return;
+    for (const line of [
+      `enemy: ${e.enemyId} (${e.action})`,
+      `frames: ${e.count} · ${e.fps} fps · runtime scale ${e.scale.toFixed(2)}x · body ${e.bodyH}px`,
+      `hurtbox: ${e.hurtbox.w}x${e.hurtbox.h} anchored at the feet`,
+    ]) {
       const d = document.createElement('div');
       d.textContent = line;
       this.infoEl.appendChild(d);

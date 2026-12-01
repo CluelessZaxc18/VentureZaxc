@@ -1,4 +1,5 @@
 import type { ActionRuntime, BBox } from '../systems/assets';
+import type { DamageableTarget } from '../combat/target';
 
 export type SkillId = 'skill_1' | 'skill_2' | 'skill_3';
 
@@ -109,12 +110,5 @@ export interface SkillHudSlot {
   castProgress: number;
 }
 
-export interface SkillTarget {
-  id: string;
-  x: number;
-  y: number;
-  w: number;
-  h: number;
-  alive: boolean;
-  hit: (damage: number, dir: number) => void;
-}
+// Skills hit the generic damageable-target interface, implemented by enemies.
+export type SkillTarget = DamageableTarget;

@@ -11,7 +11,9 @@ export type Action =
   | 'weapon4'
   | 'skill1'
   | 'skill2'
-  | 'skill3';
+  | 'skill3'
+  | 'spawn'
+  | 'back';
 
 const KEYMAP: Record<string, Action> = {
   KeyA: 'left',
@@ -33,6 +35,8 @@ const KEYMAP: Record<string, Action> = {
   KeyU: 'skill1',
   KeyI: 'skill2',
   KeyO: 'skill3',
+  KeyK: 'spawn',
+  Escape: 'back',
 };
 
 function isTyping(target: EventTarget | null): boolean {

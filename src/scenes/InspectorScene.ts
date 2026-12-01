@@ -2,8 +2,10 @@ import Phaser from 'phaser';
 import { bus } from '../systems/bus';
 import type { ActionRuntime, FrameInfo, Manifest } from '../systems/assets';
 import { buildSkillInspectorItems, renderSkillInspectorFrame, type SkillInspectorItem } from '../skills/inspectorTab';
+import { buildEnemyInspectorItems, renderEnemyInspectorFrame, type EnemyInspectorItem } from '../enemies/inspectorTab';
+import type { EnemyRuntime } from '../enemies/types';
 import type { SkillId, SkillRuntimeAssets, SkillsManifest } from '../skills/types';
-import { InspectorPanel } from '../ui/inspector';
+import { InspectorPanel, type InspectorTab } from '../ui/inspector';
 
 const VIEW_W = 960;
 const VIEW_H = 540;
@@ -15,7 +17,9 @@ export class InspectorScene extends Phaser.Scene {
   private selected: ActionRuntime | null = null;
   private skillItems: SkillInspectorItem[] = [];
   private selectedSkill: SkillInspectorItem | null = null;
-  private tab: 'actions' | 'skills' = 'actions';
+  private enemyItems: EnemyInspectorItem[] = [];
+  private selectedEnemy: EnemyInspectorItem | null = null;
+  private tab: InspectorTab = 'actions';
   private sprite: Phaser.GameObjects.Image | null = null;
   private gridG!: Phaser.GameObjects.Graphics;
   private overlay!: Phaser.GameObjects.Graphics;
@@ -56,6 +60,8 @@ export class InspectorScene extends Phaser.Scene {
     const skillsManifest = (this.registry.get('skillsManifest') as SkillsManifest | null) ?? null;
     const skillAssets = (this.registry.get('skillAssets') as Map<SkillId, SkillRuntimeAssets> | undefined) ?? null;
     this.skillItems = buildSkillInspectorItems(skillsManifest, skillAssets);
+    const enemyAssets = (this.registry.get('enemyAssets') as Map<string, EnemyRuntime> | undefined) ?? null;
+    this.enemyItems = buildEnemyInspectorItems(enemyAssets ?? new Map());
 
     this.panel = new InspectorPanel(
       this.manifest,
@@ -63,6 +69,7 @@ export class InspectorScene extends Phaser.Scene {
       {
         onSelect: (id) => this.select(id),
         onSelectSkill: (key) => this.selectSkill(key),
+        onSelectEnemy: (key) => this.selectEnemy(key),
         onTabChange: (tab) => {
           this.tab = tab;
           this.t = 0;
@@ -73,6 +80,7 @@ export class InspectorScene extends Phaser.Scene {
         onClose: () => this.close(),
       },
       this.skillItems,
+      this.enemyItems,
     );
 
     const preferred = this.actions.find((a) => a.action === 'run' && !a.weapon) ?? this.actions[0];
@@ -113,6 +121,14 @@ export class InspectorScene extends Phaser.Scene {
     this.panel?.setActiveSkill(key);
   }
 
+  private selectEnemy(key: string): void {
+    const e = this.enemyItems.find((x) => x.key === key);
+    if (!e) return;
+    this.selectedEnemy = e;
+    this.t = 0;
+    this.panel?.setActiveEnemy(key);
+  }
+
   private previewScale(a: ActionRuntime): number {
     let mw = 1, mh = 1;
     for (const f of a.frames) {
@@ -132,6 +148,10 @@ export class InspectorScene extends Phaser.Scene {
     this.t += dt;
     if (this.tab === 'skills' && this.selectedSkill) {
       renderSkillInspectorFrame(this.selectedSkill, this.t, this.facingLeft, this.cx, this.baseY, this.sprite, this.overlay, this.label);
+      return;
+    }
+    if (this.tab === 'enemies' && this.selectedEnemy) {
+      renderEnemyInspectorFrame(this.selectedEnemy, this.t, this.facingLeft, this.cx, this.baseY, this.sprite, this.overlay, this.label);
       return;
     }
     if (!this.selected) return;

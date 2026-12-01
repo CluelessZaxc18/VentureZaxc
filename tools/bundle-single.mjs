@@ -62,6 +62,18 @@ function main() {
     inject += '\n<script>window.__VZ_SKILLS_MANIFEST__=' + smJson + ';</script>';
   }
 
+  const enemiesManifestPath = path.join(DIST, 'assets', 'enemies_manifest.json');
+  if (fs.existsSync(enemiesManifestPath)) {
+    const em = JSON.parse(fs.readFileSync(enemiesManifestPath, 'utf8'));
+    (em.enemies || []).forEach((e) => {
+      Object.values(e.actions || {}).forEach((a) => {
+        (a.frames || []).forEach((f) => inlineSrc(f));
+      });
+    });
+    const emJson = JSON.stringify(em).replace(/</g, '\\u003c');
+    inject += '\n<script>window.__VZ_ENEMIES_MANIFEST__=' + emJson + ';</script>';
+  }
+
   let css = '';
   let js = '';
 

@@ -31,6 +31,7 @@ const ICONS: Record<string, string> = {
   jump: `${SVG_OPEN}<path d="M12 20V5M5 12l7-7 7 7"/></svg>`,
   dash: `${SVG_OPEN}<path d="M3 7h7M3 12h11M3 17h7M15 8l4 4-4 4"/></svg>`,
   attack: `${SVG_OPEN}<path d="M20 4l-1.2 4.6L11 16l-3-3 7.4-7.8L20 4z"/><path d="M4 13.5l6.5 6.5M8.5 15.5 3 21"/></svg>`,
+  spawn: `${SVG_OPEN}<path d="M12 5v14M5 12h14"/></svg>`,
   ...SKILL_ICONS,
 };
 
@@ -65,6 +66,7 @@ export class UI {
     this.rotateEl = document.getElementById('rotate')!;
 
     this.buildTouch();
+    this.bindBack();
     this.bind();
     this.updateRotate();
     this.sizeButtons();
@@ -99,6 +101,9 @@ export class UI {
     this.gameActive = false;
     this.hudEl.classList.add('hidden');
     this.roomEl.classList.remove('show');
+    // Drop keys pressed on another screen so they do not fire on game start.
+    input.releaseAll();
+    input.endFrame();
   }
 
   private showGame(): void {
@@ -152,6 +157,16 @@ export class UI {
       this.btnList.push({ el: btn, cfg: b });
       this.bindButton(btn, b);
     }
+  }
+
+  private bindBack(): void {
+    const btn = document.getElementById('back-btn');
+    if (!btn) return;
+    btn.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      bus.emit('game:back');
+    });
   }
 
   private sizeButtons(): void {

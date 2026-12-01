@@ -161,6 +161,60 @@ body {
   margin-bottom: calc(var(--btn) * 0.16);
 }
 
+/* SPAWN sits above the small skill arc on the right. Config-driven button. */
+.vz-act .vz-btn[data-action='spawn'] {
+  position: absolute;
+  width: calc(var(--btn) * 0.86);
+  height: calc(var(--btn) * 0.86);
+  margin: 0;
+  right: calc(var(--btn) * 1.85);
+  bottom: calc(var(--btn) * 2.6);
+}
+
+.vz-act .vz-btn[data-action='spawn'] .vz-label {
+  font-size: 0.52em;
+  letter-spacing: 0.04em;
+}
+
+#back-btn {
+  position: absolute;
+  top: calc(var(--btn) * 0.16);
+  left: calc(var(--btn) * 0.2);
+  width: calc(var(--btn) * 0.72);
+  height: calc(var(--btn) * 0.72);
+  padding: 3px;
+  border: 0;
+  background: linear-gradient(180deg, #f4d695 0%, #c08f4a 32%, #74501f 64%, #3a2410 100%);
+  clip-path: polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%);
+  filter: drop-shadow(0 5px 9px rgba(0, 0, 0, 0.6)) drop-shadow(0 0 6px rgba(255, 196, 108, 0.14));
+  color: #ffe9b4;
+  pointer-events: auto;
+  touch-action: none;
+  cursor: pointer;
+  transition: transform 70ms ease, filter 90ms ease;
+  z-index: 2;
+}
+
+#back-btn .vz-back-face {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  color: #ffdf9f;
+}
+
+#back-btn svg {
+  width: 56%;
+  height: 56%;
+  display: block;
+}
+
+#back-btn:active {
+  transform: scale(0.93);
+  filter: drop-shadow(0 0 10px rgba(255, 190, 90, 0.75)) brightness(1.18);
+}
+
 .vz-act .vz-btn[data-action='attack'] {
   width: calc(var(--btn) * 1.24);
   height: calc(var(--btn) * 1.24);
