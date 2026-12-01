@@ -196,7 +196,7 @@ export class InspectorScene extends Phaser.Scene {
       this.game.scene.resume('Game');
       this.game.scene.stop('Inspector');
     } else {
-      this.game.scene.start('Title');
+      this.game.scene.start('WeaponSelect');
       this.game.scene.stop('Inspector');
     }
   }

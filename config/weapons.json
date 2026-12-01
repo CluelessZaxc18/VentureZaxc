@@ -15,7 +15,7 @@
       "label": "Bow",
       "reach": 48,
       "duration": 0.42,
-      "hitTime": 0.46,
+      "hitTime": 0.625,
       "hitstop": 25,
       "shake": 1.2,
       "damage": 1,

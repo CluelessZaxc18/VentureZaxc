@@ -45,6 +45,7 @@ function main() {
   });
   inlineSrc(manifest.logo);
   (manifest.icons || []).forEach((i) => inlineSrc(i));
+  (manifest.projectiles || []).forEach((p) => inlineSrc(p));
 
   const manifestJson = JSON.stringify(manifest).replace(/</g, '\\u003c');
   let inject = '<script>window.__VZ_MANIFEST__=' + manifestJson + ';</script>';

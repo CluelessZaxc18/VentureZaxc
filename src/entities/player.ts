@@ -219,7 +219,7 @@ export class Player {
     const def = WEAPONS[this.attackWeapon];
     const rect = this.attackRect();
     if (def.arrow) {
-      this.onArrow?.(this.x + this.facing * 18, this.y - this.metrics.bodyH * 0.62, this.facing, def.arrowSpeed ?? 760);
+      this.onArrow?.(this.x + this.facing * 34, this.y - this.metrics.bodyH * 0.62, this.facing, def.arrowSpeed ?? 760);
     } else {
       this.onHit?.(rect, def.damage);
     }
@@ -306,7 +306,7 @@ export class Player {
       if (ix !== 0) {
         const turning = this.vx !== 0 && Math.sign(target) !== Math.sign(this.vx);
         this.vx = this.approach(this.vx, target, accel * (turning ? 1.9 : 1) * dt);
-        if (this.state !== 'attack' && !stillCasting) this.facing = ix;
+        if (!stillCasting) this.facing = ix;
       } else {
         const decel = this.onGround ? tuning.stopSlide : tuning.airAccel * 0.55;
         this.vx = this.approach(this.vx, 0, decel * dt);

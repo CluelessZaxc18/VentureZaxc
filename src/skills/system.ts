@@ -16,7 +16,6 @@ import type {
 } from './types';
 
 const VIEW_W = 960;
-const VIEW_H = 540;
 
 interface PooledProjectile {
   active: boolean;
@@ -188,20 +187,6 @@ export class SkillSystem {
     this.bufferedId = null;
     this.bufferedT = 0;
     this.emitHud();
-  }
-
-  fireNow(id: SkillId, playerX: number, playerY: number, playerFacing: number): void {
-    if (!tuning.skillsEnabled) return;
-    const def = skillsConfig.skills[id];
-    if (!def) return;
-    this.spawnProjectile(def, playerX, playerY, playerFacing);
-  }
-
-  previewImpact(id: SkillId): void {
-    if (!tuning.skillsEnabled) return;
-    const def = skillsConfig.skills[id];
-    if (!def) return;
-    this.spawnImpact(def, VIEW_W / 2, VIEW_H / 2);
   }
 
   update(
@@ -384,6 +369,7 @@ export class SkillSystem {
       const maxX = Math.max(prevX, p.x) + box.w / 2;
 
       for (const t of targets) {
+        if (!p.active) break;
         if (!t.alive) continue;
         // Swept X overlap + Y overlap
         if (maxX < t.x || minX > t.x + t.w) continue;
@@ -398,13 +384,16 @@ export class SkillSystem {
         t.hit(p.damage, p.dir);
         this.onContact(skillsConfig.skills[p.id], contactX, contactY, p.damage);
 
+        // pierce = extra targets after the first. 0 means the single impact that was
+        // just spawned also consumes the projectile, in this same step.
         if (p.pierceLeft > 0) {
-          p.pierceLeft--;
-        } else {
-          p.active = false;
-          p.sprite.setVisible(false);
-          break;
+          p.pierceLeft -= 1;
+          continue;
         }
+        p.active = false;
+        p.sprite.setVisible(false);
+        p.hitTimes.clear();
+        break;
       }
     }
   }

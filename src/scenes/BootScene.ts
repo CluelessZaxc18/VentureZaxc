@@ -32,7 +32,7 @@ export class BootScene extends Phaser.Scene {
 
       const params = new URLSearchParams(location.search);
       if (params.has('inspector')) this.scene.start('Inspector', { from: 'title' });
-      else this.scene.start('Title');
+      else this.scene.start('WeaponSelect');
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
       console.error('[boot]', err);

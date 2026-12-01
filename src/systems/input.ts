@@ -5,7 +5,6 @@ export type Action =
   | 'jump'
   | 'dash'
   | 'attack'
-  | 'debug'
   | 'weapon1'
   | 'weapon2'
   | 'weapon3'
@@ -34,7 +33,6 @@ const KEYMAP: Record<string, Action> = {
   KeyU: 'skill1',
   KeyI: 'skill2',
   KeyO: 'skill3',
-  Backquote: 'debug',
 };
 
 function isTyping(target: EventTarget | null): boolean {
@@ -56,7 +54,7 @@ class InputSystem {
       if (isTyping(e.target)) return;
       const a = KEYMAP[e.code];
       if (!a) return;
-      if (e.code === 'Space' || e.code.startsWith('Arrow') || e.code === 'Backquote') e.preventDefault();
+      if (e.code === 'Space' || e.code.startsWith('Arrow')) e.preventDefault();
       if (!e.repeat) this.press(a);
     });
     window.addEventListener('keyup', (e) => {

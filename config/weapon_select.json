@@ -1,0 +1,11 @@
+{
+  "showTitleText": false,
+  "fit": "contain",
+  "note": "rect values are fractions (0-1) of the weapon selector image. The file wins over auto-detection in tools/prepare-assets.mjs.",
+  "weapons": [
+    { "weapon": "sword", "rect": { "x": 0.03, "y": 0.22, "w": 0.23, "h": 0.56 } },
+    { "weapon": "bow", "rect": { "x": 0.26, "y": 0.22, "w": 0.24, "h": 0.56 } },
+    { "weapon": "polearm", "rect": { "x": 0.5, "y": 0.22, "w": 0.24, "h": 0.56 } },
+    { "weapon": "claymore", "rect": { "x": 0.74, "y": 0.22, "w": 0.23, "h": 0.56 } }
+  ]
+}

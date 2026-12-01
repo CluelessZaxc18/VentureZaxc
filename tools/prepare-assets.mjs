@@ -5,7 +5,7 @@ import { readPNGSize, decodePNG, encodePNG, resizeImage, scaleToSquare } from '.
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, 'public', 'assets');
-const SKIP = new Set(['node_modules', '.git', 'public', 'src', 'tools', 'config', 'dist', 'dist-single', 'release', 'build', 'frames_clean', 'Casting Actions', 'Skill Projectiles', 'Skill Impact Effects', '.opencode', '.vscode', '.idea']);
+const SKIP = new Set(['node_modules', '.git', 'public', 'src', 'tools', 'config', 'dist', 'dist-single', 'release', 'build', 'frames_clean', 'Casting Actions', 'Skill Projectiles', 'Skill Impact Effects', 'UI', '.opencode', '.vscode', '.idea']);
 
 const norm = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '') || 'file';
 const nat = (a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' });
@@ -159,6 +159,146 @@ function detectTokens(fileNorm) {
   return { weapon, action };
 }
 
+// ---------------------------------------------------------------------------
+// UI art: the weapon selection screen. It is a full-bleed picture, not character
+// frames, so it bypasses the action/weapon mapping entirely.
+// ---------------------------------------------------------------------------
+const UI_WEAPON_REL = 'ui/weapon/weapon_selection.png';
+
+function findWeaponSelectorArt() {
+  const dir = path.join(ROOT, 'UI');
+  if (!fs.existsSync(dir)) return null;
+  const found = [];
+  (function scan(d) {
+    for (const e of fs.readdirSync(d, { withFileTypes: true })) {
+      if (e.isDirectory()) scan(path.join(d, e.name));
+      else if (/\.png$/i.test(e.name)) found.push(path.join(d, e.name));
+    }
+  })(dir);
+  found.sort(nat);
+  return found.find((f) => /select/i.test(path.parse(f).name)) ?? found[0] ?? null;
+}
+
+// Four panels separated by dark gutters. Column brightness dips to near-black
+// inside a gutter; the centres of the three widest dips become the cut lines.
+// Falls back to four equal columns when the picture does not read as a strip.
+function detectWeaponPanels(img) {
+  const { width: W, height: H, data: D } = img;
+  const col = new Array(W).fill(0);
+  for (let x = 0; x < W; x++) {
+    let s = 0, n = 0;
+    for (let y = 0; y < H; y += 4) {
+      const i = (y * W + x) * 4;
+      s += (D[i] + D[i + 1] + D[i + 2]) / 3;
+      n++;
+    }
+    col[x] = s / n;
+  }
+  const runs = [];
+  let start = -1;
+  for (let x = 0; x < W; x++) {
+    const dark = col[x] < 5;
+    if (dark && start < 0) start = x;
+    if (!dark && start >= 0) { runs.push([start, x - 1]); start = -1; }
+  }
+  if (start >= 0) runs.push([start, W - 1]);
+  const gutters = runs
+    .filter(([a, b]) => b - a >= W * 0.01 && a > W * 0.05 && b < W * 0.95)
+    .map(([a, b]) => (a + b) / 2 / W);
+  const equal = [0, 0.25, 0.5, 0.75, 1];
+  const cuts = gutters.length === 3 ? [0, ...gutters, 1] : equal;
+  return cuts.slice(1).map((right, i) => ({ x: cuts[i], w: right - cuts[i], y: 0.22, h: 0.56 }));
+}
+
+function readWeaponRegions(img) {
+  const cfgPath = path.join(ROOT, 'config', 'weapon_select.json');
+  try {
+    const cfg = JSON.parse(fs.readFileSync(cfgPath, 'utf8'));
+    if (Array.isArray(cfg.weapons) && cfg.weapons.length === 4) {
+      const ok = cfg.weapons.every((w) => w && typeof w.weapon === 'string' && w.rect
+        && ['x', 'y', 'w', 'h'].every((k) => Number.isFinite(w.rect[k])));
+      if (ok) return cfg.weapons.map((w) => ({ weapon: w.weapon, ...w.rect }));
+    }
+  } catch {
+    /* fall through to detection */
+  }
+  const detected = detectWeaponPanels(img);
+  return ['sword', 'bow', 'polearm', 'claymore'].map((weapon, i) => ({ weapon, ...detected[i] }));
+}
+
+const DEBUG_DIGITS = {
+  1: ['010', '110', '010', '010', '111'],
+  2: ['111', '001', '111', '100', '111'],
+  3: ['111', '001', '111', '001', '111'],
+  4: ['101', '101', '111', '001', '001'],
+};
+
+function paintRect(img, x0, y0, x1, y1, rgb, thickness = 2) {
+  const { width: W, height: H, data } = img;
+  const put = (x, y) => {
+    if (x < 0 || y < 0 || x >= W || y >= H) return;
+    const i = (y * W + x) * 4;
+    data[i] = rgb[0]; data[i + 1] = rgb[1]; data[i + 2] = rgb[2]; data[i + 3] = 255;
+  };
+  for (let t = 0; t < thickness; t++) {
+    for (let x = x0; x <= x1; x++) { put(x, y0 + t); put(x, y1 - t); }
+    for (let y = y0; y <= y1; y++) { put(x0 + t, y); put(x1 - t, y); }
+  }
+}
+
+function paintDigit(img, x0, y0, digit, rgb, scale = 3) {
+  const glyph = DEBUG_DIGITS[digit];
+  if (!glyph) return;
+  const bx = Math.max(0, x0 - 2), by = Math.max(0, y0 - 2);
+  const bw = 3 * scale + 4, bh = 5 * scale + 4;
+  for (let y = by; y < by + bh; y++) {
+    for (let x = bx; x < bx + bw; x++) {
+      const i = (y * img.width + x) * 4;
+      if (i < 0 || i >= img.data.length) continue;
+      img.data[i] = 8; img.data[i + 1] = 12; img.data[i + 2] = 16; img.data[i + 3] = 255;
+    }
+  }
+  const colours = [[255, 90, 90], [90, 220, 255], [160, 255, 140], [255, 200, 80]];
+  const c = rgb ?? colours[digit % colours.length];
+  for (let gy = 0; gy < 5; gy++) {
+    for (let gx = 0; gx < 3; gx++) {
+      if (glyph[gy][gx] !== '1') continue;
+      for (let sy = 0; sy < scale; sy++) {
+        for (let sx = 0; sx < scale; sx++) {
+          const x = bx + 2 + gx * scale + sx;
+          const y = by + 2 + gy * scale + sy;
+          const i = (y * img.width + x) * 4;
+          img.data[i] = c[0]; img.data[i + 1] = c[1]; img.data[i + 2] = c[2]; img.data[i + 3] = 255;
+        }
+      }
+    }
+  }
+}
+
+function writeWeaponDebugImage(srcAbs) {
+  try {
+    const img = decodePNG(fs.readFileSync(srcAbs));
+    const regions = readWeaponRegions(img);
+    const outW = Math.min(img.width, 1200);
+    const outH = Math.round((img.height * outW) / img.width);
+    const small = { width: outW, height: outH, data: resizeImage(img, outW, outH) };
+    const colours = [[255, 90, 90], [90, 220, 255], [160, 255, 140], [255, 200, 80]];
+    regions.forEach((r, i) => {
+      const x0 = Math.round(r.x * outW), y0 = Math.round(r.y * outH);
+      const x1 = Math.round((r.x + r.w) * outW) - 1, y1 = Math.round((r.y + r.h) * outH) - 1;
+      paintRect(small, x0, y0, x1, y1, colours[i % 4], 2);
+      paintDigit(small, x0 + 6, y0 + 6, i + 1, colours[i % 4], Math.max(2, Math.round(outW / 400)));
+    });
+    const outDir = path.join(ROOT, 'build', 'ui-debug');
+    fs.mkdirSync(outDir, { recursive: true });
+    fs.writeFileSync(path.join(outDir, 'weapon-select.png'), encodePNG(outW, outH, small.data));
+    return regions;
+  } catch (err) {
+    console.warn('[assets] weapon debug image failed: ' + err.message);
+    return null;
+  }
+}
+
 function main() {
   fs.mkdirSync(OUT, { recursive: true });
 
@@ -186,6 +326,7 @@ function main() {
     base: 'assets',
     actions: [],
     backgrounds: [],
+    projectiles: [],
     logo: null,
     icons: [],
     unmapped: [],
@@ -248,6 +389,11 @@ function main() {
 
     const { weapon, action } = detectTokens(nameNorm);
     if (!action) {
+      // Standalone projectile art (e.g. bow_projectile.png) is not an animation.
+      if (/projectile/i.test(nameNorm)) {
+        manifest.projectiles.push({ id: nameNorm, weapon, src: file.src, w: file.w, h: file.h });
+        continue;
+      }
       manifest.unmapped.push({ src: file.src, source: rel.split(path.sep).join('/'), w: file.w, h: file.h, reason: 'no action token in name' });
       continue;
     }
@@ -401,6 +547,7 @@ function main() {
   }
 
   manifest.unmapped.sort((a, b) => nat(a.source, b.source));
+  manifest.projectiles.sort((a, b) => nat(a.id, b.id));
 
   fs.writeFileSync(path.join(OUT, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
 
@@ -408,8 +555,17 @@ function main() {
   const keep = new Set(['assets/manifest.json']);
   for (const a of manifest.actions) for (const f of a.files) keep.add(f.src);
   for (const b of manifest.backgrounds) keep.add(b.src);
+  for (const p of manifest.projectiles) keep.add(p.src);
   if (manifest.logo) keep.add(manifest.logo.src);
   for (const i of manifest.icons) keep.add(i.src);
+  // The weapon selector is not an action, so it is copied by hand and pinned here.
+  const uiSrc = findWeaponSelectorArt();
+  if (uiSrc) {
+    copyIfChanged(uiSrc, path.join(OUT, UI_WEAPON_REL));
+    keep.add('assets/' + UI_WEAPON_REL);
+  } else {
+    manifest.warnings.push('no weapon selector art found in UI/');
+  }
   for (const abs of walk(OUT)) {
     const rel = 'assets/' + path.relative(OUT, abs).split(path.sep).join('/');
     // assets/shots is a committed gallery, not generated art.
@@ -447,6 +603,11 @@ function main() {
   };
   fs.writeFileSync(path.join(ROOT, 'public', 'manifest.webmanifest'), JSON.stringify(webmanifest, null, 2) + '\n');
 
+  const uiRegions = uiSrc ? writeWeaponDebugImage(uiSrc) : null;
+  if (uiRegions) {
+    console.log('[assets] weapon selector regions (fractions): ' + uiRegions.map((r) => r.weapon + ' x=' + r.x.toFixed(3) + ' w=' + r.w.toFixed(3)).join(', '));
+  }
+
   const lines = [];
   lines.push('VentureZaxc asset report');
   lines.push('generated: ' + manifest.generatedAt);
@@ -470,6 +631,9 @@ function main() {
   lines.push('');
   lines.push('LOGO: ' + (manifest.logo ? manifest.logo.src + ' ' + manifest.logo.w + 'x' + manifest.logo.h : 'none'));
   lines.push('ICONS: ' + manifest.icons.map((i) => i.sizes).join(', '));
+  lines.push('UI: ' + (uiSrc ? 'assets/' + UI_WEAPON_REL + ' (weapon selector)' : 'none'));
+  lines.push('PROJECTILES (' + manifest.projectiles.length + ')');
+  for (const p of manifest.projectiles) lines.push('  ' + p.id + '  ' + p.w + 'x' + p.h + '  ' + p.src);
   lines.push('');
   lines.push('UNMAPPED (' + manifest.unmapped.length + ')');
   for (const u of manifest.unmapped) lines.push('  ' + u.source + '  (' + u.reason + ')');
@@ -480,7 +644,7 @@ function main() {
   }
   fs.writeFileSync(path.join(ROOT, 'assets_report.txt'), lines.join('\n') + '\n');
 
-  console.log('[assets] actions=' + manifest.actions.length + ' backgrounds=' + manifest.backgrounds.length + ' unmapped=' + manifest.unmapped.length + ' copied=' + copied + ' skipped=' + skipped);
+  console.log('[assets] actions=' + manifest.actions.length + ' backgrounds=' + manifest.backgrounds.length + ' projectiles=' + manifest.projectiles.length + ' unmapped=' + manifest.unmapped.length + ' copied=' + copied + ' skipped=' + skipped);
 }
 
 main();

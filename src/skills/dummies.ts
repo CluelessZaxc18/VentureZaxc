@@ -80,7 +80,7 @@ export class SkillDummyManager {
   }
 
   private syncVisibility(): void {
-    const on = tuning.skillsEnabled && tuning.skillDummies;
+    const on = tuning.skillsEnabled;
     for (const a of this.actors) {
       const aliveVis = on && a.respawnT <= 0;
       a.body.setVisible(aliveVis);
@@ -91,7 +91,7 @@ export class SkillDummyManager {
   }
 
   update(dt: number): void {
-    const on = tuning.skillsEnabled && tuning.skillDummies;
+    const on = tuning.skillsEnabled;
     if (!on) {
       this.syncVisibility();
       return;
@@ -125,7 +125,7 @@ export class SkillDummyManager {
   }
 
   getTargets(): SkillTarget[] {
-    if (!tuning.skillsEnabled || !tuning.skillDummies) return [];
+    if (!tuning.skillsEnabled) return [];
     const out: SkillTarget[] = [];
     for (const a of this.actors) {
       out.push({
@@ -135,22 +135,40 @@ export class SkillDummyManager {
         w: a.w,
         h: a.h,
         alive: a.respawnT <= 0 && a.hp > 0,
-        hit: (damage: number) => {
-          if (a.respawnT > 0) return;
-          a.hp = Math.max(0, a.hp - damage);
-          a.flashT = 0.14;
-          a.body.setFillStyle(0xffe7bd);
-          a.head.setFillStyle(0xffe7bd);
-          if (a.hp <= 0) a.respawnT = 1.8;
-          this.positionActor(a);
-        },
+        hit: (damage: number) => this.applyDamage(a, damage),
       });
     }
     return out;
   }
 
+  private applyDamage(a: DummyActor, damage: number): void {
+    if (a.respawnT > 0) return;
+    a.hp = Math.max(0, a.hp - damage);
+    a.flashT = 0.14;
+    a.body.setFillStyle(0xffe7bd);
+    a.head.setFillStyle(0xffe7bd);
+    if (a.hp <= 0) a.respawnT = 1.8;
+    this.positionActor(a);
+  }
+
+  // Melee swings and bow arrows hit the same dummies as the skills do.
+  hitRect(rect: { x: number; y: number; w: number; h: number }, damage: number): number {
+    if (!tuning.skillsEnabled) return 0;
+    let hits = 0;
+    for (const a of this.actors) {
+      if (a.respawnT > 0) continue;
+      const ax = a.x - a.w / 2;
+      const ay = this.groundY - a.h;
+      if (rect.x < ax + a.w && rect.x + rect.w > ax && rect.y < ay + a.h && rect.y + rect.h > ay) {
+        this.applyDamage(a, damage);
+        hits += 1;
+      }
+    }
+    return hits;
+  }
+
   drawDebug(g: Phaser.GameObjects.Graphics): void {
-    if (!tuning.skillsEnabled || !tuning.skillDummies) return;
+    if (!tuning.skillsEnabled || !tuning.showHitboxes) return;
     g.lineStyle(1, 0xffc46a, 0.9);
     for (const a of this.actors) {
       if (a.respawnT > 0) continue;

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-11-30T11:12:44.585Z",
+  "generatedAt": "2026-12-01T05:00:15.782Z",
   "base": "assets",
   "actions": [
     {
@@ -602,6 +602,15 @@
       "src": "assets/backgrounds/background_landscape_6.png",
       "w": 1672,
       "h": 941
+    }
+  ],
+  "projectiles": [
+    {
+      "id": "bow_projectile",
+      "weapon": "bow",
+      "src": "assets/characters_assets/new_weapon_na/bow_projectile.png",
+      "w": 48,
+      "h": 33
     }
   ],
   "logo": {

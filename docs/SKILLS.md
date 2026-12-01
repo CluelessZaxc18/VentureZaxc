@@ -22,7 +22,7 @@ All skill definitions live in `config/skills.json`, and skill code is gated behi
 | Field | Type | Description |
 | --- | --- | --- |
 | `id` | string | Unique skill id (`skill_1`, `skill_2`, `skill_3`). |
-| `name` | string | Display name shown in debug UI. |
+| `name` | string | Display name shown in the Skills debug HUD and Inspector tab. |
 | `button` | string | Short button label (`S1`, `S2`, `S3`). |
 | `castTime` | number (s) | Cast duration; cast frames play evenly over this time and cooldown starts on fire. |
 | `cooldown` | number (s) | Per-skill cooldown started when the projectile launches. |
@@ -30,7 +30,7 @@ All skill definitions live in `config/skills.json`, and skill code is gated behi
 | `cancelableByDash` | boolean | Whether pressing Dash interrupts the cast without consuming cooldown. |
 | `speed` | number (px/s) | Horizontal projectile speed in logical pixels per second. |
 | `lifetime` | number (s) | Maximum flight time before returning the projectile to the pool. |
-| `pierce` | number | Extra targets a projectile can pass through (`0` = despawn on first hit). |
+| `pierce` | number | Extra targets a projectile passes through **after** its first hit (`0` = stop on the first target). All three skills currently use `0`. |
 | `hitInterval` | number (s) | Minimum delay before a piercing projectile can hit the same target again. |
 | `hitboxScale` | number | Multiplier on the measured opaque projectile frame size (default `~0.70`–`0.88`). |
 | `spawnOffset` | `{ x, y }` | Spawn position relative to player feet (`x` flips with facing). |
@@ -43,5 +43,6 @@ All skill definitions live in `config/skills.json`, and skill code is gated behi
 
 ## Progression & Asset Pipeline
 
-- **Progression (`src/skills/progression.ts`)**: `unlockSkill(id)`, `lockSkill(id)`, and `isUnlocked(id)` persist to `localStorage` and emit `skill:unlock` on `bus`. Set `tuning.unlockAllForTesting = false` to hide locked skill buttons.
+- **No persistence**: `config/skills.json` is the only source of truth. `src/skills/config.ts` no longer reads or writes `localStorage`, so a stale saved `pierce` value cannot resurrect itself. Edit the JSON, then reload.
+- **Progression (`src/skills/progression.ts`)**: `unlockSkill(id)`, `lockSkill(id)`, and `isUnlocked(id)` persist to `localStorage` and emit `skill:unlock` on `bus`. `tuning.unlockAllForTesting` is a code constant set to `true` (there is no settings UI any more).
 - **Asset pipeline (`tools/prepare-skill-assets.mjs`)**: Runs inside `npm run assets`, maps files by `skill <N>` in path/filename, chroma-keys `#00ff00` backgrounds with despill, bakes oversized projectiles down at asset time, and outputs `public/assets/skills_manifest.json` + `docs/skills_mapping.txt`.

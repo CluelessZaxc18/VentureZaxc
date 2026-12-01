@@ -1,6 +1,6 @@
 VentureZaxc asset report
-generated: 2026-11-30T11:13:36.441Z
-copied: 4  skipped (unchanged): 63
+generated: 2026-12-01T05:07:50.696Z
+copied: 4  skipped (unchanged): 64
 
 ACTIONS (8)
   idle               source=frames  frames=4   size=236x314   grid=4x1 fps=6
@@ -22,5 +22,8 @@ BACKGROUNDS (6)
 
 LOGO: assets/logo_icon.png 230x208
 ICONS: 192x192, 512x512
+UI: assets/ui/weapon/weapon_selection.png (weapon selector)
+PROJECTILES (1)
+  bow_projectile  48x33  assets/characters_assets/new_weapon_na/bow_projectile.png
 
 UNMAPPED (0)

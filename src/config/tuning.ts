@@ -37,15 +37,15 @@ export interface Tuning {
   showHitboxes: boolean;
   showGround: boolean;
   showRoom: boolean;
-  dummy: boolean;
   weapon: WeaponId;
   skillsEnabled: boolean;
   unlockAllForTesting: boolean;
-  skillDummies: boolean;
   skillHitboxes: boolean;
   skillSlowMo: boolean;
 }
 
+// Plain constants. There is no settings UI and no localStorage: the game always
+// runs on these values, and the juice defaults stay on.
 export const DEFAULTS: Tuning = {
   runSpeed: 430,
   accel: 2600,
@@ -83,42 +83,15 @@ export const DEFAULTS: Tuning = {
   showHitboxes: false,
   showGround: false,
   showRoom: true,
-  dummy: false,
   weapon: 'sword',
   skillsEnabled: true,
   unlockAllForTesting: true,
-  skillDummies: false,
   skillHitboxes: false,
   skillSlowMo: false,
 };
 
-const KEY = 'vz.tuning.v2';
-
-function load(): Tuning {
-  try {
-    const raw = localStorage.getItem(KEY);
-    if (!raw) return { ...DEFAULTS };
-    const parsed = JSON.parse(raw) as Partial<Tuning>;
-    return { ...DEFAULTS, ...parsed };
-  } catch {
-    return { ...DEFAULTS };
-  }
-}
-
-export const tuning: Tuning = load();
-
-export function saveTuning(): void {
-  try {
-    localStorage.setItem(KEY, JSON.stringify(tuning));
-  } catch {
-    /* storage blocked */
-  }
-}
-
-export function resetTuning(): void {
-  Object.assign(tuning, DEFAULTS);
-  saveTuning();
-}
+// Runtime copy: the weapon selector and the 1-4 swap keys mutate this one.
+export const tuning: Tuning = { ...DEFAULTS };
 
 export function derivedJump(measuredHeight = 172): { gravity: number; jumpSpeed: number; apexPx: number; charHeight: number } {
   const charHeight = measuredHeight * tuning.charScale;

@@ -1,10 +1,11 @@
 import Phaser from 'phaser';
 import './styles.css';
 import { BootScene } from './scenes/BootScene';
-import { TitleScene } from './scenes/TitleScene';
+import { WeaponSelectScene } from './scenes/WeaponSelectScene';
 import { GameScene } from './scenes/GameScene';
 import { InspectorScene } from './scenes/InspectorScene';
-import { UI, applyManifestToTitle } from './ui/dom';
+import { UI, applyManifestIcons } from './ui/dom';
+import { WeaponSelect } from './ui/weaponSelect';
 import { input } from './systems/input';
 import { bus } from './systems/bus';
 import { tuning } from './config/tuning';
@@ -28,13 +29,14 @@ const game = new Phaser.Game({
     roundPixels: true,
     powerPreference: 'high-performance',
   },
-  scene: [BootScene, TitleScene, GameScene, InspectorScene],
+  scene: [BootScene, WeaponSelectScene, GameScene, InspectorScene],
 });
 
 input.bind();
-const ui = new UI(game);
-bus.on('manifest', (m) => applyManifestToTitle(m as Manifest));
+const ui = new UI();
+const weaponSelect = new WeaponSelect();
+bus.on('manifest', (m) => applyManifestIcons(m as Manifest));
 
-export { game, ui };
+export { game, ui, weaponSelect };
 
-(window as unknown as { __vz: unknown }).__vz = { game, ui, tuning, input, bus };
+(window as unknown as { __vz: unknown }).__vz = { game, ui, weaponSelect, tuning, input, bus };

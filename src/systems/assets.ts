@@ -48,6 +48,8 @@ export interface Manifest {
   backgrounds: ManifestBackground[];
   logo: { src: string; w: number; h: number } | null;
   icons: { src: string; sizes: string; w: number; h: number }[];
+  /** Standalone weapon projectiles (e.g. `bow_projectile`), outside the action sheets. */
+  projectiles?: { id: string; weapon: string | null; src: string; w: number; h: number }[];
   unmapped: { src: string; source: string; w: number; h: number; reason: string }[];
   warnings: string[];
 }
@@ -100,6 +102,10 @@ export function roomKey(index: number): string {
   return 'room:' + index;
 }
 
+export function projectileKey(id: string): string {
+  return 'vz:proj:' + id;
+}
+
 export function actionFiles(a: ManifestAction): { key: string; url: string }[] {
   if (a.source === 'frames') return a.files.map((f, i) => ({ key: actionFrameKey(a.id, i), url: f.src }));
   return [{ key: sheetKey(a.id), url: a.files[0]?.src ?? a.atlas?.image ?? '' }];
@@ -108,6 +114,7 @@ export function actionFiles(a: ManifestAction): { key: string; url: string }[] {
 export function allActionFiles(m: Manifest): { key: string; url: string }[] {
   const out: { key: string; url: string }[] = [];
   for (const a of m.actions) out.push(...actionFiles(a));
+  for (const p of m.projectiles ?? []) out.push({ key: projectileKey(p.id), url: p.src });
   return out.filter((f) => f.url);
 }
 
