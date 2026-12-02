@@ -88,9 +88,12 @@ on-screen size. The art faces right and is flipped when facing left.
 2. **Charge** — faces the player and locks that facing, stands still for `chargeTime`,
    takes damage and flashes but is not knocked back (poise). The last 0.3 s shows a pulsing
    glow as the warning.
-3. **Blast** — plays the `blast` clip fast and spawns exactly one projectile just beyond
-   the hurtbox, at 45 % of the body height (a jump clears it) unless `spawnOffset` says
-   otherwise. After `blastTime` the last frame holds through `recovery`.
+3. **Blast** — plays the `blast` clip fast. Exactly one projectile spawns on the clip's
+   **last frame** (where the art already shows the shot leaving), just beyond the hurtbox,
+   at 45 % of the body height (a jump clears it) unless `spawnOffset.y` says otherwise.
+   `spawnOffset.x` (140 for `power_1`) and `kinds.projectile.scale` (1.1) align that sprite
+   with the blast frame 3 head, so the handoff has no visible jump or size pop. After
+   `blastTime` the last frame holds through `recovery`.
 4. **Projectile** — travels horizontally at `projectileSpeed`, looping its frames at
    `projectileFps`, hit area = opaque bbox × `hitboxScale`. Touching the player body calls
    `takeHit()`; a dash through it returns `false`, which counts as a dodge and the shot
@@ -129,8 +132,11 @@ on-screen size. The art faces right and is flipped when facing left.
 | `spawnX` | Entrance target as a fraction of the 960 px view (default 0.85). |
 | `entrance` | Default entrance: `leapIn` or `riseUp`. |
 | `bodyHeightScale` | Enemy body height as a multiple of the player's body height (default 1.1). |
+| `footSink` | Pixels the sprite is pushed into the ground so the feet overlap the grass like the player's `FOOT_SINK` (default 6). Per-enemy override: `enemies.<id>.footSink`. |
 | `healthBar` | Bar theme: `width`, `height`, `offsetY`, `panel`, `border`, `fill`, `highlight`, `ghost`, `ghostAlpha`, `nameColor`, `nameSize`. |
-| `enemies.<id>.name` | Display name above the bar. |
+| `bossBar` | Screen-fixed top-centre bar for `boss` enemies: `width`, `height`, `top`, `nameSize`, `nameColor`, `panel`, `border`, `fill`, `highlight`, `ghost`, `ghostAlpha`. |
+| `enemies.<id>.name` | Display name above the floating bar and on the boss bar. |
+| `enemies.<id>.boss` | `true` makes the screen-fixed `bossBar` track this enemy; the floating bar still draws. |
 | `enemies.<id>.maxHp` | Health (default 150). |
 | `enemies.<id>.behavior` | `melee` (default) chases and attacks; `stand` keeps the old statue behaviour. Jump art is loaded but has no combat logic yet. |
 | `enemies.<id>.moveSpeed` | Ground-run speed while chasing, px/s (default 170). |
@@ -138,6 +144,7 @@ on-screen size. The art faces right and is flipped when facing left.
 | `enemies.<id>.attackCooldown` | Seconds between attack starts (default 1.05). |
 | `enemies.<id>.attackHit` | Fraction of the attack clip before damage lands (default 0.45). |
 | `enemies.<id>.damage` | Damage per hit to the player (default 10). Player HP and i-frames are `playerMaxHp` / `playerInvuln` in `src/config/tuning.ts`. |
+| `enemies.<id>.footSink` | Pixels of extra sink for this enemy only; falls back to the top-level `footSink`. |
 | `enemies.<id>.entrance` | Overrides the global entrance. `leapIn` arcs in with the Jumping frames; `riseUp` rises through the ground line with purple smoke (clipped until it lands). |
 | `enemies.<id>.facing` | Direction the art itself faces (`right` here). Flip is automatic. |
 | `enemies.<id>.scale` | Extra multiplier on top of the measured body-height match. |
@@ -168,7 +175,10 @@ the flames. Melee swings, bow arrows and all three skills use the same
   skips its hit shake/ring when `takeHit()` reports no damage. Idle standing still takes
   the hit as normal.
 - `src/enemies/healthBar.ts` draws the themed bar and the slowly draining ghost segment
-  at whole-pixel positions; it follows the enemy and disappears on death.
+  at whole-pixel positions; it follows the enemy and disappears on death. `bossBar.ts` is
+  the same idea but screen-fixed at the top centre with the name above it; the manager
+  shows it for the lowest-uid living `boss` enemy (SPAWN copies inherit it) and hides it
+  on death, retirement or room change.
 - `src/enemies/assets.ts` matches the measured body to `bodyHeightScale` and loads frames
   from `enemies_manifest.json` (including power frames).
 - `src/enemies/powerConfig.ts` holds the power defaults, the charge/blast/projectile frame

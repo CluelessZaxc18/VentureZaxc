@@ -89,6 +89,22 @@ export interface EnemyHealthBarConfig {
   nameSize: number;
 }
 
+/** Screen-fixed boss bar at the top centre, with the name above it. */
+export interface BossBarConfig {
+  width: number;
+  height: number;
+  /** Y of the name's top edge; the bar sits below it. */
+  top: number;
+  nameSize: number;
+  nameColor: string;
+  panel: string;
+  border: string;
+  fill: string;
+  highlight: string;
+  ghost: string;
+  ghostAlpha: number;
+}
+
 export interface EnemyPowerKindConfig {
   type?: EnemyPowerType;
   /** Multiplier on the enemy's runtime scale; 1 keeps the same pixel density. */
@@ -127,6 +143,10 @@ export interface EnemyPowerConfig {
 
 export interface EnemyConfigEntry {
   name?: string;
+  /** Marks a boss: the screen-fixed boss bar tracks it. */
+  boss?: boolean;
+  /** Pixels the sprite is pushed into the ground (default: top-level `footSink`). */
+  footSink?: number;
   maxHp?: number;
   /** `stand` keeps the old statue behaviour; anything else (default `melee`) chases and attacks. */
   behavior?: string;
@@ -156,7 +176,10 @@ export interface EnemiesConfig {
   spawnX: number;
   entrance: 'leapIn' | 'riseUp';
   bodyHeightScale: number;
+  /** Default pixels of sprite pushed into the ground so the feet overlap it like the player. */
+  footSink: number;
   healthBar: EnemyHealthBarConfig;
+  bossBar: BossBarConfig;
   enemies: Record<string, EnemyConfigEntry>;
 }
 

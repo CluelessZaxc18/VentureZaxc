@@ -3,6 +3,7 @@
   "spawnX": 0.85,
   "entrance": "leapIn",
   "bodyHeightScale": 1.1,
+  "footSink": 6,
   "healthBar": {
     "width": 54,
     "height": 7,
@@ -16,14 +17,28 @@
     "nameColor": "#f0e2bd",
     "nameSize": 9
   },
+  "bossBar": {
+    "width": 420,
+    "height": 10,
+    "top": 16,
+    "nameSize": 13,
+    "nameColor": "#f0e2bd",
+    "panel": "#0a141d",
+    "border": "#c8a052",
+    "fill": "#b8324a",
+    "highlight": "#e8627a",
+    "ghost": "#e2d2aa",
+    "ghostAlpha": 0.55
+  },
   "enemies": {
     "first_enemy": {
-      "name": "First Enemy",
+      "name": "Vharzok, the Voidbound Sovereign",
       "maxHp": 150,
       "behavior": "melee",
       "entrance": "leapIn",
       "facing": "right",
       "scale": 1,
+      "boss": true,
       "moveSpeed": 150,
       "attackRange": 96,
       "attackCooldown": 1.05,
@@ -50,7 +65,7 @@
           "recovery": 0.4,
           "hitboxScale": 0.7,
           "spawnOffset": {
-            "x": null,
+            "x": 140,
             "y": null
           },
           "kinds": {
@@ -64,7 +79,7 @@
             },
             "projectile": {
               "type": "effect",
-              "scale": 1
+              "scale": 1.1
             },
             "impact": {
               "type": "effect",

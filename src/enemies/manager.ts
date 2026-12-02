@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import type { Juice } from '../fx/juice';
 import { rectsOverlap, type DamageableTarget, type HitRect } from '../combat/target';
+import { BossBar } from './bossBar';
 import { enemiesConfig } from './config';
 import { Enemy, type EnemyPlayerView } from './entity';
 import { PowerSystem } from './powerSystem';
@@ -19,6 +20,8 @@ export class EnemyManager {
   private enemies: Enemy[] = [];
   /** Pooled power projectiles + impacts, owned here so teardown is one call. */
   readonly powers: PowerSystem;
+  /** Screen-fixed bar for the boss; hidden whenever no living boss is present. */
+  private bossBar: BossBar;
 
   constructor(scene: Phaser.Scene, groundY: number, juice: Juice, runtimes: EnemyRuntime[]) {
     this.scene = scene;
@@ -26,6 +29,7 @@ export class EnemyManager {
     this.juice = juice;
     this.runtimes = runtimes;
     this.powers = new PowerSystem(scene, juice);
+    this.bossBar = new BossBar(scene, enemiesConfig.bossBar);
   }
 
   get maxEnemies(): number {
@@ -60,6 +64,7 @@ export class EnemyManager {
   clear(): void {
     for (const e of this.enemies) e.retire();
     this.powers.clear();
+    this.bossBar.hide();
   }
 
   setGroundY(y: number): void {
@@ -78,6 +83,12 @@ export class EnemyManager {
       }
     }
     this.powers.update(dt, player, this.groundY);
+
+    // The floor boss (lowest uid = first spawned) owns the top bar; SPAWN copies keep
+    // their floating bar. If it dies, the next living boss inherits it.
+    const boss = this.enemies.find((e) => e.isBoss && e.alive);
+    if (boss) this.bossBar.update(dt, boss.rt.name, boss.hp / boss.maxHp);
+    else this.bossBar.hide();
   }
 
   getTargets(): DamageableTarget[] {
@@ -120,5 +131,6 @@ export class EnemyManager {
     for (const e of this.enemies) e.destroy();
     this.enemies = [];
     this.powers.destroy();
+    this.bossBar.destroy();
   }
 }

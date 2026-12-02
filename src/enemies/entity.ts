@@ -76,6 +76,7 @@ export class Enemy {
   private attackHit: number;
   private damage: number;
   private behavior: string;
+  private footSink: number;
   private stepT = 0;
   private flashT = 0;
   private knockX = 0;
@@ -96,6 +97,7 @@ export class Enemy {
   private resolved: ResolvedPower | null = null;
   private chargeT = 0;
   private blastT = 0;
+  private blastFired = false;
   private powerShot: PowerShot | null = null;
   private glow: Phaser.GameObjects.Graphics;
 
@@ -124,6 +126,7 @@ export class Enemy {
     this.attackCooldown = Math.max(0.1, rt.config.attackCooldown ?? 1.05);
     this.attackHit = Phaser.Math.Clamp(rt.config.attackHit ?? 0.45, 0.05, 0.95);
     this.damage = Math.max(0, rt.config.damage ?? 10);
+    this.footSink = rt.config.footSink ?? enemiesConfig.footSink;
 
     const first = rt.actions.idle?.frames[0] ?? Object.values(rt.actions)[0]?.frames[0];
     this.sprite = scene.add.image(VIEW_W + 70, groundY, first?.key ?? '__DEFAULT');
@@ -157,6 +160,11 @@ export class Enemy {
 
   get hittable(): boolean {
     return this.alive;
+  }
+
+  /** Bosses get the screen-fixed bar; see EnemyManager. */
+  get isBoss(): boolean {
+    return this.rt.config.boss === true;
   }
 
   /** Hurtbox in world space: one fixed box anchored at the feet. */
@@ -402,6 +410,7 @@ export class Enemy {
     this.stateT = 0;
     this.chargeT = 0;
     this.blastT = 0;
+    this.blastFired = false;
     this.powerShot = null;
     this.powerCd = bossPowerTest ? BOSS_POWER_INTERVAL : r.cooldown;
   }
@@ -437,8 +446,8 @@ export class Enemy {
     this.state = 'blast';
     this.stateT = 0;
     this.blastT = 0;
+    this.blastFired = false;
     this.glow.clear().setVisible(false);
-    this.fireBlast();
   }
 
   /** One projectile per blast, spawned just beyond the hurtbox at 45% body height. */
@@ -474,6 +483,16 @@ export class Enemy {
   private tickBlast(dt: number): void {
     this.blastT += dt;
     const r = this.resolved;
+    // Fire on the last blast frame: that is the frame whose art already shows the
+    // projectile leaving, so the live shot continues it instead of duplicating it.
+    if (!this.blastFired) {
+      const n = this.powerClip('blast')?.frames.length ?? 1;
+      const fireAt = n > 1 ? ((r?.blastTime ?? 0) * (n - 1)) / n : 0;
+      if (this.blastT >= fireAt) {
+        this.blastFired = true;
+        this.fireBlast();
+      }
+    }
     const total = (r?.blastTime ?? 0) + (r?.recovery ?? 0);
     if (this.blastT >= total) this.endPower();
   }
@@ -555,7 +574,7 @@ export class Enemy {
 
     const base = this.rt.scale;
     this.sprite.setTexture(f.key, f.frame);
-    this.sprite.setPosition(Math.round(this.x + this.knockX), Math.round(this.feetY + f.groundGap * base));
+    this.sprite.setPosition(Math.round(this.x + this.knockX), Math.round(this.feetY + f.groundGap * base + this.footSink));
     this.sprite.setScale(base);
     const flip = this.rt.config.facing === 'left' ? this.dir > 0 : this.dir < 0;
     this.sprite.setFlipX(flip);

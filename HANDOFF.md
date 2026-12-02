@@ -15,9 +15,13 @@ Do **not** rewrite history here, and do **not** append — replace stale lines s
 
 ## Status — 2026-12-02
 
-- Branch `main`, base commit **`ffd29a9 "Version 1.4 Adding small QoL"`** — the HUD Settings button
-  and the Customize-Button-Layout editor (drag, opacity, Save/Load 1-2, Reset) are committed there.
-  Uncommitted: the boss-power pass (`Enemy Power 1/` art, pipeline, runtime, docs) and the session-11 log.
+- Branch `main`, HEAD **`de0c906 "Version 1.4 Adding Boss power"`**, on top of `ffd29a9 "Version 1.4
+  Adding small QoL"`. Both the layout editor (drag, opacity, Save/Load 1-2, Reset) and the boss-power
+  pass (`Enemy Power 1/` art, pipeline, runtime, docs) are committed. **Uncommitted** on top: the boss
+  presentation pass — feet sink, boss name + `boss: true`, top-centre boss bar, and the blast→projectile
+  handoff (`config/enemies.json`, `types.ts`, `config.ts`, `entity.ts`, new `bossBar.ts`, `manager.ts`,
+  `docs/ENEMIES.md`). `dist/` and `release/VentureZaxc.html` include it; nothing has been eyeballed in
+  game yet.
 - **Weapon selection screen replaces the title screen** (`src/ui/weaponSelect.ts` +
   `src/scenes/WeaponSelectScene.ts`, art `UI/Weapon/weapon selector.png`).
 - **Settings is layout-only**: the gear (top-right) opens *Customize Button Layout* — nothing else.
@@ -27,16 +31,17 @@ Do **not** rewrite history here, and do **not** append — replace stale lines s
   `#hud-inner` in `config/hud_layout.json`. Every HUD button is absolutely positioned from that data,
   clamped on-screen, and the layout + opacity persist in `localStorage` (`vz.hud.layout.v1`, last
   saved/loaded slot restored on launch). **Only these two save slots are persisted.**
-- **The three training dummies are gone.** One `first_enemy` enters per room from the right, runs at
-  the player with its Running frames, swings its melee weapon in range, has a themed health bar,
-  dies and fades. SPAWN (or `K`) adds more up to 5. The player now has HP, i-frames, knockback and
-  a defeat → weapon-select flow.
+- **The three training dummies are gone.** One `first_enemy` — displayed as **Vharzok, the Voidbound
+  Sovereign** and marked `boss: true` — enters per room from the right, runs at the player with its
+  Running frames, swings its melee weapon in range, has a themed health bar plus a screen-fixed
+  top-centre boss bar (name above a 420×10 bar, shared ghost drain), dies and fades. SPAWN (or `K`)
+  adds more up to 5. The player now has HP, i-frames, knockback and a defeat → weapon-select flow.
   Back button (or `Esc`) returns to the weapon selector without reloading, repeatedly.
 - Live: **venturezaxc.pages.dev** — Cloudflare Pages, build `npm run build`, output `dist`
   (last verified Nov 29, Session 5 — needs a re-deploy for this pass; `dist/` was rebuilt locally).
-- Offline build: `release/VentureZaxc.html` rebuilt Dec 2, **28.17 MB** (29,533,581 bytes), contains the
-  boss-power pass; `npm run build` + `npm run build:single` pass, but it has not been launched from
-  `file://` since this pass.
+- Offline build: `release/VentureZaxc.html` rebuilt Dec 2, **28.17 MB** (29,536,422 bytes), contains
+  the boss-presentation pass (`npm run build:single` passes; string-checked for the new name/fields
+  only, not launched from `file://`).
 - Main manifest: **8 actions** — `idle`, `run`, `jump`, `dash`, `bow_attack`, `claymore_attack`,
   `polearm_attack`, `sword_attack`, plus **1 projectile** (`bow_projectile`). Skills manifest: **3
   skills**. Enemies manifest: **1 enemy**, actions idle 3 / run 7 / attack 8 / jump 4 / die 6, plus
@@ -98,7 +103,7 @@ they share the octagon button style. SPAWN is still testing-only but is one of t
 | `src/ui/hudLayout.ts` | HUD placement model: defaults from config, drag/clamp, opacity, Save/Load 1-2, `localStorage` |
 | `src/ui/settingsModal.ts` | layout-only settings modal (drag panel, opacity slider, slots, reset, Esc/close) |
 | `src/combat/target.ts` | `DamageableTarget` interface + `rectsOverlap` used by melee, arrows and skills |
-| `src/enemies/*` | `types` / `config` / `assets` / `entity` (state machine) / `manager` / `healthBar` / `inspectorTab` |
+| `src/enemies/*` | `types` / `config` / `assets` / `entity` (state machine) / `manager` / `healthBar` / `bossBar` / `inspectorTab` |
 | `src/enemies/powerConfig.ts` | power defaults, charge/blast/projectile fps, skill-3 impact timing, `?bosspower` flag |
 | `src/enemies/powerSystem.ts` | pooled power projectiles (cap 8, depth 20) + impact effects, owned by the manager |
 | `src/config/tuning.ts` | plain feel constants (no tuning persistence, no debug panel) |
@@ -169,11 +174,16 @@ never respawns. SPAWN/`K` adds up to `maxEnemies` (5); allies queue ~40 px apart
 `power_1`** pre-empts the chase when its cooldown is ready, the player is alive and 220–700 px
 away: it faces the player, charges for exactly 1.5 s (standing still, poise — takes damage and
 flashes but never slides, pulsing glow in the last 0.3 s), blasts for 0.15 s, then recovers 0.4 s.
-One projectile spawns just beyond the hurtbox at 45 % of body height (jumpable), flies at
-300 px/s looping 3 frames at 12 fps, hit box = opaque bbox × 0.7. It calls `takeHit()`: a dash
+One projectile spawns on the blast clip's **last frame** (where the art already shows the shot
+leaving) just beyond the hurtbox at 45 % of body height (jumpable), with `spawnOffset.x` 140 and
+`kinds.projectile.scale` 1.1 matching the blast frame 3 head, flies at 300 px/s looping 3 frames
+at 12 fps, hit box = opaque bbox × 0.7. It calls `takeHit()`: a dash
 through it dodges and the shot keeps flying; a real hit, the ground or leaving the screen removes
 it and plays the 9 impact frames at skill 3's speed (read from `config/skills.json`). First use is
-2 s after landing; `?bosspower` fires it every 3 s. The player has
+2 s after landing; `?bosspower` fires it every 3 s. The enemy is now sunk 6 px into the ground
+(`footSink`, mirroring the player's `FOOT_SINK`) so its soles touch the grass instead of the ground
+line, and a living `boss` enemy shows the screen-fixed top-centre bar (`bossBar.ts`, owned by
+`EnemyManager`; it hides on death, retirement or room change). The player has
 `playerMaxHp` HP with i-frames, knockback and a red hit flash, a top-left HP bar, and a defeat fade
 back to the weapon selector. A dash through a swing is a dodge: no damage, and a small `Dodge!`
 label pops beside the player and dissolves. Enemy hurtbox outlines only draw with `?hitboxes`. Jump art is loaded but unused by the brain. The back button
@@ -187,7 +197,7 @@ cyan edit rim, and share a live 30-100 % opacity slider. Save 1 / Save 2 persist
 `localStorage`; Load 1 / Load 2 re-apply instantly; Reset restores the measured defaults. Gameplay is
 paused (`scene.pause`) and input locked (`input.lock`) while the modal is open, so no swing, dash,
 skill or movement fires. The panel itself is draggable by its title bar so buttons underneath stay
-reachable on short phones. `dist/` and the offline release were rebuilt Dec 2.
+reachable on short phones. `dist/` and `release/VentureZaxc.html` were rebuilt for this presentation pass.
 
 ---
 
@@ -200,8 +210,8 @@ reachable on short phones. `dist/` and the offline release were rebuilt Dec 2.
    Safari, haptics, safe-area insets, fullscreen/orientation from the selector. Use `npm run phone`.
    At 390 px height the Dash and Skill 1 boxes just touch (percent Y compresses the arc); watch it on
    a real phone and nudge `config/hud_layout.json` if it reads badly.
-3. **`release/VentureZaxc.html` is current** (Dec 2, 26.64 MB) but was only string-checked, not launched
-   from `file://` — open it once to confirm it boots offline.
+3. **`release/VentureZaxc.html` is current** (Dec 2, 28.17 MB / 29,536,422 bytes) but was only
+   string-checked, not launched from `file://` — open it once to confirm it boots offline.
 4. **Unsaved drags are session-only**: leaving the editor without Save keeps the layout until reload,
    then the last saved slot (or defaults) comes back. This is deliberate; no auto-save slot exists.
 5. **`.gitignore` currently only ignores `build/`. `node_modules`, `dist/`, `dist-single/`, and session
@@ -213,10 +223,13 @@ reachable on short phones. `dist/` and the offline release were rebuilt Dec 2.
    no logic, and feet variance is idle 7 px / run 21 px — eyeball the run cycle in motion.
 8. **Progression wiring**: `unlockSkill`/`lockSkill`/`isUnlocked` are ready; `unlockAllForTesting` is a
    code constant set to `true` until a story/encounter flow unlocks skills.
-9. **Boss power art is much larger than the body**: blast is a 339×249 frame at ~0.99× scale against a
-   126 px body, so the blast pose is a big explosion. Not yet eyeballed in motion — run `?bosspower`
-   and adjust `powers[0].kinds.blast.scale` (or the `spawnOffset`) if it reads wrong. The charge pose
-   (201×153) is bigger than idle too.
+9. **Boss presentation not eyeballed**: the blast pose is still a 339×249 frame at ~0.99× scale
+   against a 126 px body (a big explosion; charge 201×153 is bigger than idle too) — both kept as-is
+   by request, tune `powers[0].kinds.blast.scale` / `kinds.charge.scale` if they read wrong. The
+   projectile handoff (last blast frame, `spawnOffset.x` 140, scale 1.1) and the new top-centre boss
+   bar were reviewed in code only — run `?bosspower`, move the player out of the shot's lane and
+   check the handoff, the bar's 420 px width at 960×540 (and on a phone), and that the floating bar's
+   name stays hidden (it is wider than the mini-bar budget).
 10. **Power timings are unverified on a real device**: charge 1.5 s / blast 0.15 s / 300 px/s were
    only reviewed in code. The pool cap is 8 and impact fps is derived at build time from skill 3.
 
@@ -272,6 +285,19 @@ reachable on short phones. `dist/` and the offline release were rebuilt Dec 2.
 - **Power projectiles live in the EnemyManager** (Dec 2): `PowerSystem` owns the pool (cap 8, depth 20,
   whole-pixel draws) and its impacts, so room change, retirement, defeat and the back-button teardown
   all clear through `manager.clear()` / `manager.destroy()` instead of per-enemy bookkeeping.
+- **Enemy feet use the player's sink, not a new measurement** (Dec 2): every enemy frame's lowest
+  opaque pixel already lands on `groundY`, while the player adds `FOOT_SINK = 6` so the soles sit in
+  the grass. `footSink: 6` mirrors that exact value rather than re-measuring feet; per-enemy override
+  stays available in config. No asset rebuild was needed.
+- **Blast fires on the last frame, aligned on X + size only** (Dec 2): `blast_03`'s art already shows
+  the shot leaving, so spawning at frame 1 duplicated it; the shot now spawns at `blastTime×(n-1)/n`
+  (~0.1 s for 3 frames). `spawnOffset.x` 140 + `kinds.projectile.scale` 1.1 line up with that head,
+  but `y` stays the default 45 % body height so the shot remains jumpable — matching the art's head
+  height (~139 px up) would have made dash the only dodge, which the user declined.
+- **Boss gets both bars** (Dec 2): the screen-fixed top-centre bar (`bossBar` config, name above it)
+  is added alongside the existing floating mini-bar; the mini-bar's own name auto-hides because the
+  new name is wider than its budget. `boss: true` is config, so extras spawned with SPAWN inherit the
+  top bar too (lowest-uid living boss owns it). Renaming kept the `first_enemy` id and art folders.
 
 ---
 
@@ -281,8 +307,9 @@ reachable on short phones. `dist/` and the offline release were rebuilt Dec 2.
 - Rebuild `release/VentureZaxc.html` (`npm run build:single`) and launch it from `file://`.
 - Re-deploy `dist` to Pages and verify the enemy manifest/art URLs.
 - Verify the four weapon rects in `?weaponselect-debug` and fix `config/weapon_select.json` if needed.
-- Eyeball the boss power in motion with `?bosspower` (charge warning, blast size, jump/dash fairness)
-  and tune `config/enemies.json` `powers[0]` or `kinds.*.scale`.
+- Eyeball the boss in motion with `?bosspower`: charge warning, blast size, jump/dash fairness,
+  the frame-3→projectile handoff, feet on the grass (`?hitboxes`) and the top-centre bar; tune
+  `config/enemies.json` `powers[0]`, `kinds.*.scale`, `footSink` or `bossBar`.
 - Add `.gitignore` (`node_modules/`, `dist/`, `dist-single/`, `.tmp-*`, `.wrangler/`) and untrack carefully.
 
 ## Keeping this file useful
