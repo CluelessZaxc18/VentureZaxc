@@ -32,6 +32,31 @@ const GREEN_TOLERANCE = 40;
 const BODY_H_RATIO = 1.1;
 const BAKE_RATIO = 2.5;
 
+// Boss powers live in `Enemy Power <n>/` subfolders of an enemy folder. They are
+// scanned on their own so their "Attack" words never merge into the base attack.
+// Folder name -> power id: "Enemy Power 1" -> power_1.
+const POWER_FOLDER = /^enemy\s*power\s+(\d+)$/i;
+// Kind phrases, case-insensitive. "Attack Impact" is checked first because it
+// contains "Attack" and must not fall through to a single word.
+const POWERS = [
+  ['attack impact', 'impact'],
+  ['charging', 'charge'],
+  ['blasting', 'blast'],
+  ['projectile', 'projectile'],
+];
+const POWER_ORDER = ['charge', 'blast', 'projectile', 'impact'];
+// Default by nature of the art; config/enemies.json can override per kind.
+const POWER_TYPE = { charge: 'body', blast: 'body', projectile: 'effect', impact: 'effect' };
+
+function parsePowerFrameName(stem) {
+  const lower = stem.toLowerCase();
+  const hit = POWERS.find(([word]) => lower.includes(word));
+  if (!hit) return null;
+  const num = stem.match(/(\d+)(?!.*\d)/);
+  if (!num) return null;
+  return { kind: hit[1], frame: parseInt(num[1], 10) };
+}
+
 function parseFrameName(stem) {
   const lower = stem.toLowerCase();
   const hit = ACTIONS.find(([word]) => new RegExp('\\b' + word + '\\b').test(lower));
@@ -68,6 +93,41 @@ function sampleCorners(img) {
   });
 }
 
+// True when the sampled corner colour is chroma green rather than transparent or
+// an ordinary opaque background (in which case the art is already clean).
+function isGreenBackground(bg) {
+  if (!bg) return false;
+  const [r, g, b] = bg;
+  if (g < 120 || g <= r + 40 || g <= b + 40) return false;
+  const hue = rgbHueDeg(r, g, b);
+  return hue >= 70 && hue <= 160;
+}
+
+function countGreenEdge(img) {
+  const { width: w, height: h, data: d } = img;
+  const opaqueAt = (x, y) => x >= 0 && y >= 0 && x < w && y < h && d[(y * w + x) * 4 + 3] > 0;
+  let count = 0;
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const i = (y * w + x) * 4;
+      if (d[i + 3] <= 8) continue;
+      let edge = false;
+      for (let dy = -1; dy <= 1 && !edge; dy++) {
+        for (let dx = -1; dx <= 1; dx++) {
+          if (!dx && !dy) continue;
+          if (!opaqueAt(x + dx, y + dy)) { edge = true; break; }
+        }
+      }
+      if (!edge) continue;
+      const r = d[i], g = d[i + 1], b = d[i + 2];
+      if (Math.max(r, g, b) < 45) continue;
+      const hue = rgbHueDeg(r, g, b);
+      if (hue >= 75 && hue <= 160 && g - Math.max(r, b) > 12) count++;
+    }
+  }
+  return count;
+}
+
 function backgroundFromCorners(corners) {
   const solid = corners.filter(([, , , a]) => a > 200);
   if (!solid.length) return null;
@@ -78,7 +138,7 @@ function backgroundFromCorners(corners) {
   return [med(0), med(1), med(2)];
 }
 
-function keyGreen(img, bg) {
+function keyGreen(img, bg, passes = 3) {
   const { width: w, height: h, data: d } = img;
   const [bgR, bgG, bgB] = bg;
   let removed = 0;
@@ -99,8 +159,9 @@ function keyGreen(img, bg) {
     removed++;
   }
 
-  // Despill green-tinted pixels that touch transparency (three passes, so a
-  // two-pixel soft edge is cleaned too). Dark outlines (max < 45) stay untouched.
+  // Despill green-tinted pixels that touch transparency (three passes by default,
+  // so a two-pixel soft edge is cleaned too). Wider glow edges need more passes,
+  // which the boss powers ask for. Dark outlines (max < 45) stay untouched.
   const opaqueAt = (x, y) => x >= 0 && y >= 0 && x < w && y < h && d[(y * w + x) * 4 + 3] > 0;
   const edgeAt = (x, y) => {
     for (let dy = -1; dy <= 1; dy++) {
@@ -111,7 +172,7 @@ function keyGreen(img, bg) {
     }
     return false;
   };
-  for (let pass = 0; pass < 3; pass++) {
+  for (let pass = 0; pass < passes; pass++) {
     let changed = 0;
     for (let y = 0; y < h; y++) {
       for (let x = 0; x < w; x++) {
@@ -251,6 +312,24 @@ function measureBody(img) {
   };
 }
 
+// Effects (projectiles, impacts) can be several disjoint flames, so they use the
+// full opaque bounding box instead of the dense-body measurement.
+function opaqueBBox(img) {
+  const { width: w, height: h, data: d } = img;
+  let x0 = w, y0 = h, x1 = -1, y1 = -1;
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      if (d[(y * w + x) * 4 + 3] <= 8) continue;
+      if (x < x0) x0 = x;
+      if (x > x1) x1 = x;
+      if (y < y0) y0 = y;
+      if (y > y1) y1 = y;
+    }
+  }
+  if (x1 < 0) return null;
+  return { bbox: { x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1 } };
+}
+
 function median(nums) {
   if (!nums.length) return 0;
   const s = [...nums].sort((a, b) => a - b);
@@ -368,6 +447,9 @@ function main() {
     return;
   }
 
+  // Per-kind type/scale overrides live in config/enemies.json; the art is measured
+  // according to the configured type so a wrong body/effect guess is a JSON edit.
+  const cfgIn = loadConfig();
   const playerH = playerOnScreenHeight();
   const targetBodyH = Math.round(playerH * BODY_H_RATIO);
   const dirs = fs.readdirSync(SRC, { withFileTypes: true }).filter((e) => e.isDirectory());
@@ -381,7 +463,12 @@ function main() {
   for (const dir of dirs) {
     const dirAbs = path.join(SRC, dir.name);
     const folderName = folderEnemyName(dir.name);
-    for (const file of fs.readdirSync(dirAbs)) {
+    const entries = fs.readdirSync(dirAbs, { withFileTypes: true });
+    for (const entry of entries) {
+      // Subfolders are never base actions: `Enemy Power N/` folders are scanned
+      // separately below and any other nested art is ignored.
+      if (!entry.isFile()) continue;
+      const file = entry.name;
       if (!/\.png$/i.test(file)) continue;
       const stem = path.parse(file).name;
       const parsed = parseFrameName(stem);
@@ -391,7 +478,7 @@ function main() {
       }
       const displayName = parsed.enemyName ?? folderName;
       const id = norm(displayName);
-      if (!enemies.has(id)) enemies.set(id, { id, name: displayName, folder: dir.name, actions: new Map(), chroma: null });
+      if (!enemies.has(id)) enemies.set(id, { id, name: displayName, folder: dir.name, actions: new Map(), powers: new Map(), chroma: null });
       const enemy = enemies.get(id);
       const list = enemy.actions.get(parsed.action) ?? [];
       if (list.some((f) => f.frame === parsed.frame)) {
@@ -400,6 +487,41 @@ function main() {
       }
       list.push({ frame: parsed.frame, file, abs: path.join(dirAbs, file) });
       enemy.actions.set(parsed.action, list);
+    }
+
+    // Boss powers: one `Enemy Power N/` folder = one power set on the parent enemy.
+    for (const entry of entries) {
+      if (!entry.isDirectory()) continue;
+      const powerMatch = POWER_FOLDER.exec(entry.name);
+      if (!powerMatch) continue;
+      const powerId = 'power_' + parseInt(powerMatch[1], 10);
+      const powerAbs = path.join(dirAbs, entry.name);
+      const id = norm(folderName);
+      if (!enemies.has(id)) enemies.set(id, { id, name: folderName, folder: dir.name, actions: new Map(), powers: new Map(), chroma: null });
+      const enemy = enemies.get(id);
+      if (!enemy.powers.has(powerId)) enemy.powers.set(powerId, { folder: entry.name, kinds: new Map() });
+      const power = enemy.powers.get(powerId);
+      for (const file of fs.readdirSync(powerAbs)) {
+        if (!/\.png$/i.test(file)) continue;
+        const parsed = parsePowerFrameName(path.parse(file).name);
+        if (!parsed) {
+          unmapped.push({
+            source: `Enemy Character Assets/${dir.name}/${entry.name}/${file}`,
+            reason: 'no power kind word (Charging/Blasting/Projectile/Attack Impact)',
+          });
+          continue;
+        }
+        const list = power.kinds.get(parsed.kind) ?? [];
+        if (list.some((f) => f.frame === parsed.frame)) {
+          conflicts.push({
+            source: `Enemy Character Assets/${dir.name}/${entry.name}/${file}`,
+            reason: `duplicate ${parsed.kind} frame ${parsed.frame}`,
+          });
+          continue;
+        }
+        list.push({ frame: parsed.frame, file, abs: path.join(powerAbs, file) });
+        power.kinds.set(parsed.kind, list);
+      }
     }
   }
 
@@ -514,26 +636,130 @@ function main() {
       feetVariance[action] = Math.max(...gaps) - Math.min(...gaps);
     }
 
+    // Boss powers: same chroma method. Body kinds are measured and aligned to the
+    // feet like the enemy's other actions; effect kinds use their opaque box.
+    // Both are scaled by the enemy's runtime scale, so the pixel density matches.
+    const runtimeScale = Math.min(4, Math.max(0.05, targetBodyH / Math.max(1, bodyRefH)));
+    const powersOut = {};
+    const powerTiles = [];
+    let powerRemoved = 0;
+    let powerGreenEdge = 0;
+    for (const [powerId, power] of [...enemy.powers.entries()].sort((a, b) => nat(a[0], b[0]))) {
+      const kindsOut = {};
+      for (const kind of POWER_ORDER) {
+        const list = power.kinds.get(kind);
+        if (!list || !list.length) continue;
+        list.sort((a, b) => a.frame - b.frame);
+        const cfgKind = cfgIn?.enemies?.[enemy.id]?.powers?.find((p) => p.id === powerId)?.kinds?.[kind];
+        const type = cfgKind?.type === 'body' || cfgKind?.type === 'effect' ? cfgKind.type : POWER_TYPE[kind];
+        const framesOut = [];
+
+        for (const f of list) {
+          const raw = decodePNG(fs.readFileSync(f.abs));
+          const bg = backgroundFromCorners(sampleCorners(raw));
+          let img = raw;
+          if (isGreenBackground(bg)) {
+            const ks = keyGreen(img, bg, 14);
+            powerRemoved += ks.removed;
+            powerGreenEdge += ks.greenEdgeRemaining;
+          } else {
+            // Already transparent: keep the pixels untouched. Only count green
+            // edge pixels so the report still proves the frames are clean.
+            powerGreenEdge += countGreenEdge(img);
+          }
+
+          let measured = type === 'body' ? measureBody(img) : opaqueBBox(img);
+          if (!measured) {
+            unmapped.push({
+              source: `Enemy Character Assets/${enemy.folder}/${power.folder}/${f.file}`,
+              reason: 'frame has no opaque pixels after keying',
+            });
+            continue;
+          }
+
+          // Bake a downscale only when the art is >2.5x its on-screen size.
+          const bakeFactor =
+            type === 'body'
+              ? measured.bodyH > targetBodyH * BAKE_RATIO
+                ? targetBodyH / measured.bodyH
+                : 0
+              : runtimeScale < 1 / BAKE_RATIO
+                ? runtimeScale
+                : 0;
+          let baked = false;
+          if (bakeFactor > 0 && bakeFactor < 1) {
+            const dw = Math.max(1, Math.round(img.width * bakeFactor));
+            const dh = Math.max(1, Math.round(img.height * bakeFactor));
+            const resized = { width: dw, height: dh, data: resizeImage(img, dw, dh) };
+            powerGreenEdge += countGreenEdge(resized);
+            img = resized;
+            measured = type === 'body' ? measureBody(img) : opaqueBBox(img);
+            if (!measured) continue;
+            baked = true;
+          }
+
+          const rel = `${enemy.id}/powers/${powerId}/${kind}_${String(f.frame).padStart(2, '0')}.png`;
+          const destAbs = path.join(OUT_DIR, rel);
+          fs.mkdirSync(path.dirname(destAbs), { recursive: true });
+          fs.writeFileSync(destAbs, encodePNG(img.width, img.height, img.data));
+          const src = 'assets/enemies/' + rel;
+          keep.add(src);
+          powerTiles.push({ img });
+
+          const out = {
+            frame: f.frame,
+            src,
+            w: img.width,
+            h: img.height,
+            bbox: measured.bbox,
+            baked,
+          };
+          if (type === 'body') {
+            out.groundGap = img.height - 1 - measured.feetRow;
+            out.body = measured.body;
+            out.bodyH = measured.bodyH;
+          } else {
+            out.groundGap = 0;
+          }
+          framesOut.push(out);
+        }
+
+        if (!framesOut.length) continue;
+        framesOut.sort((a, b) => a.frame - b.frame);
+        kindsOut[kind] = { type, count: framesOut.length, frames: framesOut };
+      }
+      if (Object.keys(kindsOut).length) powersOut[powerId] = { folder: power.folder, kinds: kindsOut };
+    }
+
     const entry = {
       id: enemy.id,
       name: enemy.name,
       folder: enemy.folder,
       bodyH: bodyRefH,
+      runtimeScale: Math.round(runtimeScale * 1000) / 1000,
       hurtbox,
       feetVariance,
       background: enemy.chroma,
       actions: actionsOut,
+      ...(Object.keys(powersOut).length ? { powers: powersOut } : {}),
     };
     manifest.enemies.push(entry);
 
     makeContactSheet(enemyTiles, [255, 0, 255], path.join(DEBUG_DIR, enemy.id + '_magenta.png'));
     makeContactSheet(enemyTiles, [38, 40, 44], path.join(DEBUG_DIR, enemy.id + '_darkgray.png'));
+    for (const powerId of Object.keys(powersOut)) {
+      makeContactSheet(powerTiles, [255, 0, 255], path.join(DEBUG_DIR, `${enemy.id}_${powerId}_magenta.png`));
+      makeContactSheet(powerTiles, [38, 40, 44], path.join(DEBUG_DIR, `${enemy.id}_${powerId}_darkgray.png`));
+    }
 
     keyReports.push({
       id: enemy.id,
       bg: enemy.chroma,
       removed: removedTotal,
       greenEdgeRemaining: greenEdgeTotal,
+      powerRemoved,
+      powerGreenEdge,
+      powers: powersOut,
     });
   }
 
@@ -575,6 +801,11 @@ function main() {
     lines.push(`    feet variance: ${Object.entries(e.feetVariance).map(([a, v]) => `${a}=${v}px`).join(' ')}`);
     const k = keyReports.find((r) => r.id === e.id);
     lines.push(`    chroma: bg=[${e.background?.join(',')}] removed=${k?.removed ?? 0} greenEdgeLeft=${k?.greenEdgeRemaining ?? 0}`);
+    for (const [pid, p] of Object.entries(e.powers ?? {})) {
+      const counts = POWER_ORDER.filter((a) => p.kinds[a]).map((a) => `${a}=${p.kinds[a].count}(${p.kinds[a].type})`).join(' ');
+      lines.push(`    ${pid}  folder="${p.folder}"  frames ${counts}`);
+      lines.push(`    ${pid} chroma: removed=${k?.powerRemoved ?? 0} greenEdgeLeft=${k?.powerGreenEdge ?? 0}`);
+    }
   }
   lines.push(`UNMAPPED ENEMY NAMES (${manifest.unmapped.length})`);
   for (const u of manifest.unmapped) lines.push(`  ${u.source}  (${u.reason})`);
@@ -582,10 +813,14 @@ function main() {
   for (const c of manifest.conflicts) lines.push(`  ${c.source}  (${c.reason})`);
   fs.writeFileSync(REPORT, report.replace(/\s+$/, '') + '\n' + lines.join('\n') + '\n');
 
-  const totalRemoved = keyReports.reduce((a, b) => a + b.removed, 0);
-  const totalGreenEdge = keyReports.reduce((a, b) => a + b.greenEdgeRemaining, 0);
+  const totalRemoved = keyReports.reduce((a, b) => a + b.removed + b.powerRemoved, 0);
+  const totalGreenEdge = keyReports.reduce((a, b) => a + b.greenEdgeRemaining + b.powerGreenEdge, 0);
+  const powerTotal = manifest.enemies.reduce(
+    (a, e) => a + Object.values(e.powers ?? {}).reduce((n, p) => n + Object.keys(p.kinds).length, 0),
+    0,
+  );
   console.log(
-    `[enemies] enemies=${manifest.enemies.length} targetBodyH=${targetBodyH} removed=${totalRemoved} greenEdgeLeft=${totalGreenEdge} unmapped=${manifest.unmapped.length} conflicts=${manifest.conflicts.length}`,
+    `[enemies] enemies=${manifest.enemies.length} powers=${powerTotal} targetBodyH=${targetBodyH} removed=${totalRemoved} greenEdgeLeft=${totalGreenEdge} unmapped=${manifest.unmapped.length} conflicts=${manifest.conflicts.length}`,
   );
 }
 

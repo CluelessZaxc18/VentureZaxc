@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-02T02:17:58.399Z",
+  "generatedAt": "2026-12-02T06:16:53.527Z",
   "base": "assets",
   "actions": [
     {
@@ -632,14 +632,6 @@
       "h": 512
     }
   ],
-  "unmapped": [
-    {
-      "src": "assets/default_buttons.png",
-      "source": "Default Buttons.png",
-      "w": 1056,
-      "h": 624,
-      "reason": "no action token in name"
-    }
-  ],
+  "unmapped": [],
   "warnings": []
 }

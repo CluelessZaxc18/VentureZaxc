@@ -3,6 +3,7 @@ import type { Juice } from '../fx/juice';
 import { rectsOverlap, type DamageableTarget, type HitRect } from '../combat/target';
 import { enemiesConfig } from './config';
 import { Enemy, type EnemyPlayerView } from './entity';
+import { PowerSystem } from './powerSystem';
 import type { EnemyRuntime } from './types';
 
 /**
@@ -16,12 +17,15 @@ export class EnemyManager {
   private juice: Juice;
   private runtimes: EnemyRuntime[];
   private enemies: Enemy[] = [];
+  /** Pooled power projectiles + impacts, owned here so teardown is one call. */
+  readonly powers: PowerSystem;
 
   constructor(scene: Phaser.Scene, groundY: number, juice: Juice, runtimes: EnemyRuntime[]) {
     this.scene = scene;
     this.groundY = groundY;
     this.juice = juice;
     this.runtimes = runtimes;
+    this.powers = new PowerSystem(scene, juice);
   }
 
   get maxEnemies(): number {
@@ -36,7 +40,14 @@ export class EnemyManager {
     if (!this.runtimes.length) return null;
     if (this.count >= this.maxEnemies) return null;
     const rt = this.runtimes[0];
-    const enemy = new Enemy(this.scene, rt, this.groundY, enemiesConfig.spawnX, this.juice);
+    const enemy = new Enemy(
+      this.scene,
+      rt,
+      this.groundY,
+      enemiesConfig.spawnX,
+      this.juice,
+      (spec) => this.powers.spawn(spec),
+    );
     this.enemies.push(enemy);
     return enemy;
   }
@@ -48,6 +59,7 @@ export class EnemyManager {
   /** Called when the player leaves the room: fade out, then removal in update(). */
   clear(): void {
     for (const e of this.enemies) e.retire();
+    this.powers.clear();
   }
 
   setGroundY(y: number): void {
@@ -65,6 +77,7 @@ export class EnemyManager {
         this.enemies.splice(i, 1);
       }
     }
+    this.powers.update(dt, player, this.groundY);
   }
 
   getTargets(): DamageableTarget[] {
@@ -100,10 +113,12 @@ export class EnemyManager {
 
   drawDebug(g: Phaser.GameObjects.Graphics): void {
     for (const e of this.enemies) e.drawDebug(g);
+    this.powers.drawDebug(g);
   }
 
   destroy(): void {
     for (const e of this.enemies) e.destroy();
     this.enemies = [];
+    this.powers.destroy();
   }
 }

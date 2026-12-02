@@ -69,6 +69,12 @@ function main() {
       Object.values(e.actions || {}).forEach((a) => {
         (a.frames || []).forEach((f) => inlineSrc(f));
       });
+      // Boss power frames (charge / blast / projectile / impact) must be inlined too.
+      Object.values(e.powers || {}).forEach((p) => {
+        Object.values(p.kinds || {}).forEach((k) => {
+          (k.frames || []).forEach((f) => inlineSrc(f));
+        });
+      });
     });
     const emJson = JSON.stringify(em).replace(/</g, '\\u003c');
     inject += '\n<script>window.__VZ_ENEMIES_MANIFEST__=' + emJson + ';</script>';

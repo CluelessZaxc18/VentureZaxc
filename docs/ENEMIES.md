@@ -52,6 +52,75 @@ The report also prints per-action feet variance and the chroma counts
 (`removed`, `greenEdgeLeft`). Frames are aligned by their feet row; canvas centres are
 kept as authored, so the art is never re-centred horizontally.
 
+## Boss powers (`Enemy Power N/` subfolders)
+
+A boss power set is a subfolder of the enemy folder, e.g.
+`Enemy Character Assets/First Enemy Assets/Enemy Power 1/`. It is scanned separately from
+the base actions, so its `Attack` words can never merge into the enemy's `attack` action.
+The folder name becomes the power id (`Enemy Power 1` → `power_1`) and the phrase in the
+file name becomes the kind, case-insensitive:
+
+| Phrase in the name | Kind | Default type |
+| --- | --- | --- |
+| `Charging` | `charge` | `body` (feet-aligned pose) |
+| `Blasting` | `blast` | `body` (feet-aligned pose) |
+| `Projectile` | `projectile` | `effect` (centred on its opaque box) |
+| `Attack Impact` | `impact` | `effect` (centred on its opaque box) |
+
+`Attack Impact` is checked first. Any other name lands in `unmapped`; the frame number is
+the last integer and frames are sorted numerically. Cleaned frames are written to
+`public/assets/enemies/<enemy_id>/powers/<power_id>/<kind>_<NN>.png`, with frame counts,
+sizes and boxes in the `powers` section of `enemies_manifest.json`. The same chroma method
+runs (corners sampled per frame; already-transparent frames are kept untouched), and each
+power set gets its own magenta + dark-grey contact sheet in `build/enemy-debug/`.
+
+`charge`/`blast` are the boss's own body animations: measured like the other actions and
+aligned by the feet row. `projectile`/`impact` are effects: they use the full opaque box.
+All four default to the enemy's runtime scale, so the pixel density matches; a per-kind
+`scale` multiplies it. A downscale is baked only when the art is more than 2.5× its
+on-screen size. The art faces right and is flipped when facing left.
+
+### How a power runs
+
+1. **Choose** — when its cooldown is ready, the player is alive, and the player is between
+   `minRange` and `maxRange`; otherwise the melee chase continues. The first use waits
+   `initialDelay` after the enemy lands.
+2. **Charge** — faces the player and locks that facing, stands still for `chargeTime`,
+   takes damage and flashes but is not knocked back (poise). The last 0.3 s shows a pulsing
+   glow as the warning.
+3. **Blast** — plays the `blast` clip fast and spawns exactly one projectile just beyond
+   the hurtbox, at 45 % of the body height (a jump clears it) unless `spawnOffset` says
+   otherwise. After `blastTime` the last frame holds through `recovery`.
+4. **Projectile** — travels horizontally at `projectileSpeed`, looping its frames at
+   `projectileFps`, hit area = opaque bbox × `hitboxScale`. Touching the player body calls
+   `takeHit()`; a dash through it returns `false`, which counts as a dodge and the shot
+   keeps flying. A real hit, the ground or leaving the room removes it and plays `impact`
+   once at the contact point, at skill 3's impact speed (read from `config/skills.json`,
+   `skills.skill_3.visuals.impact`, never hardcoded). Shots are pooled (cap 8) and drawn
+   at depth 20, above enemies and below the HUD. Dying cancels the power and clears that
+   enemy's shot; room changes and the back button clear all shots and impacts.
+
+### Power fields (`enemies.<id>.powers[]`)
+
+| Key | Meaning |
+| --- | --- |
+| `id` | Power id, must match the folder (`power_1`). |
+| `chargeTime` | Seconds of charge; the charge frames are spread evenly over it (default 1.5). |
+| `blastTime` | Seconds the blast clip plays (default 0.15). |
+| `projectileSpeed` | Horizontal projectile speed, logical px/s (default 300). |
+| `projectileFps` | Looping projectile frame rate (default 12). |
+| `damage` | Damage the projectile deals (default 18). |
+| `cooldown` | Seconds between power starts (default 6). |
+| `initialDelay` | Seconds after landing before the first use (default 2). |
+| `minRange` / `maxRange` | Distance band the player must be in, px from the enemy centre (default 220 / 700). |
+| `recovery` | Seconds standing still after the blast (default 0.4). |
+| `hitboxScale` | Projectile hit area = opaque bbox × this (default 0.7). |
+| `spawnOffset` | `{x, y}` override: `x` = px from the centre in the facing direction, `y` = px from the feet (negative is up). `null` uses the measured default. |
+| `kinds.<kind>.type` | `body` or `effect` — switch it if the guess for a kind is wrong. |
+| `kinds.<kind>.scale` | Multiplier on the enemy's runtime scale for that kind (default 1). |
+
+`powers` is a list, so a second power is a config edit plus a folder — no code change.
+
 ## config/enemies.json
 
 | Key | Meaning |
@@ -101,13 +170,19 @@ the flames. Melee swings, bow arrows and all three skills use the same
 - `src/enemies/healthBar.ts` draws the themed bar and the slowly draining ghost segment
   at whole-pixel positions; it follows the enemy and disappears on death.
 - `src/enemies/assets.ts` matches the measured body to `bodyHeightScale` and loads frames
-  from `enemies_manifest.json`.
+  from `enemies_manifest.json` (including power frames).
+- `src/enemies/powerConfig.ts` holds the power defaults, the charge/blast/projectile frame
+  rates and skill 3's impact timing. `src/enemies/powerSystem.ts` is the pooled projectile
+  + impact layer owned by the manager.
 
 ## Checking it
 
 - `?inspector` → **ENEMIES** tab: plays every action, draws the hurtbox and feet line.
 - `?hitboxes`: enemy hurtboxes (orange), player body/attack boxes, arrow and skill
-  projectile hit areas. Enemy outlines are debug-only and never draw during normal play.
+  projectile hit areas, and boss power projectile boxes (pink). Enemy outlines are
+  debug-only and never draw during normal play.
+- `?bosspower` (testing only): the enemy uses Power 1 every 3 s regardless of range or
+  cooldown, for inspecting the charge warning, blast and projectile in motion.
 - `build/enemy-debug/<id>_magenta.png` and `_darkgray.png`: cleaned frame sheets.
 - **SPAWN** button (or `K`) adds one more enemy; the back button (or `Esc`) returns to
   the weapon selector.

@@ -2,11 +2,27 @@ import Phaser from 'phaser';
 import type { Juice } from '../fx/juice';
 import { enemiesConfig } from './config';
 import { EnemyHealthBar } from './healthBar';
-import type { EnemyActionRuntime, EnemyRuntime } from './types';
+import { BOSS_POWER_INTERVAL, SPAWN_HEIGHT_RATIO, bossPowerTest, resolvePower, type ResolvedPower } from './powerConfig';
+import type { PowerShot, PowerShotSpec } from './powerSystem';
+import type { EnemyActionRuntime, EnemyPowerClipRuntime, EnemyPowerKind, EnemyPowerRuntime, EnemyRuntime } from './types';
 
 const VIEW_W = 960;
+const CHARGE_WARN = 0.3;
 
-export type EnemyState = 'entering' | 'idle' | 'run' | 'attack' | 'jump' | 'hurt' | 'dying' | 'dead';
+export type EnemyState =
+  | 'entering'
+  | 'idle'
+  | 'run'
+  | 'attack'
+  | 'jump'
+  | 'hurt'
+  | 'charge'
+  | 'blast'
+  | 'dying'
+  | 'dead';
+
+/** The manager owns the pooled projectiles; the enemy only asks for one. */
+export type PowerBlastSpawner = (spec: PowerShotSpec) => PowerShot | null;
 
 /** What the enemy needs from the player each frame; Player satisfies this structurally. */
 export interface EnemyPlayerView {
@@ -72,11 +88,30 @@ export class Enemy {
   private retireT = 0;
   private smokeT = 0;
   private maskG: Phaser.GameObjects.Graphics | null = null;
+  private onBlast: PowerBlastSpawner | null;
+  private powers: EnemyPowerRuntime[];
+  private powerIdx = 0;
+  private powerCd = 0;
+  private activePower: EnemyPowerRuntime | null = null;
+  private resolved: ResolvedPower | null = null;
+  private chargeT = 0;
+  private blastT = 0;
+  private powerShot: PowerShot | null = null;
+  private glow: Phaser.GameObjects.Graphics;
 
-  constructor(scene: Phaser.Scene, rt: EnemyRuntime, groundY: number, spawnX: number, juice: Juice) {
+  constructor(
+    scene: Phaser.Scene,
+    rt: EnemyRuntime,
+    groundY: number,
+    spawnX: number,
+    juice: Juice,
+    onBlast: PowerBlastSpawner | null = null,
+  ) {
     this.scene = scene;
     this.rt = rt;
     this.juice = juice;
+    this.onBlast = onBlast;
+    this.powers = rt.powers ?? [];
     this.groundY = groundY;
     this.id = rt.id;
     this.maxHp = Math.max(1, rt.config.maxHp ?? 150);
@@ -93,6 +128,8 @@ export class Enemy {
     const first = rt.actions.idle?.frames[0] ?? Object.values(rt.actions)[0]?.frames[0];
     this.sprite = scene.add.image(VIEW_W + 70, groundY, first?.key ?? '__DEFAULT');
     this.sprite.setOrigin(0.5, 1).setDepth(18);
+    // Charge warning glow: additive and above the (large) charge pose so it reads.
+    this.glow = scene.add.graphics().setDepth(19).setBlendMode(Phaser.BlendModes.ADD).setVisible(false);
 
     this.riseFrom = rt.hurtbox.h * rt.scale;
     this.riseStart = groundY + this.riseFrom;
@@ -138,12 +175,14 @@ export class Enemy {
     if (!this.hittable) return;
     this.hp = Math.max(0, this.hp - damage);
     this.flashT = 0.14;
-    this.knockV = Math.sign(dir || 1) * 46;
+    // Poise while charging: it still takes damage and flashes, but never slides.
+    this.knockV = this.state === 'charge' ? 0 : Math.sign(dir || 1) * 46;
     this.bar.noteDamage(this.hp / this.maxHp);
     if (this.hp <= 0) this.die();
   }
 
   private die(): void {
+    this.cancelPower();
     this.state = 'dying';
     this.deathT = 0;
     this.fadeT = 0;
@@ -154,6 +193,7 @@ export class Enemy {
   /** Fade out and remove when the player leaves the room. */
   retire(): void {
     if (this.retiring || this.done) return;
+    this.cancelPower();
     this.retiring = true;
     this.retireT = 0;
     this.bar.setVisible(false);
@@ -216,9 +256,14 @@ export class Enemy {
     }
 
     // Active behaviour: face the player and, unless configured to stand, chase and attack.
-    if (player.x < this.x - 3) this.dir = -1;
-    else if (player.x > this.x + 3) this.dir = 1;
+    // Facing is locked once a power starts, so the blast never turns mid-swing.
+    const facingLocked = this.state === 'charge' || this.state === 'blast';
+    if (!facingLocked) {
+      if (player.x < this.x - 3) this.dir = -1;
+      else if (player.x > this.x + 3) this.dir = 1;
+    }
 
+    this.powerCd = Math.max(0, this.powerCd - dt);
     if (this.flashT > 0) this.flashT = Math.max(0, this.flashT - dt);
     if (this.knockV !== 0) {
       this.knockX += this.knockV * dt;
@@ -230,7 +275,11 @@ export class Enemy {
       if (Math.abs(this.knockX) < 0.4) this.knockX = 0;
     }
 
-    if (this.behavior === 'stand' || !player.alive) {
+    if (this.state === 'charge') {
+      this.tickCharge(dt);
+    } else if (this.state === 'blast') {
+      this.tickBlast(dt);
+    } else if (this.behavior === 'stand' || !player.alive) {
       if (this.state === 'run' || this.state === 'attack') this.toIdle();
     } else if (this.state === 'attack') {
       this.tickAttack(dt, player);
@@ -290,6 +339,10 @@ export class Enemy {
     const dx = player.x - this.x;
     const dist = Math.abs(dx);
 
+    // A boss power pre-empts the melee chase when it is off cooldown and the
+    // player is inside its range band (always, with ?bosspower).
+    if (this.tryPower(player)) return;
+
     if (this.atkCd <= 0 && dist <= this.attackRange && this.bandOverlaps(player.bodyRect)) {
       this.startAttack();
       return;
@@ -322,6 +375,127 @@ export class Enemy {
     this.stateT = 0;
   }
 
+  // --- boss power -------------------------------------------------------
+
+  private powerClip(kind: EnemyPowerKind): EnemyPowerClipRuntime | null {
+    return this.activePower?.kinds[kind] ?? null;
+  }
+
+  /** Pick a power when it is ready, the player is alive and inside the range band. */
+  private tryPower(player: EnemyPlayerView): boolean {
+    if (!this.powers.length || !player.alive) return false;
+    if (this.powerCd > 0) return false;
+    const power = this.powers[this.powerIdx % this.powers.length];
+    if (!power) return false;
+    const r = resolvePower(power.config);
+    const dist = Math.abs(player.x - this.x);
+    if (!bossPowerTest && (dist < r.minRange || dist > r.maxRange)) return false;
+    this.startPower(power, r);
+    return true;
+  }
+
+  private startPower(power: EnemyPowerRuntime, r: ResolvedPower): void {
+    this.powerIdx = (this.powerIdx + 1) % Math.max(1, this.powers.length);
+    this.activePower = power;
+    this.resolved = r;
+    this.state = 'charge';
+    this.stateT = 0;
+    this.chargeT = 0;
+    this.blastT = 0;
+    this.powerShot = null;
+    this.powerCd = bossPowerTest ? BOSS_POWER_INTERVAL : r.cooldown;
+  }
+
+  /** Stand still for chargeTime; the last 0.3 s pulses as a warning. */
+  private tickCharge(dt: number): void {
+    this.chargeT += dt;
+    const dur = this.resolved?.chargeTime ?? 0;
+    this.drawChargeGlow(dur - this.chargeT);
+    if (this.chargeT >= dur) this.startBlast();
+  }
+
+  private drawChargeGlow(left: number): void {
+    const g = this.glow;
+    if (left > CHARGE_WARN || left <= 0) {
+      if (g.visible) g.clear().setVisible(false);
+      return;
+    }
+    const pulse = 0.5 + 0.5 * Math.sin(this.chargeT * 34);
+    const hb = this.rt.hurtbox;
+    const s = this.rt.scale;
+    // Slightly larger than the body so the ring is never hidden by the pose.
+    const w = Math.max(10, hb.w * s * 2.4);
+    const h = Math.max(10, hb.h * s * 1.3);
+    const cx = Math.round(this.x + this.knockX);
+    const cy = Math.round(this.feetY - (hb.h * s) / 2);
+    g.clear().setVisible(true);
+    g.fillStyle(0xffb457, 0.06 + 0.14 * pulse).fillEllipse(cx, cy, w, h);
+    g.lineStyle(2, 0xffd08a, 0.3 + 0.5 * pulse).strokeEllipse(cx, cy, w, h);
+  }
+
+  private startBlast(): void {
+    this.state = 'blast';
+    this.stateT = 0;
+    this.blastT = 0;
+    this.glow.clear().setVisible(false);
+    this.fireBlast();
+  }
+
+  /** One projectile per blast, spawned just beyond the hurtbox at 45% body height. */
+  private fireBlast(): void {
+    const power = this.activePower;
+    const r = this.resolved;
+    const clip = this.powerClip('projectile');
+    if (!power || !r || !clip || !clip.frames.length || !this.onBlast) return;
+    const pScale = this.rt.scale * (power.config.kinds?.projectile?.scale ?? 1);
+    const iScale = this.rt.scale * (power.config.kinds?.impact?.scale ?? 1);
+    const f = clip.frames[0];
+    const bodyH = this.rt.hurtbox.h * this.rt.scale;
+    const halfW = (f.texW * pScale) / 2;
+    const edge = (this.rt.hurtbox.w * this.rt.scale) / 2;
+    const xOff = r.spawnOffset.x ?? Math.ceil(edge + halfW + 4);
+    const x = this.x + this.dir * xOff;
+    const y = this.feetY + (r.spawnOffset.y ?? -bodyH * SPAWN_HEIGHT_RATIO);
+    this.powerShot = this.onBlast({
+      x,
+      y,
+      dir: this.dir < 0 ? -1 : 1,
+      speed: r.projectileSpeed,
+      damage: r.damage,
+      hitboxScale: r.hitboxScale,
+      projectileScale: pScale,
+      impactScale: iScale,
+      projectile: clip,
+      impact: this.powerClip('impact'),
+    });
+    this.juice.shake(1.6, 90);
+  }
+
+  private tickBlast(dt: number): void {
+    this.blastT += dt;
+    const r = this.resolved;
+    const total = (r?.blastTime ?? 0) + (r?.recovery ?? 0);
+    if (this.blastT >= total) this.endPower();
+  }
+
+  private endPower(): void {
+    this.activePower = null;
+    this.resolved = null;
+    this.powerShot = null;
+    this.glow.clear().setVisible(false);
+    this.state = 'idle';
+    this.stateT = 0;
+  }
+
+  /** Dying or leaving the room drops this enemy's projectile without an impact. */
+  private cancelPower(): void {
+    if (this.powerShot) this.powerShot.release(false);
+    this.powerShot = null;
+    this.activePower = null;
+    this.resolved = null;
+    this.glow?.clear().setVisible(false);
+  }
+
   private updateBar(dt: number): void {
     const box = this.box;
     this.bar.update(dt, this.hp / this.maxHp, this.x + this.knockX, box.y - enemiesConfig.healthBar.offsetY);
@@ -337,6 +511,9 @@ export class Enemy {
     this.idleT = 0;
     this.vx = 0;
     this.vy = 0;
+    // First power waits initialDelay after landing (none in ?bosspower).
+    const first = this.powers[0];
+    this.powerCd = bossPowerTest ? 0 : resolvePower(first?.config ?? { id: '' }).initialDelay;
     this.juice.dust(this.x, this.feetY, -this.dir, 6, 60);
     if (this.entrance === 'riseUp') this.juice.ring(this.x, this.feetY - 12, 8, 0xb06bff);
   }
@@ -347,6 +524,8 @@ export class Enemy {
     if (this.state === 'dying') return rt.die ?? rt.idle ?? null;
     if (this.state === 'run') return rt.run ?? rt.idle ?? null;
     if (this.state === 'attack') return rt.attack ?? rt.idle ?? null;
+    if (this.state === 'charge') return this.powerClip('charge') ?? rt.idle ?? null;
+    if (this.state === 'blast') return this.powerClip('blast') ?? rt.idle ?? null;
     return rt.idle ?? Object.values(rt)[0] ?? null;
   }
 
@@ -361,6 +540,14 @@ export class Enemy {
       idx = Math.floor(p * n);
     } else if (this.state === 'attack') {
       const p = Phaser.Math.Clamp(this.attackT / this.attackDuration(), 0, 0.999);
+      idx = Math.floor(p * n);
+    } else if (this.state === 'charge') {
+      // The charge frames are spread evenly over chargeTime.
+      const p = Phaser.Math.Clamp(this.chargeT / Math.max(0.01, this.resolved?.chargeTime ?? 1), 0, 0.999);
+      idx = Math.floor(p * n);
+    } else if (this.state === 'blast') {
+      // Blast frames play fast, then the last frame holds through recovery.
+      const p = Phaser.Math.Clamp(this.blastT / Math.max(0.01, this.resolved?.blastTime ?? 0.15), 0, 0.999);
       idx = Math.floor(p * n);
     } else if (this.state === 'run') idx = Math.floor(this.stateT * act.fps) % n;
     else idx = Math.floor(this.idleT * act.fps) % n;
@@ -386,8 +573,10 @@ export class Enemy {
   }
 
   destroy(): void {
+    this.cancelPower();
     this.scene.tweens.killTweensOf(this.sprite);
     this.sprite.destroy();
+    this.glow.destroy();
     this.bar.destroy();
     if (this.maskG) {
       this.maskG.destroy();

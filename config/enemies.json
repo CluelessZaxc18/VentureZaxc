@@ -34,7 +34,45 @@
         "y": -112,
         "w": 84,
         "h": 113
-      }
+      },
+      "powers": [
+        {
+          "id": "power_1",
+          "chargeTime": 1.5,
+          "blastTime": 0.15,
+          "projectileSpeed": 300,
+          "projectileFps": 12,
+          "damage": 18,
+          "cooldown": 6,
+          "initialDelay": 2,
+          "minRange": 220,
+          "maxRange": 700,
+          "recovery": 0.4,
+          "hitboxScale": 0.7,
+          "spawnOffset": {
+            "x": null,
+            "y": null
+          },
+          "kinds": {
+            "charge": {
+              "type": "body",
+              "scale": 1
+            },
+            "blast": {
+              "type": "body",
+              "scale": 1
+            },
+            "projectile": {
+              "type": "effect",
+              "scale": 1
+            },
+            "impact": {
+              "type": "effect",
+              "scale": 1
+            }
+          }
+        }
+      ]
     }
   }
 }

@@ -134,7 +134,7 @@ export class InspectorPanel {
         name.textContent = e.label;
         const meta = document.createElement('div');
         meta.className = 'meta';
-        meta.textContent = `${e.count}f @ ${e.fps}fps · scale ${e.scale.toFixed(2)}x`;
+        meta.textContent = `${e.count}f @ ${Math.round(e.fps)}fps · scale ${e.scale.toFixed(2)}x`;
         row.append(name, meta);
         row.addEventListener('click', () => this.cb.onSelectEnemy?.(e.key));
         this.listEl.appendChild(row);
@@ -220,7 +220,7 @@ export class InspectorPanel {
     this.infoEl.innerHTML = '';
     if (!e) return;
     for (const line of [
-      `enemy: ${e.enemyId} (${e.action})`,
+      `enemy: ${e.enemyId} (${e.action ?? e.powerKind ?? '?'})`,
       `frames: ${e.count} · ${e.fps} fps · runtime scale ${e.scale.toFixed(2)}x · body ${e.bodyH}px`,
       `hurtbox: ${e.hurtbox.w}x${e.hurtbox.h} anchored at the feet`,
     ]) {
