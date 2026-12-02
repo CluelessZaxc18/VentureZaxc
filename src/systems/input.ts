@@ -50,6 +50,20 @@ class InputSystem {
   private down = new Set<Action>();
   private pressedSet = new Set<Action>();
   private bound = false;
+  private locked = false;
+
+  /** Blocks gameplay actions while a modal owns input (the layout editor). */
+  lock(): void {
+    this.locked = true;
+    this.down.clear();
+    this.pressedSet.clear();
+  }
+
+  unlock(): void {
+    this.locked = false;
+    this.down.clear();
+    this.pressedSet.clear();
+  }
 
   bind(): void {
     if (this.bound) return;
@@ -69,6 +83,7 @@ class InputSystem {
   }
 
   press(a: Action): void {
+    if (this.locked) return;
     if (this.down.has(a)) return;
     this.down.add(a);
     this.pressedSet.add(a);

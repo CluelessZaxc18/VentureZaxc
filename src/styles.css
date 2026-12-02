@@ -63,31 +63,24 @@ body {
   position: absolute;
   inset: var(--safe-t) var(--safe-r) var(--safe-b) var(--safe-l);
   --btn: 76px;
+  opacity: var(--hud-opacity, 1);
 }
 
 #hud.hidden {
   display: none;
 }
 
+/* Pads are grouping wrappers only; every button is positioned by the layout editor. */
 .vz-pad {
-  position: absolute;
-  bottom: 12px;
-  display: flex;
-  align-items: flex-end;
-  gap: calc(var(--btn) * 0.14);
-  pointer-events: none;
-}
-
-.vz-move {
-  left: 14px;
-}
-
-.vz-act {
-  right: 14px;
+  display: contents;
 }
 
 .vz-btn {
-  position: relative;
+  position: absolute;
+  left: var(--lx, 50%);
+  top: var(--ly, 50%);
+  transform: translate(-50%, -50%);
+  margin: 0;
   width: var(--btn);
   height: var(--btn);
   padding: 3px;
@@ -157,18 +150,10 @@ body {
   display: none;
 }
 
-.vz-act .vz-btn[data-action='jump'] {
-  margin-bottom: calc(var(--btn) * 0.16);
-}
-
-/* SPAWN sits above the small skill arc on the right. Config-driven button. */
+/* All HUD positions come from hudLayout; these rules only keep the existing sizes. */
 .vz-act .vz-btn[data-action='spawn'] {
-  position: absolute;
   width: calc(var(--btn) * 0.86);
   height: calc(var(--btn) * 0.86);
-  margin: 0;
-  right: calc(var(--btn) * 1.85);
-  bottom: calc(var(--btn) * 2.6);
 }
 
 .vz-act .vz-btn[data-action='spawn'] .vz-label {
@@ -178,8 +163,9 @@ body {
 
 #back-btn {
   position: absolute;
-  top: calc(var(--btn) * 0.16);
-  left: calc(var(--btn) * 0.2);
+  left: var(--lx, 50%);
+  top: var(--ly, 50%);
+  transform: translate(-50%, -50%);
   width: calc(var(--btn) * 0.72);
   height: calc(var(--btn) * 0.72);
   padding: 3px;
@@ -211,7 +197,7 @@ body {
 }
 
 #back-btn:active {
-  transform: scale(0.93);
+  transform: translate(-50%, -50%) scale(0.93);
   filter: drop-shadow(0 0 10px rgba(255, 190, 90, 0.75)) brightness(1.18);
 }
 
@@ -221,7 +207,7 @@ body {
 }
 
 .vz-btn.pressed {
-  transform: scale(0.93);
+  transform: translate(-50%, -50%) scale(0.93);
   filter: drop-shadow(0 0 10px rgba(255, 190, 90, 0.75)) brightness(1.18);
 }
 
@@ -590,25 +576,9 @@ body {
 }
 
 .vz-act .vz-btn.vz-skill {
-  position: absolute;
   width: calc(var(--btn) * 0.78);
   height: calc(var(--btn) * 0.78);
   margin: 0;
-}
-
-.vz-act .vz-btn.vz-skill[data-action='skill1'] {
-  right: calc(var(--btn) * 2.95);
-  bottom: calc(var(--btn) * 1.15);
-}
-
-.vz-act .vz-btn.vz-skill[data-action='skill2'] {
-  right: calc(var(--btn) * 1.98);
-  bottom: calc(var(--btn) * 1.48);
-}
-
-.vz-act .vz-btn.vz-skill[data-action='skill3'] {
-  right: calc(var(--btn) * 0.96);
-  bottom: calc(var(--btn) * 1.56);
 }
 
 .vz-skill .vz-face {
@@ -686,3 +656,228 @@ body {
   color: var(--ink);
   background: rgba(40, 90, 115, 0.5);
 }
+
+/* ---- Settings button + button-layout editor ------------------------------ */
+
+.vz-settings {
+  width: calc(var(--btn) * 0.72);
+  height: calc(var(--btn) * 0.72);
+  z-index: 2;
+}
+
+.vz-settings .vz-glyph {
+  width: 56%;
+  height: 56%;
+  color: #ffdf9f;
+}
+
+#hud-inner.layout-editing .vz-btn,
+#hud-inner.layout-editing #back-btn {
+  cursor: grab;
+  animation: vzEditPulse 1.5s ease-in-out infinite;
+}
+
+#hud-inner.layout-editing .vz-face {
+  box-shadow:
+    inset 0 0 0 2px rgba(127, 227, 255, 0.85),
+    inset 0 0 12px rgba(127, 227, 255, 0.25);
+}
+
+#hud-inner.layout-editing .vz-dragging {
+  cursor: grabbing;
+  animation: none;
+  filter: drop-shadow(0 0 14px rgba(127, 227, 255, 1)) brightness(1.12);
+}
+
+@keyframes vzEditPulse {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 5px rgba(127, 227, 255, 0.75)) drop-shadow(0 4px 8px rgba(0, 0, 0, 0.55));
+  }
+  50% {
+    filter: drop-shadow(0 0 14px rgba(127, 227, 255, 1)) drop-shadow(0 4px 8px rgba(0, 0, 0, 0.55)) brightness(1.08);
+  }
+}
+
+#settings-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 46;
+  pointer-events: none;
+  font-family: inherit;
+  color: var(--ink);
+}
+
+#settings-modal[hidden] {
+  display: none;
+}
+
+#settings-modal .sm-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(3, 7, 11, 0.52);
+  opacity: 0;
+  transition: opacity 120ms ease;
+  pointer-events: none;
+}
+
+#settings-modal.show .sm-backdrop {
+  opacity: 1;
+}
+
+#settings-modal .sm-panel {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--safe-b) + 10px);
+  width: min(360px, 92vw);
+  padding: 9px 10px 10px;
+  transform: translate(-50%, 10px) scale(0.94);
+  opacity: 0;
+  transition: opacity 140ms ease, transform 140ms ease;
+  background: var(--panel);
+  box-shadow:
+    0 0 0 2px #0a1016,
+    0 0 0 4px #c8a052,
+    0 16px 34px rgba(0, 0, 0, 0.62);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  pointer-events: auto;
+  image-rendering: pixelated;
+  touch-action: none;
+  cursor: default;
+}
+
+#settings-modal.show .sm-panel {
+  opacity: 1;
+  transform: translate(-50%, 0) scale(1);
+}
+
+#settings-modal .sm-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 2px 7px;
+  border-bottom: 1px solid rgba(200, 160, 82, 0.45);
+  cursor: grab;
+  touch-action: none;
+}
+
+#settings-modal .sm-head:active {
+  cursor: grabbing;
+}
+
+#settings-modal .sm-title {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: #ffdf9f;
+  text-shadow: 0 1px 2px #000;
+}
+
+#settings-modal .sm-x {
+  width: 22px;
+  height: 22px;
+  border: 0;
+  padding: 0;
+  line-height: 1;
+  font: inherit;
+  font-size: 15px;
+  color: #ffdf9f;
+  background: linear-gradient(180deg, #2d3b4a, #17222c 55%, #0a1016);
+  box-shadow: inset 0 0 0 1px rgba(255, 231, 176, 0.35), 0 0 0 1px #0a1016;
+  cursor: pointer;
+}
+
+#settings-modal .sm-hint {
+  margin: 8px 2px;
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  color: var(--dim);
+}
+
+#settings-modal .sm-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0 2px 9px;
+}
+
+#settings-modal .sm-k {
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  color: var(--dim);
+}
+
+#settings-modal .sm-slider {
+  flex: 1;
+  min-width: 0;
+  height: 18px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+#settings-modal .sm-v {
+  width: 38px;
+  text-align: right;
+  font-size: 10px;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+#settings-modal .sm-slots {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding-bottom: 8px;
+}
+
+#settings-modal .sm-foot {
+  display: flex;
+  gap: 6px;
+  border-top: 1px solid rgba(200, 160, 82, 0.3);
+  padding-top: 8px;
+}
+
+#settings-modal .sm-btn {
+  flex: 1;
+  min-height: 30px;
+  padding: 6px 4px;
+  border: 0;
+  font: inherit;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: #ffdf9f;
+  background: linear-gradient(180deg, #2d3b4a 0%, #17222c 52%, #0a1016 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 231, 176, 0.32),
+    inset 0 6px 10px rgba(255, 255, 255, 0.06),
+    0 0 0 1px #0a1016;
+  cursor: pointer;
+  touch-action: none;
+}
+
+#settings-modal .sm-btn:active {
+  background: linear-gradient(180deg, #4a3a20 0%, #2a1e10 60%, #170f07 100%);
+  transform: translateY(1px);
+}
+
+#settings-modal .sm-btn.sm-off,
+#settings-modal .sm-btn:disabled {
+  opacity: 0.35;
+  filter: grayscale(1);
+  cursor: default;
+}
+
+#settings-modal .sm-close {
+  color: #9ff0ff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #settings-modal .sm-backdrop,
+  #settings-modal .sm-panel {
+    transition: none;
+  }
+}
+

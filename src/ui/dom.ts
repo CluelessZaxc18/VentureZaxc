@@ -5,6 +5,8 @@ import type { SkillId } from '../skills/types';
 import { input, type Action } from '../systems/input';
 import { bus } from '../systems/bus';
 import type { Manifest } from '../systems/assets';
+import { hudLayout, isHudButtonId } from './hudLayout';
+import { SettingsModal } from './settingsModal';
 
 interface BtnCfg {
   id: string;
@@ -35,6 +37,15 @@ const ICONS: Record<string, string> = {
   ...SKILL_ICONS,
 };
 
+// Pixel gear on a 16x16 grid: cardinal teeth, corner nubs, square hub hole.
+// Drawn as rect runs so it stays crisp at every --btn size.
+const GEAR_PATH =
+  'M6 0h4v1h-4zM6 1h4v1h-4zM2 2h2v1h-2zM6 2h4v1h-4zM12 2h2v1h-2zM2 3h2v1h-2zM5 3h6v1h-6zM12 3h2v1h-2z' +
+  'M2 4h12v1h-12zM2 5h12v1h-12zM1 6h4v1h-4zM11 6h4v1h-4zM1 7h4v1h-4zM11 7h4v1h-4zM1 8h4v1h-4zM11 8h4v1h-4z' +
+  'M1 9h4v1h-4zM11 9h4v1h-4zM2 10h12v1h-12zM2 11h12v1h-12zM2 12h2v1h-2zM5 12h6v1h-6zM12 12h2v1h-2z' +
+  'M2 13h2v1h-2zM6 13h4v1h-4zM12 13h2v1h-2zM6 14h4v1h-4zM6 15h4v1h-4z';
+const GEAR_SVG = `<svg viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="${GEAR_PATH}"/></svg>`;
+
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string): HTMLElementTagNameMap[K] {
   const e = document.createElement(tag);
   if (cls) e.className = cls;
@@ -43,7 +54,7 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: 
 }
 
 // In-game DOM: touch pads, skill cooldown HUD, room indicator, toast, rotate overlay.
-// There is no settings panel and no developer button; the Asset Inspector is URL-only.
+// Settings contains the button-layout editor only; the Asset Inspector is URL-only.
 export class UI {
   private hudEl: HTMLElement;
   private hudInner: HTMLElement;
@@ -57,6 +68,7 @@ export class UI {
   private lastTap = new Map<string, number>();
   private skillHud = new SkillHudOverlay();
   private unsub: (() => void)[] = [];
+  private settings: SettingsModal;
 
   constructor() {
     this.hudEl = document.getElementById('hud')!;
@@ -67,7 +79,10 @@ export class UI {
 
     this.buildTouch();
     this.bindBack();
+    this.buildSettings();
     this.bind();
+    hudLayout.attach(this.hudInner);
+    this.settings = new SettingsModal();
     this.updateRotate();
     this.sizeButtons();
   }
@@ -155,6 +170,7 @@ export class UI {
         this.skillHud.registerButton(b.id as SkillId, btn);
       }
       this.btnList.push({ el: btn, cfg: b });
+      if (isHudButtonId(b.id)) hudLayout.register(b.id, btn);
       this.bindButton(btn, b);
     }
   }
@@ -163,10 +179,32 @@ export class UI {
     const btn = document.getElementById('back-btn');
     if (!btn) return;
     btn.addEventListener('pointerdown', (e) => {
+      if (hudLayout.editing) return;
       e.preventDefault();
       e.stopPropagation();
       bus.emit('game:back');
     });
+    hudLayout.register('back', btn);
+  }
+
+  private buildSettings(): void {
+    const btn = el('div', 'vz-btn vz-settings');
+    btn.dataset.action = 'settings';
+    btn.setAttribute('role', 'button');
+    btn.setAttribute('aria-label', 'Customize button layout');
+    const face = el('span', 'vz-face');
+    const glyph = el('span', 'vz-glyph');
+    glyph.innerHTML = GEAR_SVG;
+    face.appendChild(glyph);
+    btn.appendChild(face);
+    btn.addEventListener('pointerdown', (e) => {
+      if (hudLayout.editing) return;
+      e.preventDefault();
+      e.stopPropagation();
+      bus.emit('settings:open');
+    });
+    this.hudInner.appendChild(btn);
+    hudLayout.register('settings', btn);
   }
 
   private sizeButtons(): void {
@@ -174,6 +212,7 @@ export class UI {
     const w = window.innerWidth;
     const px = Math.round(Math.max(52, Math.min(94, h * 0.165, w * 0.095)));
     this.hudInner.style.setProperty('--btn', px + 'px');
+    hudLayout.reclamp();
   }
 
   private bindButton(btn: HTMLElement, cfg: BtnCfg): void {
@@ -209,7 +248,7 @@ export class UI {
   }
 
   private pressPointer(id: number, btn: HTMLElement, cfg: BtnCfg): void {
-    if (cfg.disabled) return;
+    if (cfg.disabled || hudLayout.editing) return;
     input.press(cfg.action as Action);
     btn.classList.add('pressed');
     this.pointers.set(id, { el: btn, cfg });

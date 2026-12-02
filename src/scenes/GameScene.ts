@@ -65,6 +65,7 @@ export class GameScene extends Phaser.Scene {
     this.fade = this.add.rectangle(VIEW_W / 2, VIEW_H / 2, VIEW_W, VIEW_H, 0x05070a).setDepth(900).setVisible(false).setScrollFactor(0);
     this.unsub.push(bus.on('inspector:open', () => this.openInspector()));
     this.unsub.push(bus.on('game:back', () => this.backToSelect()));
+    this.unsub.push(bus.on('hudlayout:edit', (d) => this.setLayoutEditing(d === true)));
     this.events.once('shutdown', () => this.cleanup());
     void this.bootGame(bootId);
   }
@@ -266,6 +267,17 @@ export class GameScene extends Phaser.Scene {
   private openInspector(): void {
     this.scene.pause();
     this.scene.launch('Inspector', { from: 'game' });
+  }
+
+  /** The layout editor freezes the scene so the enemy cannot act while dragging. */
+  private setLayoutEditing(on: boolean): void {
+    if (on) {
+      if (this.scene.isActive()) this.scene.pause();
+    } else if (this.scene.isPaused()) {
+      this.scene.resume();
+      input.releaseAll();
+      input.endFrame();
+    }
   }
 
   private cleanup(): void {

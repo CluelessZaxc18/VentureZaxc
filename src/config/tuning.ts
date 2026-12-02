@@ -46,8 +46,9 @@ export interface Tuning {
   skillSlowMo: boolean;
 }
 
-// Plain constants. There is no settings UI and no localStorage: the game always
-// runs on these values, and the juice defaults stay on.
+// Plain constants. There is no tuning settings UI and no tuning persistence: the
+// game always runs on these values. The only saved preference is the HUD button
+// layout + opacity (src/ui/hudLayout.ts), which is unrelated to these numbers.
 export const DEFAULTS: Tuning = {
   runSpeed: 430,
   accel: 2600,
