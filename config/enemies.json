@@ -51,6 +51,17 @@
         "w": 84,
         "h": 113
       },
+      "phases": [
+        {
+          "hpThreshold": 0.25,
+          "poweringUp": {
+            "minTime": 2
+          },
+          "unfazed": {
+            "hold": 5
+          }
+        }
+      ],
       "powers": [
         {
           "id": "power_1",

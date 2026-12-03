@@ -4,6 +4,8 @@
   "buttons": [
     { "id": "left", "label": "", "action": "left", "group": "move", "icon": "left" },
     { "id": "right", "label": "", "action": "right", "group": "move", "icon": "right" },
+    { "id": "healing_potion", "label": "HEAL", "action": "heal", "group": "act", "icon": "healing_potion", "item": "healing_potion" },
+    { "id": "stamina_potion", "label": "STAM", "action": "stamina", "group": "act", "icon": "stamina_potion", "item": "stamina_potion" },
     { "id": "dash", "label": "DASH", "action": "dash", "group": "act", "icon": "dash" },
     { "id": "jump", "label": "JUMP", "action": "jump", "group": "act", "icon": "jump" },
     { "id": "attack", "label": "ATK", "action": "attack", "group": "act", "icon": "attack" },

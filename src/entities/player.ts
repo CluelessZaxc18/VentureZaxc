@@ -4,6 +4,7 @@ import { tuning, type WeaponId } from '../config/tuning';
 import { input } from '../systems/input';
 import { findAction, findGeneric, type ActionRuntime, type BodyMetrics, type FrameInfo } from '../systems/assets';
 import type { Juice } from '../fx/juice';
+import { DrinkState } from '../items/drink';
 
 interface WeaponDef {
   label: string;
@@ -22,7 +23,7 @@ const WEAPONS = (weaponsJson as unknown as { weapons: Record<WeaponId, WeaponDef
 /** Pixels the boots sink into the grass so the character reads as touching, not hovering. */
 const FOOT_SINK = 6;
 
-export type PlayerState = 'idle' | 'run' | 'jump' | 'fall' | 'dash' | 'attack';
+export type PlayerState = 'idle' | 'run' | 'jump' | 'fall' | 'dash' | 'attack' | 'drink';
 
 export interface HitRect {
   x: number;
@@ -61,6 +62,10 @@ export class Player {
   onDodge: (() => void) | null = null;
   onArrow: ((x: number, y: number, dir: number, speed: number) => void) | null = null;
   castHook: CastHook | null = null;
+  /** Potion effect fires here, once, on the drink clip's last frame. */
+  onDrinkApplied: ((itemId: string) => void) | null = null;
+  /** Reduced ground speed while drinking (set from config/pickups.json). */
+  drinkMoveScale = 0.45;
 
   private runAction: ActionRuntime;
   private jumpAction: ActionRuntime;
@@ -92,6 +97,8 @@ export class Player {
   private attackWeapon: WeaponId = 'sword';
   private attackHitDone = false;
   private attackQueued = false;
+
+  private drink = new DrinkState();
 
   private squashX = 1;
   private squashY = 1;
@@ -128,7 +135,31 @@ export class Player {
     this.attackT = 0;
     this.usedDouble = false;
     this.airDashUsed = false;
+    this.drink.cancel();
     this.castHook?.onDashCancel();
+  }
+
+  get isDrinking(): boolean {
+    return this.drink.active;
+  }
+
+  get drinkItem(): string {
+    return this.drink.itemId;
+  }
+
+  /**
+   * Start a potion drink. Ignored while already drinking or dead; it cancels an
+   * attack or dash in progress, locks attacks/dash for the clip and still allows
+   * movement at `drinkMoveScale`.
+   */
+  startDrink(itemId: string, action: ActionRuntime): boolean {
+    if (this.hp <= 0 || this.drink.active) return false;
+    // A skill cast owns the pose; never fight it for the sprite.
+    if (this.castHook?.isCasting) return false;
+    if (!this.drink.start(itemId, action)) return false;
+    this.attackT = 0;
+    this.state = 'drink';
+    return true;
   }
 
   get weapon(): WeaponDef {
@@ -151,6 +182,8 @@ export class Player {
     }
     if (this.invuln > 0) return false;
     this.hp = Math.max(0, this.hp - damage);
+    // A lethal hit cancels the drink with no effect (the last frame never lands).
+    if (this.hp <= 0) this.drink.cancel();
     this.invuln = tuning.playerInvuln;
     const dir = Math.sign(this.x - fromX) || 1;
     this.vx = dir * 240;
@@ -277,7 +310,7 @@ export class Player {
 
     const { g, v: jumpV } = this.jumpPhysics();
     const ix = input.axis();
-    if (input.consume('jump')) this.jumpBuffer = tuning.jumpBuffer;
+    if (input.consume('jump') && !this.drink.active) this.jumpBuffer = tuning.jumpBuffer;
     const jumpHeld = input.isDown('jump');
 
     const casting = Boolean(tuning.skillsEnabled && this.castHook?.isCasting);
@@ -285,7 +318,7 @@ export class Player {
       this.facing = this.castHook.lockedFacing;
     }
 
-    if (input.consume('dash') && this.dashCd <= 0 && this.state !== 'dash') {
+    if (input.consume('dash') && this.dashCd <= 0 && this.state !== 'dash' && !this.drink.active) {
       const canAir = this.onGround || (tuning.airDash && !this.airDashUsed);
       if (canAir && (!casting || this.castHook?.cancelableByDash)) {
         if (casting) this.castHook?.onDashCancel();
@@ -293,8 +326,19 @@ export class Player {
       }
     }
 
-    if (this.state !== 'attack' && this.state !== 'dash' && !casting && input.consume('attack')) {
+    if (this.state !== 'attack' && this.state !== 'dash' && !casting && !this.drink.active && input.consume('attack')) {
       this.startAttack();
+    }
+
+    // Drinking: frames come from the real action, the effect lands on the last
+    // one, and a lethal hit in the meantime cancels it with no effect.
+    if (this.drink.active) {
+      const step = this.drink.update(dt);
+      if (step.apply && this.hp > 0) this.onDrinkApplied?.(this.drink.itemId);
+      if (step.done || this.hp <= 0) {
+        this.drink.cancel();
+        if (this.hp > 0) this.state = this.onGround ? 'idle' : 'fall';
+      }
     }
 
     if (this.state === 'dash') {
@@ -335,7 +379,14 @@ export class Player {
 
     if (this.state !== 'dash') {
       const stillCasting = Boolean(tuning.skillsEnabled && this.castHook?.isCasting);
-      const moveScale = this.state === 'attack' ? tuning.attackMove : stillCasting ? (this.castHook?.moveScale ?? 1) : 1;
+      const moveScale =
+        this.state === 'attack'
+          ? tuning.attackMove
+          : stillCasting
+            ? (this.castHook?.moveScale ?? 1)
+            : this.drink.active
+              ? this.drinkMoveScale
+              : 1;
       const target = ix * tuning.runSpeed * moveScale;
       const accel = (this.onGround ? tuning.accel : tuning.airAccel) * (this.state === 'attack' ? 0.7 : 1);
       if (ix !== 0) {
@@ -347,7 +398,7 @@ export class Player {
         this.vx = this.approach(this.vx, 0, decel * dt);
       }
 
-      if (this.state !== 'attack') {
+      if (this.state !== 'attack' && !this.drink.active) {
         if (this.jumpBuffer > 0) {
           if (this.onGround || this.coyote > 0) {
             this.doJump();
@@ -402,7 +453,7 @@ export class Player {
       this.coyote = Math.max(0, this.coyote - dt);
     }
 
-    if (this.state !== 'attack' && this.state !== 'dash') {
+    if (this.state !== 'attack' && this.state !== 'dash' && !this.drink.active) {
       if (!this.onGround) this.state = this.vy < 0 ? 'jump' : 'fall';
       else if (Math.abs(this.vx) > 18) this.state = 'run';
       else this.state = 'idle';
@@ -447,7 +498,10 @@ export class Player {
     let frame: FrameInfo = this.neutral;
     let extraY = 0;
 
-    if (this.state === 'attack' && this.attackAction) {
+    if (this.state === 'drink' && this.drink.action) {
+      action = this.drink.action;
+      frame = this.drink.frame() ?? this.neutral;
+    } else if (this.state === 'attack' && this.attackAction) {
       action = this.attackAction;
       const n = action.frames.length;
       const p = Phaser.Math.Clamp(this.attackT / this.attackDur, 0, 0.999);

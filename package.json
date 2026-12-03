@@ -4,7 +4,7 @@
   "version": "1.1.0",
   "type": "module",
   "scripts": {
-    "assets": "node tools/prepare-assets.mjs && node tools/prepare-skill-assets.mjs && node tools/prepare-enemy-assets.mjs",
+    "assets": "node tools/prepare-assets.mjs && node tools/prepare-skill-assets.mjs && node tools/prepare-enemy-assets.mjs && node tools/prepare-item-assets.mjs",
     "predev": "npm run assets",
     "dev": "vite --host",
     "prebuild": "npm run assets",

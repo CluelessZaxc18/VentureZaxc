@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { tuning, type WeaponId } from '../config/tuning';
 import { input } from '../systems/input';
 import { bus } from '../systems/bus';
-import { bodyMetrics, projectileKey, type ActionRuntime, type Manifest } from '../systems/assets';
+import { bodyMetrics, findGeneric, projectileKey, type ActionRuntime, type Manifest } from '../systems/assets';
 import { RoomManager } from '../systems/rooms';
 import { Player } from '../entities/player';
 import { Juice } from '../fx/juice';
@@ -11,6 +11,10 @@ import { AreaProgress } from '../areas/progress';
 import type { EnemyRuntime } from '../enemies/types';
 import { SkillSystem } from '../skills/system';
 import type { SkillId, SkillRuntimeAssets, SkillTarget } from '../skills/types';
+import { Inventory } from '../items/inventory';
+import { PickupManager } from '../items/pickups';
+import { itemConfig, pickupsConfig } from '../items/config';
+import type { ItemRuntime } from '../items/assets';
 
 interface Arrow {
   r: Phaser.GameObjects.Image;
@@ -37,6 +41,11 @@ export class GameScene extends Phaser.Scene {
   private skillSystem: SkillSystem | null = null;
   private enemies: EnemyManager | null = null;
   private areas = new AreaProgress();
+  private inventory = new Inventory();
+  private pickups: PickupManager | null = null;
+  private itemAssets = new Map<string, ItemRuntime>();
+  /** Quiet gap between rejected-potion toasts. */
+  private rejectT = 0;
   /** Areas whose wave has actually been queued; only those can be marked cleared. */
   private engaged = new Set<number>();
   private unsub: (() => void)[] = [];
@@ -55,6 +64,11 @@ export class GameScene extends Phaser.Scene {
     this.enemies = null;
     this.skillSystem = null;
     this.areas = new AreaProgress();
+    this.inventory = new Inventory();
+    this.inventory.reset();
+    this.pickups = null;
+    this.itemAssets = new Map();
+    this.rejectT = 0;
     this.engaged = new Set<number>();
     this.defeated = false;
     this.defeatT = 0;
@@ -72,6 +86,7 @@ export class GameScene extends Phaser.Scene {
     this.unsub.push(bus.on('inspector:open', () => this.openInspector()));
     this.unsub.push(bus.on('game:back', () => this.backToSelect()));
     this.unsub.push(bus.on('hudlayout:edit', (d) => this.setLayoutEditing(d === true)));
+    this.unsub.push(bus.on('item:use', (d) => this.usePotion(String(d))));
     this.events.once('shutdown', () => this.cleanup());
     void this.bootGame(bootId);
   }
@@ -103,6 +118,15 @@ export class GameScene extends Phaser.Scene {
     if (enemyAssets && enemyAssets.size) {
       this.enemies = new EnemyManager(this, this.rooms.groundY, this.fx, [...enemyAssets.values()]);
       this.spawnArea(this.rooms.index);
+    }
+
+    // Potion pickups: drops come from enemy deaths, collection feeds the HUD counts.
+    this.itemAssets = (this.registry.get('itemAssets') as Map<string, ItemRuntime> | undefined) ?? new Map();
+    this.player.drinkMoveScale = pickupsConfig.drink.moveScale;
+    this.player.onDrinkApplied = (id) => this.applyPotion(id);
+    if (this.itemAssets.size) {
+      this.pickups = new PickupManager(this, this.rooms.groundY, this.itemAssets, this.fx, (id) => this.inventory.add(id));
+      if (this.enemies) this.enemies.onDeath = (id, x, isBoss) => this.pickups?.drop(id, x, isBoss);
     }
     if (bootId !== this.bootId) return;
     this.ready = true;
@@ -147,6 +171,48 @@ export class GameScene extends Phaser.Scene {
     if (this.enemies.remaining + this.enemies.pending > 0) return;
     this.areas.markCleared(index);
     bus.emit('toast', 'AREA CLEARED');
+  }
+
+  /**
+   * Potion use. Refused cleanly at zero (quiet toast), while already drinking,
+   * and when the run is over; the count is spent only once the drink starts.
+   */
+  private usePotion(id: string): void {
+    if (!this.ready || this.defeated || !this.player || !this.player.alive) return;
+    if (this.player.isDrinking) return;
+    const cfg = itemConfig(id);
+    if (!cfg) return;
+    if (!this.inventory.has(id)) {
+      if (this.rejectT <= 0) {
+        this.rejectT = pickupsConfig.drink.rejectedCooldown;
+        bus.emit('toast', pickupsConfig.drink.rejectedToast);
+      }
+      return;
+    }
+    const action = findGeneric(this.actions, cfg.drinkAction);
+    if (!action) return;
+    if (!this.player.startDrink(id, action)) return;
+    this.inventory.remove(id);
+  }
+
+  /** Fires once, on the drink clip's last frame. */
+  private applyPotion(id: string): void {
+    const cfg = itemConfig(id);
+    if (!cfg || !this.player) return;
+    if (cfg.effect.type === 'heal') {
+      const max = tuning.playerMaxHp;
+      const before = this.player.hp;
+      this.player.hp = Math.min(max, this.player.hp + max * cfg.effect.percentOfMaxHp);
+      const gained = Math.round(this.player.hp - before);
+      this.fx.ring(this.player.x, this.player.y - this.player.metrics.bodyH * 0.5, 10, 0x9dff9d);
+      if (gained > 0) {
+        this.damageText(this.player.x, this.player.y - this.player.metrics.bodyH - 10, gained, '#9dff9d');
+        bus.emit('toast', cfg.toast || 'Healed');
+      }
+      return;
+    }
+    // Stamina is config-only for now: a visible, harmless no-op with `enabled` ready.
+    bus.emit('toast', cfg.effect.toast || cfg.toast || 'STAMINA');
   }
 
   private damageText(x: number, y: number, dmg: number, color = '#ffe8a8'): void {
@@ -243,6 +309,7 @@ export class GameScene extends Phaser.Scene {
     if (next < 0 || next >= this.rooms.count) return;
     this.transitioning = true;
     this.enemies?.clear();
+    this.pickups?.clear();
     this.fade.setVisible(true).setAlpha(0);
     this.tweens.add({
       targets: this.fade,
@@ -266,6 +333,7 @@ export class GameScene extends Phaser.Scene {
               this.transitioning = false;
               // Spawn after the transition finishes, so the entrance is on screen.
               this.enemies?.setGroundY(this.rooms.groundY);
+              this.pickups?.setGroundY(this.rooms.groundY);
               this.spawnArea(next);
             },
           });
@@ -303,6 +371,7 @@ export class GameScene extends Phaser.Scene {
     this.defeated = true;
     this.defeatT = 0;
     this.enemies?.clear();
+    this.pickups?.clear();
     bus.emit('toast', 'DEFEATED');
     this.fade.setVisible(true).setAlpha(0);
     this.tweens.add({ targets: this.fade, alpha: 1, duration: 500, ease: 'Sine.In' });
@@ -335,6 +404,8 @@ export class GameScene extends Phaser.Scene {
     this.skillSystem = null;
     this.enemies?.destroy();
     this.enemies = null;
+    this.pickups?.destroy();
+    this.pickups = null;
     input.releaseAll();
     input.endFrame();
   }
@@ -377,6 +448,8 @@ export class GameScene extends Phaser.Scene {
     if (input.consume('weapon2')) this.setWeapon('bow');
     if (input.consume('weapon3')) this.setWeapon('claymore');
     if (input.consume('weapon4')) this.setWeapon('polearm');
+    if (input.consume('heal')) this.usePotion('healing_potion');
+    if (input.consume('stamina')) this.usePotion('stamina_potion');
     if (input.consume('back')) {
       this.backToSelect();
       return;
@@ -391,6 +464,7 @@ export class GameScene extends Phaser.Scene {
       return;
     }
 
+    this.rejectT = Math.max(0, this.rejectT - raw);
     const half = this.player.metrics.bodyW / 2;
     if (!this.transitioning) {
       const gate = this.areaGateClosed();
@@ -417,6 +491,7 @@ export class GameScene extends Phaser.Scene {
       this.player.update(dt, this.rooms.groundY, time / 1000);
       this.rooms.update(dt, this.player.x);
       this.enemies?.update(dt, this.player);
+      this.pickups?.update(dt, this.player.bodyRect, this.player.alive);
       this.updateAreaProgress();
       if (this.skillSystem) {
         const targets: SkillTarget[] = this.enemies?.getTargets() ?? [];

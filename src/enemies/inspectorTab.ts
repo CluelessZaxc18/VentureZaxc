@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { resolvePower } from './powerConfig';
 import type { EnemyActionId, EnemyPowerKind, EnemyPowerType, EnemyRuntime } from './types';
 
-const ACTION_ORDER: EnemyActionId[] = ['idle', 'run', 'attack', 'jump', 'die'];
+const ACTION_ORDER: EnemyActionId[] = ['idle', 'run', 'attack', 'jump', 'die', 'powering_up', 'unfazed'];
 const POWER_ORDER: EnemyPowerKind[] = ['charge', 'blast', 'projectile', 'impact'];
 
 export interface EnemyInspectorItem {

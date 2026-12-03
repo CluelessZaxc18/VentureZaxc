@@ -1,4 +1,12 @@
-export type EnemyActionId = 'idle' | 'run' | 'attack' | 'jump' | 'die';
+export type EnemyActionId =
+  | 'idle'
+  | 'run'
+  | 'attack'
+  | 'jump'
+  | 'die'
+  /** Boss phase poses (body actions, never powers). */
+  | 'powering_up'
+  | 'unfazed';
 
 /** Boss power animations: two body poses and two effects. */
 export type EnemyPowerKind = 'charge' | 'blast' | 'projectile' | 'impact';
@@ -141,6 +149,15 @@ export interface EnemyPowerConfig {
   kinds?: Partial<Record<EnemyPowerKind, EnemyPowerKindConfig>>;
 }
 
+export interface EnemyPhaseConfig {
+  /** Fraction of max HP at or below which the phase starts (0.25 = 25%). */
+  hpThreshold: number;
+  /** `powering_up` plays at its fps but never for less than `minTime` seconds. */
+  poweringUp?: { minTime?: number };
+  /** How long the `unfazed` loop holds before normal behaviour resumes. */
+  unfazed?: { hold?: number };
+}
+
 export interface EnemyHoverConfig {
   /** Pixels the body floats above the ground at rest. */
   height?: number;
@@ -182,6 +199,8 @@ export interface EnemyConfigEntry {
   hurtbox?: { x: number; y: number; w: number; h: number } | null;
   /** Boss powers; a new entry works without code changes. */
   powers?: EnemyPowerConfig[];
+  /** One-time HP phase transition (art + timings live in config). */
+  phases?: EnemyPhaseConfig[];
 }
 
 export interface EnemiesConfig {

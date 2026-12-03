@@ -1,8 +1,8 @@
 VentureZaxc asset report
-generated: 2026-12-03T07:25:53.753Z
-copied: 4  skipped (unchanged): 63
+generated: 2026-12-03T12:39:56.145Z
+copied: 14  skipped (unchanged): 63
 
-ACTIONS (8)
+ACTIONS (10)
   idle               source=frames  frames=4   size=236x314   grid=4x1 fps=6
   run                source=frames  frames=8   size=192x341   grid=8x1 fps=12
   jump               source=frames  frames=8   size=192x341   grid=8x1 fps=12
@@ -11,6 +11,11 @@ ACTIONS (8)
   claymore_attack    source=frames  frames=8   size=209x186   grid=8x1 fps=20
   polearm_attack     source=frames  frames=8   size=191x177   grid=8x1 fps=20
   sword_attack       source=frames  frames=8   size=180x225   grid=8x1 fps=20
+  healing_drink      source=frames  frames=5   size=291x259   grid=5x1 fps=10
+  stamina_drink      source=frames  frames=5   size=292x257   grid=5x1 fps=10
+
+CHROMA healing_drink: removed=133301 greenEdgeLeft=0
+CHROMA stamina_drink: removed=136731 greenEdgeLeft=0
 
 BACKGROUNDS (5)
   2. background_landscape_2  1672x941  assets/backgrounds/background_landscape_2.png
@@ -28,10 +33,10 @@ PROJECTILES (1)
 UNMAPPED (0)
 
 ENEMIES (3)
-  first_enemy_boss  name="First Enemy Boss"  bodyH=126px  target=125px  frames idle=3 run=7 attack=8 jump=4 die=6
+  first_enemy_boss  name="First Enemy Boss"  bodyH=126px  target=125px  frames idle=3 run=7 attack=8 jump=4 die=6 powering_up=9 unfazed=5
     hurtbox x=-50 y=-112 w=84 h=113 (texture px, anchored at feet)
-    feet variance: idle=7px run=21px attack=10px jump=8px die=3px
-    chroma: bg=[11,250,15] removed=587084 greenEdgeLeft=7
+    feet variance: idle=7px run=21px attack=10px jump=8px die=3px powering_up=8px unfazed=3px
+    chroma: bg=[11,250,15] removed=1770036 greenEdgeLeft=154
     power_1  folder="Enemy Power 1"  frames charge=8(body) blast=3(body) projectile=3(effect) impact=9(effect)
     power_1 chroma: removed=544946 greenEdgeLeft=9
   voidclaw_stalker  name="Voidclaw Stalker"  bodyH=97px  target=125px  frames run=6 attack=8 die=5
@@ -44,3 +49,15 @@ ENEMIES (3)
     chroma: bg=[3,248,33] removed=353488 greenEdgeLeft=22
 UNMAPPED ENEMY NAMES (0)
 ENEMY CONFLICTS (0)
+
+ITEMS (2)
+  healing_potion  name="Healing Potion"  icon=106x106  drink=none (FALLBACK healing_drink)
+    source Healing Potion.png
+    chroma: removed=4916 greenEdgeLeft=0
+    facing=right scale=1
+    note: no Drink group in Item/; drinking uses player action healing_drink
+  stamina_potion  name="Stamina Potion"  icon=71x115  drink=none (FALLBACK stamina_drink)
+    source Stamina Potion.png
+    chroma: removed=3705 greenEdgeLeft=0
+    facing=right scale=1
+    note: no Drink group in Item/; drinking uses player action stamina_drink

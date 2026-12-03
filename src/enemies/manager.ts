@@ -34,6 +34,8 @@ export class EnemyManager {
   readonly powers: PowerSystem;
   /** Screen-fixed bar for the boss; hidden whenever no living boss is present. */
   private bossBar: BossBar;
+  /** Called once per death, so pickups can roll a drop (bosses are filtered there). */
+  onDeath: ((id: string, x: number, isBoss: boolean) => void) | null = null;
 
   constructor(scene: Phaser.Scene, groundY: number, juice: Juice, runtimes: EnemyRuntime[]) {
     this.scene = scene;
@@ -103,6 +105,7 @@ export class EnemyManager {
       spawnX,
       this.juice,
       (spec) => this.powers.spawn(spec),
+      (id, x, isBoss) => this.onDeath?.(id, x, isBoss),
     );
     this.enemies.push(enemy);
     return enemy;
@@ -145,7 +148,8 @@ export class EnemyManager {
   getTargets(): DamageableTarget[] {
     const out: DamageableTarget[] = [];
     for (const e of this.enemies) {
-      if (!e.alive) continue;
+      // Phase-immune bosses are skipped, so skills show no number and no hit.
+      if (!e.targetable) continue;
       const box = e.box;
       out.push({
         id: e.id + '#' + e.uid,

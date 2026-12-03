@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { allActionFiles, bodyMetrics, buildActions, ensureImages, loadManifest, roomKey } from '../systems/assets';
 import { allSkillFiles, buildSkillAssets, loadSkillsManifest } from '../skills/assets';
 import { allEnemyFiles, buildEnemyAssets, loadEnemiesManifest } from '../enemies/assets';
+import { allItemFiles, buildItemAssets } from '../items/assets';
 import { tuning } from '../config/tuning';
 import { bus } from '../systems/bus';
 
@@ -29,6 +30,7 @@ export class BootScene extends Phaser.Scene {
       const items = allActionFiles(manifest);
       if (skillsManifest) items.push(...allSkillFiles(skillsManifest));
       items.push(...allEnemyFiles(enemiesManifest));
+      items.push(...allItemFiles(manifest));
       if (manifest.logo) items.push({ key: 'vz:logo', url: manifest.logo.src });
       if (manifest.backgrounds[0]) items.push({ key: roomKey(0), url: manifest.backgrounds[0].src });
       if (manifest.backgrounds[1]) items.push({ key: roomKey(1), url: manifest.backgrounds[1].src });
@@ -39,6 +41,7 @@ export class BootScene extends Phaser.Scene {
       if (skillsManifest) this.registry.set('skillAssets', buildSkillAssets(this, skillsManifest));
       const playerBodyH = bodyMetrics(actions, tuning.charScale).bodyH;
       this.registry.set('enemyAssets', buildEnemyAssets(this, enemiesManifest, playerBodyH));
+      this.registry.set('itemAssets', buildItemAssets(this, manifest));
       this.makeFxTextures();
 
       const params = new URLSearchParams(location.search);

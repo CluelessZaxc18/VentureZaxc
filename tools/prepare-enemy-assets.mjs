@@ -26,9 +26,15 @@ const ACTIONS = [
   ['jumping', 'jump'],
   ['dying', 'die'],
 ];
-const ACTION_ORDER = ['idle', 'run', 'attack', 'jump', 'die'];
-const FPS = { idle: 6, run: 12, attack: 12, jump: 10, die: 12 };
-const LOOP = { idle: true, run: true, attack: false, jump: false, die: false };
+const ACTION_ORDER = ['idle', 'run', 'attack', 'jump', 'die', 'powering_up', 'unfazed'];
+const FPS = { idle: 6, run: 12, attack: 12, jump: 10, die: 12, powering_up: 9, unfazed: 8 };
+const LOOP = { idle: true, run: true, attack: false, jump: false, die: false, powering_up: false, unfazed: true };
+// Phase art ships inside `Enemy Power N/`, so it is matched before the power
+// kinds. Separate action ids keep it out of attack/die forever.
+const PHASE_ACTIONS = [
+  ['powering up', 'powering_up'],
+  ['unfazed', 'unfazed'],
+];
 const GREEN_TOLERANCE = 40;
 const BODY_H_RATIO = 1.1;
 const BAKE_RATIO = 2.5;
@@ -48,6 +54,15 @@ const POWERS = [
 const POWER_ORDER = ['charge', 'blast', 'projectile', 'impact'];
 // Default by nature of the art; config/enemies.json can override per kind.
 const POWER_TYPE = { charge: 'body', blast: 'body', projectile: 'effect', impact: 'effect' };
+
+function parsePhaseFrameName(stem) {
+  const lower = stem.toLowerCase();
+  const hit = PHASE_ACTIONS.find(([word]) => lower.includes(word));
+  if (!hit) return null;
+  const num = stem.match(/(\d+)(?!.*\d)/);
+  if (!num) return null;
+  return { action: hit[1], frame: parseInt(num[1], 10) };
+}
 
 function parsePowerFrameName(stem) {
   const lower = stem.toLowerCase();
@@ -506,11 +521,27 @@ function main() {
       const power = enemy.powers.get(powerId);
       for (const file of fs.readdirSync(powerAbs)) {
         if (!/\.png$/i.test(file)) continue;
-        const parsed = parsePowerFrameName(path.parse(file).name);
+        const stem = path.parse(file).name;
+        // Boss phase poses share the power folder but are body actions, not powers.
+        const phase = parsePhaseFrameName(stem);
+        if (phase) {
+          const list = enemy.actions.get(phase.action) ?? [];
+          if (list.some((f) => f.frame === phase.frame)) {
+            conflicts.push({
+              source: `Enemy Character Assets/${dir.name}/${entry.name}/${file}`,
+              reason: `duplicate ${phase.action} frame ${phase.frame}`,
+            });
+            continue;
+          }
+          list.push({ frame: phase.frame, file, abs: path.join(powerAbs, file) });
+          enemy.actions.set(phase.action, list);
+          continue;
+        }
+        const parsed = parsePowerFrameName(stem);
         if (!parsed) {
           unmapped.push({
             source: `Enemy Character Assets/${dir.name}/${entry.name}/${file}`,
-            reason: 'no power kind word (Charging/Blasting/Projectile/Attack Impact)',
+            reason: 'no power kind word (Charging/Blasting/Projectile/Attack Impact) or phase pose (Powering Up/Unfazed)',
           });
           continue;
         }

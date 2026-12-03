@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-03T07:23:29.010Z",
+  "generatedAt": "2026-12-03T12:38:29.405Z",
   "base": "assets",
   "actions": [
     {
@@ -558,6 +558,104 @@
       "scale": 1.43,
       "offsetX": 0,
       "offsetY": 0
+    },
+    {
+      "id": "healing_drink",
+      "label": "healing_drink",
+      "weapon": null,
+      "action": "healing_drink",
+      "source": "frames",
+      "files": [
+        {
+          "src": "assets/movements/drinking_healing_potion_frame_1.png",
+          "w": 235,
+          "h": 231
+        },
+        {
+          "src": "assets/movements/drinking_healing_potion_frame_2.png",
+          "w": 225,
+          "h": 229
+        },
+        {
+          "src": "assets/movements/drinking_healing_potion_frame_3.png",
+          "w": 215,
+          "h": 231
+        },
+        {
+          "src": "assets/movements/drinking_healing_potion_frame_4.png",
+          "w": 245,
+          "h": 259
+        },
+        {
+          "src": "assets/movements/drinking_healing_potion_frame_5.png",
+          "w": 291,
+          "h": 227
+        }
+      ],
+      "frameSize": [
+        291,
+        259
+      ],
+      "columns": 5,
+      "rows": 1,
+      "frameCount": 5,
+      "fps": 10,
+      "loop": false,
+      "needsConfirmation": false,
+      "align": "action",
+      "facing": "right",
+      "scale": 1,
+      "offsetX": 0,
+      "offsetY": 0
+    },
+    {
+      "id": "stamina_drink",
+      "label": "stamina_drink",
+      "weapon": null,
+      "action": "stamina_drink",
+      "source": "frames",
+      "files": [
+        {
+          "src": "assets/movements/drinking_stamina_potion_frame_1.png",
+          "w": 237,
+          "h": 238
+        },
+        {
+          "src": "assets/movements/drinking_stamina_potion_frame_2.png",
+          "w": 228,
+          "h": 236
+        },
+        {
+          "src": "assets/movements/drinking_stamina_potion_frame_3.png",
+          "w": 215,
+          "h": 236
+        },
+        {
+          "src": "assets/movements/drinking_stamina_potion_frame_4.png",
+          "w": 250,
+          "h": 257
+        },
+        {
+          "src": "assets/movements/drinking_stamina_potion_frame_5.png",
+          "w": 292,
+          "h": 234
+        }
+      ],
+      "frameSize": [
+        292,
+        257
+      ],
+      "columns": 5,
+      "rows": 1,
+      "frameCount": 5,
+      "fps": 10,
+      "loop": false,
+      "needsConfirmation": false,
+      "align": "action",
+      "facing": "right",
+      "scale": 1,
+      "offsetX": 0,
+      "offsetY": 0
     }
   ],
   "backgrounds": [
@@ -626,5 +724,59 @@
     }
   ],
   "unmapped": [],
-  "warnings": []
+  "warnings": [],
+  "items": [
+    {
+      "id": "healing_potion",
+      "name": "Healing Potion",
+      "source": [
+        "Healing Potion.png"
+      ],
+      "facing": "right",
+      "scale": 1,
+      "icon": {
+        "frame": 1,
+        "src": "assets/items/healing_potion/icon.png",
+        "w": 106,
+        "h": 106,
+        "bbox": {
+          "x": 10,
+          "y": 3,
+          "w": 86,
+          "h": 99
+        }
+      },
+      "drink": null,
+      "drinkAction": "healing_drink",
+      "notes": [
+        "no Drink group in Item/; drinking uses player action healing_drink"
+      ]
+    },
+    {
+      "id": "stamina_potion",
+      "name": "Stamina Potion",
+      "source": [
+        "Stamina Potion.png"
+      ],
+      "facing": "right",
+      "scale": 1,
+      "icon": {
+        "frame": 1,
+        "src": "assets/items/stamina_potion/icon.png",
+        "w": 71,
+        "h": 115,
+        "bbox": {
+          "x": 12,
+          "y": 4,
+          "w": 47,
+          "h": 106
+        }
+      },
+      "drink": null,
+      "drinkAction": "stamina_drink",
+      "notes": [
+        "no Drink group in Item/; drinking uses player action stamina_drink"
+      ]
+    }
+  ]
 }

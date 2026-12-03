@@ -2,10 +2,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readPNGSize, decodePNG, encodePNG, resizeImage, scaleToSquare } from './png.mjs';
+import { backgroundFromCorners, isGreenBackground, keyGreen, sampleCorners } from './chroma.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, 'public', 'assets');
-const SKIP = new Set(['node_modules', '.git', 'public', 'src', 'tools', 'config', 'dist', 'dist-single', 'release', 'build', 'frames_clean', 'Casting Actions', 'Skill Projectiles', 'Skill Impact Effects', 'UI', 'Enemy Character Assets', '.opencode', '.vscode', '.idea']);
+const SKIP = new Set(['node_modules', '.git', 'public', 'src', 'tools', 'config', 'dist', 'dist-single', 'release', 'build', 'frames_clean', 'Casting Actions', 'Skill Projectiles', 'Skill Impact Effects', 'UI', 'Enemy Character Assets', 'Item', '.opencode', '.vscode', '.idea']);
 
 const norm = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '') || 'file';
 const nat = (a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' });
@@ -17,6 +18,10 @@ const WEAPONS = [
   ['bow', ['bow', 'arrow', 'archer']],
 ];
 const ACTIONS = [
+  // Potion drinking lives in Movements/; the tokens are checked before the
+  // generic set so the clips can never fall into attack/idle by accident.
+  ['healing_drink', ['drinking_healing_potion']],
+  ['stamina_drink', ['drinking_stamina_potion']],
   ['idle', ['idle', 'standing', 'stand', 'breathe', 'breathing']],
   ['run', ['running', 'run', 'sprint', 'walking', 'walk']],
   ['jump', ['jumping', 'jump', 'leap']],
@@ -26,9 +31,10 @@ const ACTIONS = [
   ['hurt', ['hurt', 'damage', 'hit']],
   ['death', ['death', 'dying', 'dead', 'die']],
 ];
-const ACTION_ORDER = ['idle', 'run', 'jump', 'fall', 'dash', 'attack', 'hurt', 'death'];
+const ACTION_ORDER = ['idle', 'run', 'jump', 'fall', 'dash', 'attack', 'healing_drink', 'stamina_drink', 'hurt', 'death'];
 const FPS = {
   idle: 6, run: 12, jump: 12, fall: 10, dash: 20, attack: 20, hurt: 12, death: 10,
+  healing_drink: 10, stamina_drink: 10,
 };
 
 function walk(dir, out = []) {
@@ -334,6 +340,7 @@ function main() {
   };
 
   const groups = new Map();
+  const chromaStats = [];
   let copied = 0, skipped = 0;
   const logoFiles = [];
 
@@ -516,6 +523,26 @@ function main() {
       }
     }
 
+    // The drink clips are the only player art that ships on a #00ff00 background,
+    // so the key is applied here (after any bake-time resize) and reported.
+    if (g.action === 'healing_drink' || g.action === 'stamina_drink') {
+      let removed = 0, greenEdgeRemaining = 0;
+      for (const f of g.files) {
+        try {
+          const img = decodePNG(fs.readFileSync(f.destAbs));
+          const bg = backgroundFromCorners(sampleCorners(img));
+          if (!isGreenBackground(bg)) continue;
+          const stats = keyGreen(img, bg);
+          fs.writeFileSync(f.destAbs, encodePNG(img.width, img.height, img.data));
+          removed += stats.removed;
+          greenEdgeRemaining += stats.greenEdgeRemaining;
+        } catch (err) {
+          manifest.warnings.push('chroma key failed for ' + f.src + ': ' + err.message);
+        }
+      }
+      chromaStats.push({ id: entry.id, removed, greenEdgeRemaining });
+    }
+
     manifest.actions.push(entry);
   }
 
@@ -626,6 +653,10 @@ function main() {
     );
   }
   lines.push('');
+  for (const c of chromaStats) {
+    lines.push('CHROMA ' + c.id + ': removed=' + c.removed + ' greenEdgeLeft=' + c.greenEdgeRemaining);
+  }
+  lines.push('');
   lines.push('BACKGROUNDS (' + manifest.backgrounds.length + ')');
   for (const b of manifest.backgrounds) lines.push('  ' + b.index + '. ' + b.id + '  ' + b.w + 'x' + b.h + '  ' + b.src);
   lines.push('');
@@ -644,6 +675,7 @@ function main() {
   }
   fs.writeFileSync(path.join(ROOT, 'assets_report.txt'), lines.join('\n') + '\n');
 
+  for (const c of chromaStats) console.log('[assets] chroma ' + c.id + ' removed=' + c.removed + ' greenEdgeLeft=' + c.greenEdgeRemaining);
   console.log('[assets] actions=' + manifest.actions.length + ' backgrounds=' + manifest.backgrounds.length + ' projectiles=' + manifest.projectiles.length + ' unmapped=' + manifest.unmapped.length + ' copied=' + copied + ' skipped=' + skipped);
 }
 

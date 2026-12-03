@@ -32,6 +32,29 @@ export interface ManifestAction {
   atlas?: { image: string; frames: { name: string; x: number; y: number; w: number; h: number }[] };
 }
 
+export interface ManifestItemFrame {
+  src: string;
+  w: number;
+  h: number;
+  bbox: { x: number; y: number; w: number; h: number };
+}
+
+export interface ManifestItem {
+  id: string;
+  name: string;
+  source: string[];
+  /** Direction the icon art faces. */
+  facing: 'right' | 'left';
+  /** Extra multiplier applied on top of the measured size. */
+  scale: number;
+  icon: ManifestItemFrame;
+  /** Frames measured from `Item/`; null when the folder ships only an icon. */
+  drink: { count: number; frames: (ManifestItemFrame & { frame: number })[] } | null;
+  /** Player action that owns the drinking animation. */
+  drinkAction: string;
+  notes: string[];
+}
+
 export interface ManifestBackground {
   id: string;
   index: number;
@@ -50,6 +73,8 @@ export interface Manifest {
   icons: { src: string; sizes: string; w: number; h: number }[];
   /** Standalone weapon projectiles (e.g. `bow_projectile`), outside the action sheets. */
   projectiles?: { id: string; weapon: string | null; src: string; w: number; h: number }[];
+  /** Potion items (`tools/prepare-item-assets.mjs`): icon + optional drink frames. */
+  items?: ManifestItem[];
   unmapped: { src: string; source: string; w: number; h: number; reason: string }[];
   warnings: string[];
 }

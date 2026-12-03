@@ -1,14 +1,16 @@
 import type { ActionRuntime, Manifest } from '../systems/assets';
 import type { SkillInspectorItem } from '../skills/inspectorTab';
 import type { EnemyInspectorItem } from '../enemies/inspectorTab';
+import type { ItemInspectorItem } from '../items/inspectorTab';
 import { bus } from '../systems/bus';
 
-export type InspectorTab = 'actions' | 'skills' | 'enemies';
+export type InspectorTab = 'actions' | 'skills' | 'enemies' | 'items';
 
 export interface InspectorCallbacks {
   onSelect: (id: string) => void;
   onSelectSkill?: (key: string) => void;
   onSelectEnemy?: (key: string) => void;
+  onSelectItem?: (key: string) => void;
   onTabChange?: (tab: InspectorTab) => void;
   onFlip: () => void;
   onClose: () => void;
@@ -28,6 +30,7 @@ export class InspectorPanel {
   private actions: ActionRuntime[];
   private skillItems: SkillInspectorItem[];
   private enemyItems: EnemyInspectorItem[];
+  private itemItems: ItemInspectorItem[];
   private manifest: Manifest;
   private cb: InspectorCallbacks;
   private rows = new Map<string, HTMLElement>();
@@ -41,8 +44,10 @@ export class InspectorPanel {
     cb: InspectorCallbacks,
     skillItems: SkillInspectorItem[] = [],
     enemyItems: EnemyInspectorItem[] = [],
+    itemItems: ItemInspectorItem[] = [],
   ) {
     this.manifest = manifest;
+    this.itemItems = itemItems;
     this.actions = actions;
     this.skillItems = skillItems;
     this.enemyItems = enemyItems;
@@ -71,6 +76,7 @@ export class InspectorPanel {
     const tabDefs: [InspectorTab, string][] = [['actions', 'ACTIONS']];
     if (this.skillItems.length) tabDefs.push(['skills', 'SKILLS']);
     if (this.enemyItems.length) tabDefs.push(['enemies', 'ENEMIES']);
+    if (this.itemItems.length) tabDefs.push(['items', 'ITEMS']);
     if (tabDefs.length > 1) {
       const tabs = document.createElement('div');
       tabs.className = 'insp-tabs';
@@ -118,6 +124,7 @@ export class InspectorPanel {
     this.cb.onTabChange?.(tab);
     if (tab === 'skills' && this.skillItems[0]) this.cb.onSelectSkill?.(this.skillItems[0].key);
     if (tab === 'enemies' && this.enemyItems[0]) this.cb.onSelectEnemy?.(this.enemyItems[0].key);
+    if (tab === 'items' && this.itemItems[0]) this.cb.onSelectItem?.(this.itemItems[0].key);
     if (tab === 'actions' && this.actions[0]) this.cb.onSelect(this.actions[0].id);
   }
 
@@ -139,6 +146,27 @@ export class InspectorPanel {
         row.addEventListener('click', () => this.cb.onSelectEnemy?.(e.key));
         this.listEl.appendChild(row);
         this.rows.set(e.key, row);
+      }
+      return;
+    }
+
+    if (this.tab === 'items') {
+      for (const it of this.itemItems) {
+        const row = document.createElement('button');
+        row.type = 'button';
+        row.className = 'insp-row';
+        row.dataset.id = it.key;
+        const name = document.createElement('div');
+        name.textContent = it.label;
+        const meta = document.createElement('div');
+        meta.className = 'meta';
+        meta.textContent = `${it.frames[0].texW}x${it.frames[0].texH} icon · drink ${
+          it.hasDrink ? it.frames.length - 1 + 'f' : 'fallback'
+        } · ${it.drinkAction}`;
+        row.append(name, meta);
+        row.addEventListener('click', () => this.cb.onSelectItem?.(it.key));
+        this.listEl.appendChild(row);
+        this.rows.set(it.key, row);
       }
       return;
     }
@@ -207,6 +235,25 @@ export class InspectorPanel {
     this.infoEl.innerHTML = '';
     if (!s) return;
     for (const line of [`id: ${s.skillId} (${s.kind})`, `frames: ${s.count} · ${s.sizeText} · ${s.fps} fps · scale ${s.scale}`]) {
+      const d = document.createElement('div');
+      d.textContent = line;
+      this.infoEl.appendChild(d);
+    }
+  }
+
+  setActiveItem(key: string): void {
+    this.selectedId = key;
+    for (const [rid, row] of this.rows) row.classList.toggle('active', rid === key);
+    const it = this.itemItems.find((x) => x.key === key);
+    this.infoEl.innerHTML = '';
+    if (!it) return;
+    for (const line of [
+      `item: ${it.id}`,
+      `icon: ${it.frames[0].texW}x${it.frames[0].texH}`,
+      `drink: ${it.hasDrink ? it.frames.length - 1 + ' frames' : 'no Item/ frames — player action ' + it.drinkAction}`,
+      `facing ${it.facing} · scale ${it.scale}`,
+      ...it.notes,
+    ]) {
       const d = document.createElement('div');
       d.textContent = line;
       this.infoEl.appendChild(d);

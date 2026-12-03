@@ -4,7 +4,14 @@ import { enemiesConfig } from './config';
 import { EnemyHealthBar } from './healthBar';
 import { BOSS_POWER_INTERVAL, SPAWN_HEIGHT_RATIO, bossPowerTest, resolvePower, type ResolvedPower } from './powerConfig';
 import type { PowerShot, PowerShotSpec } from './powerSystem';
-import type { EnemyActionRuntime, EnemyPowerClipRuntime, EnemyPowerKind, EnemyPowerRuntime, EnemyRuntime } from './types';
+import type {
+  EnemyActionRuntime,
+  EnemyPhaseConfig,
+  EnemyPowerClipRuntime,
+  EnemyPowerKind,
+  EnemyPowerRuntime,
+  EnemyRuntime,
+} from './types';
 
 const VIEW_W = 960;
 const CHARGE_WARN = 0.3;
@@ -106,6 +113,13 @@ export class Enemy {
   private blastFired = false;
   private powerShot: PowerShot | null = null;
   private glow: Phaser.GameObjects.Graphics;
+  private onDeath: ((id: string, x: number, isBoss: boolean) => void) | null;
+  private phaseCfg: EnemyPhaseConfig | null;
+  /** One-time HP phase: true while immune and playing the phase poses. */
+  private phaseActive = false;
+  private phaseDone = false;
+  private phaseStage: 'powering_up' | 'unfazed' = 'powering_up';
+  private phaseT = 0;
 
   constructor(
     scene: Phaser.Scene,
@@ -114,8 +128,11 @@ export class Enemy {
     spawnX: number,
     juice: Juice,
     onBlast: PowerBlastSpawner | null = null,
+    onDeath: ((id: string, x: number, isBoss: boolean) => void) | null = null,
   ) {
     this.scene = scene;
+    this.onDeath = onDeath;
+    this.phaseCfg = rt.config.phases?.[0] ?? null;
     this.rt = rt;
     this.juice = juice;
     this.onBlast = onBlast;
@@ -174,8 +191,14 @@ export class Enemy {
     return this.hp > 0 && this.state !== 'dying' && this.state !== 'dead' && this.state !== 'entering' && !this.retiring;
   }
 
+  /** Immune while the phase transition plays: no damage, no numbers, no drain. */
   get hittable(): boolean {
-    return this.alive;
+    return this.alive && !this.phaseActive;
+  }
+
+  /** Skills only see damageable targets, so an immune boss is skipped entirely. */
+  get targetable(): boolean {
+    return this.alive && !this.phaseActive;
   }
 
   /** True while fading out after `retire()` (room change, teardown). */
@@ -212,6 +235,8 @@ export class Enemy {
 
   private die(): void {
     this.cancelPower();
+    // One drop hook per death; the pickup manager decides the roll and ignores bosses.
+    this.onDeath?.(this.id, this.x, this.isBoss);
     this.state = 'dying';
     this.deathT = 0;
     this.fadeT = 0;
@@ -281,6 +306,25 @@ export class Enemy {
         }
       }
       this.render(this.entranceT);
+      this.updateBar(dt);
+      return;
+    }
+
+    // Boss phase: inert, immune, plays powering_up once then the unfazed loop.
+    if (this.phaseActive) {
+      this.updatePhase(dt);
+      this.render(this.phaseT);
+      this.updateBar(dt);
+      return;
+    }
+    if (
+      this.phaseCfg &&
+      !this.phaseDone &&
+      this.hp > 0 &&
+      this.hp / this.maxHp <= this.phaseCfg.hpThreshold
+    ) {
+      this.startPhase();
+      this.render(0);
       this.updateBar(dt);
       return;
     }
@@ -403,6 +447,44 @@ export class Enemy {
   private toIdle(): void {
     this.state = 'idle';
     this.stateT = 0;
+  }
+
+  // --- boss phase -------------------------------------------------------
+
+  /** One-time transition: immune, no chase, no attack, no power. */
+  private startPhase(): void {
+    this.cancelPower();
+    this.phaseActive = true;
+    this.phaseStage = 'powering_up';
+    this.phaseT = 0;
+    this.state = 'idle';
+    this.flashT = 0;
+    this.knockV = 0;
+    this.knockX = 0;
+    this.juice.shake(2.2, 180);
+  }
+
+  private updatePhase(dt: number): void {
+    const cfg = this.phaseCfg;
+    this.phaseT += dt;
+    if (this.phaseStage === 'powering_up') {
+      const act = this.rt.actions.powering_up;
+      const clip = act ? act.frames.length / Math.max(1, act.fps) : 0;
+      const minTime = cfg?.poweringUp?.minTime ?? 0;
+      if (this.phaseT >= Math.max(minTime, clip)) {
+        this.phaseStage = 'unfazed';
+        this.phaseT = 0;
+      }
+      return;
+    }
+    const hold = cfg?.unfazed?.hold ?? 0;
+    if (this.phaseT >= hold) {
+      this.phaseActive = false;
+      this.phaseDone = true;
+      this.phaseT = 0;
+      this.state = 'idle';
+      this.stateT = 0;
+    }
   }
 
   // --- boss power -------------------------------------------------------
@@ -593,6 +675,9 @@ export class Enemy {
 
   private actionFor(): EnemyActionRuntime | null {
     const rt = this.rt.actions;
+    if (this.phaseActive) {
+      return (this.phaseStage === 'unfazed' ? rt.unfazed : rt.powering_up) ?? rt.idle ?? null;
+    }
     if (this.state === 'entering') return rt.jump ?? rt.idle ?? null;
     if (this.state === 'dying') return rt.die ?? rt.idle ?? null;
     if (this.state === 'run') return rt.run ?? rt.idle ?? null;
@@ -608,7 +693,13 @@ export class Enemy {
     const n = act.frames.length;
     let idx = 0;
     if (this.state === 'dying') idx = Math.min(n - 1, Math.floor(this.deathT * act.fps));
-    else if (this.state === 'entering' && this.entrance === 'leapIn') {
+    else if (this.phaseActive) {
+      // Powering Up passes once and holds its last frame; Unfazed loops.
+      idx =
+        this.phaseStage === 'unfazed'
+          ? Math.floor(this.phaseT * act.fps) % n
+          : Math.min(n - 1, Math.floor(this.phaseT * act.fps));
+    } else if (this.state === 'entering' && this.entrance === 'leapIn') {
       const p = Phaser.Math.Clamp(t / LEAP_TIME, 0, 0.999);
       idx = Math.floor(p * n);
     } else if (this.state === 'attack') {

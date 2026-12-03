@@ -5,6 +5,7 @@ import type { SkillId } from '../skills/types';
 import { input, type Action } from '../systems/input';
 import { bus } from '../systems/bus';
 import type { Manifest } from '../systems/assets';
+import { iconUrl } from '../items/assets';
 import { AreaLockLabel } from './areaLock';
 import { hudLayout, isHudButtonId } from './hudLayout';
 import { SettingsModal } from './settingsModal';
@@ -16,6 +17,8 @@ interface BtnCfg {
   group: string;
   icon?: string;
   disabled?: boolean;
+  /** Potion button: pressing it emits `item:use` instead of a gameplay input. */
+  item?: string;
 }
 
 interface ControlsCfg {
@@ -70,6 +73,9 @@ export class UI {
   private unsub: (() => void)[] = [];
   private settings: SettingsModal;
   private areaLock = new AreaLockLabel();
+  private itemButtons = new Map<string, HTMLElement>();
+  private itemBadges = new Map<string, HTMLElement>();
+  private itemIconEls: HTMLImageElement[] = [];
 
   constructor() {
     this.hudEl = document.getElementById('hud')!;
@@ -97,6 +103,8 @@ export class UI {
     this.unsub.push(bus.on('boot:error', (d) => this.toast('BOOT ERROR: ' + String(d))));
     this.unsub.push(bus.on('inspector:show', () => this.setInspectorMode(true)));
     this.unsub.push(bus.on('inspector:hide', () => this.setInspectorMode(false)));
+    this.unsub.push(bus.on('manifest', (m) => this.applyItemIcons(m as Manifest)));
+    this.unsub.push(bus.on('items:changed', (d) => this.setItemCounts(d as Record<string, number>)));
     this.skillHud.bind();
 
     window.addEventListener('resize', () => {
@@ -166,9 +174,28 @@ export class UI {
       btn.setAttribute('aria-label', b.label || b.action);
       const face = el('span', 'vz-face');
       const glyph = el('span', 'vz-glyph');
-      glyph.innerHTML = ICONS[b.icon ?? b.action] ?? '';
+      if (b.item) {
+        // Potion buttons use the generated item icon, wired once the manifest
+        // arrives (a data URI in the offline build).
+        const img = document.createElement('img');
+        img.className = 'vz-item-icon';
+        img.alt = '';
+        img.dataset.itemIcon = b.item;
+        glyph.appendChild(img);
+        this.itemIconEls.push(img);
+      } else {
+        glyph.innerHTML = ICONS[b.icon ?? b.action] ?? '';
+      }
       face.append(glyph, el('span', 'vz-label', b.label));
       btn.appendChild(face);
+      if (b.item) {
+        const badge = el('span', 'vz-count', '0');
+        badge.dataset.itemCount = b.item;
+        btn.appendChild(badge);
+        btn.classList.add('is-empty', 'vz-potion');
+        this.itemButtons.set(b.item, btn);
+        this.itemBadges.set(b.item, badge);
+      }
       (b.group === 'move' ? padMove : padAct).appendChild(btn);
       if (b.id === 'skill_1' || b.id === 'skill_2' || b.id === 'skill_3') {
         this.skillHud.registerButton(b.id as SkillId, btn);
@@ -232,7 +259,7 @@ export class UI {
     });
     btn.addEventListener('pointermove', (e) => {
       const cur = this.pointers.get(e.pointerId);
-      if (!cur) return;
+      if (!cur || cur.cfg.item) return;
       const target = document.elementFromPoint(e.clientX, e.clientY) as HTMLElement | null;
       const next = target?.closest('.vz-btn') as HTMLElement | null;
       if (!next || next === cur.el || next.classList.contains('disabled')) return;
@@ -253,7 +280,10 @@ export class UI {
 
   private pressPointer(id: number, btn: HTMLElement, cfg: BtnCfg): void {
     if (cfg.disabled || hudLayout.editing) return;
-    input.press(cfg.action as Action);
+    // A potion is a one-shot use, not a held gameplay intent; the layout editor
+    // returns above, so dragging never drinks.
+    if (cfg.item) bus.emit('item:use', cfg.item);
+    else input.press(cfg.action as Action);
     btn.classList.add('pressed');
     this.pointers.set(id, { el: btn, cfg });
     if (CFG.haptics) {
@@ -277,9 +307,26 @@ export class UI {
   private releasePointer(id: number): void {
     const p = this.pointers.get(id);
     if (!p) return;
-    input.release(p.cfg.action as Action);
+    if (!p.cfg.item) input.release(p.cfg.action as Action);
     p.el.classList.remove('pressed');
     this.pointers.delete(id);
+  }
+
+  private applyItemIcons(manifest: Manifest): void {
+    for (const img of this.itemIconEls) {
+      const id = img.dataset.itemIcon;
+      const url = id ? iconUrl(manifest, id) : null;
+      if (url && img.getAttribute('src') !== url) img.src = url;
+    }
+  }
+
+  /** Badge count + greyed button when the potion is empty. */
+  private setItemCounts(counts: Record<string, number>): void {
+    for (const [id, badge] of this.itemBadges) {
+      const n = counts[id] ?? 0;
+      badge.textContent = String(n);
+      this.itemButtons.get(id)?.classList.toggle('is-empty', n <= 0);
+    }
   }
 
   private updateRotate(): void {

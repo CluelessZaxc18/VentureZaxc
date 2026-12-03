@@ -1,0 +1,44 @@
+{
+  "drop": {
+    "chance": 0.4,
+    "weights": { "healing_potion": 60, "stamina_potion": 40 },
+    "maxActive": 4,
+    "excludedEnemies": ["first_enemy_boss"]
+  },
+  "pickup": {
+    "radius": 26,
+    "iconHeight": 30,
+    "heightAboveGround": 6,
+    "bob": 3,
+    "bobPeriod": 1.6,
+    "glowRadius": 16,
+    "glowAlpha": 0.28,
+    "glowColor": 16769704
+  },
+  "drink": {
+    "moveScale": 0.45,
+    "rejectedToast": "No potions left",
+    "rejectedCooldown": 0.6
+  },
+  "items": {
+    "healing_potion": {
+      "label": "Healing Potion",
+      "drinkAction": "healing_drink",
+      "buttonLabel": "HEAL",
+      "effect": { "type": "heal", "percentOfMaxHp": 0.2 },
+      "toast": "+20% HP"
+    },
+    "stamina_potion": {
+      "label": "Stamina Potion",
+      "drinkAction": "stamina_drink",
+      "buttonLabel": "STAM",
+      "effect": {
+        "type": "stamina",
+        "enabled": false,
+        "percentOfMax": 0.25,
+        "toast": "STAMINA: no stamina system yet"
+      },
+      "toast": ""
+    }
+  }
+}

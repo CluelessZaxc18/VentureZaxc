@@ -46,6 +46,11 @@ function main() {
   inlineSrc(manifest.logo);
   (manifest.icons || []).forEach((i) => inlineSrc(i));
   (manifest.projectiles || []).forEach((p) => inlineSrc(p));
+  // Potion icons + any Item/ drink frames (same pass as projectiles).
+  (manifest.items || []).forEach((it) => {
+    inlineSrc(it.icon);
+    (it.drink?.frames || []).forEach((f) => inlineSrc(f));
+  });
 
   const manifestJson = JSON.stringify(manifest).replace(/</g, '\\u003c');
   let inject = '<script>window.__VZ_MANIFEST__=' + manifestJson + ';</script>';

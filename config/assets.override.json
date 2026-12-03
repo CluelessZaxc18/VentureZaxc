@@ -16,5 +16,15 @@
     "polearm_attack": {
       "scale": 1.43
     }
+  },
+  "items": {
+    "healing_potion": {
+      "facing": "right",
+      "scale": 1
+    },
+    "stamina_potion": {
+      "facing": "right",
+      "scale": 1
+    }
   }
 }
