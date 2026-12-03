@@ -31,7 +31,7 @@
     "ghostAlpha": 0.55
   },
   "enemies": {
-    "first_enemy": {
+    "first_enemy_boss": {
       "name": "Vharzok, the Voidbound Sovereign",
       "maxHp": 150,
       "behavior": "melee",

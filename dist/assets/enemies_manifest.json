@@ -1,13 +1,13 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-02T12:56:49.381Z",
+  "generatedAt": "2026-12-03T03:07:22.295Z",
   "playerOnScreenH": 114,
   "targetBodyH": 125,
   "enemies": [
     {
-      "id": "first_enemy",
-      "name": "First Enemy",
-      "folder": "First Enemy Assets",
+      "id": "first_enemy_boss",
+      "name": "First Enemy Boss",
+      "folder": "First Enemy Boss Assets",
       "bodyH": 126,
       "runtimeScale": 0.992,
       "hurtbox": {
@@ -36,7 +36,7 @@
           "frames": [
             {
               "frame": 1,
-              "src": "assets/enemies/first_enemy/idle_01.png",
+              "src": "assets/enemies/first_enemy_boss/idle_01.png",
               "w": 202,
               "h": 169,
               "groundGap": 19,
@@ -57,7 +57,7 @@
             },
             {
               "frame": 2,
-              "src": "assets/enemies/first_enemy/idle_02.png",
+              "src": "assets/enemies/first_enemy_boss/idle_02.png",
               "w": 210,
               "h": 194,
               "groundGap": 26,
@@ -78,7 +78,7 @@
             },
             {
               "frame": 3,
-              "src": "assets/enemies/first_enemy/idle_03.png",
+              "src": "assets/enemies/first_enemy_boss/idle_03.png",
               "w": 204,
               "h": 160,
               "groundGap": 19,
@@ -106,7 +106,7 @@
           "frames": [
             {
               "frame": 1,
-              "src": "assets/enemies/first_enemy/run_01.png",
+              "src": "assets/enemies/first_enemy_boss/run_01.png",
               "w": 202,
               "h": 179,
               "groundGap": 30,
@@ -127,7 +127,7 @@
             },
             {
               "frame": 2,
-              "src": "assets/enemies/first_enemy/run_02.png",
+              "src": "assets/enemies/first_enemy_boss/run_02.png",
               "w": 213,
               "h": 164,
               "groundGap": 18,
@@ -148,7 +148,7 @@
             },
             {
               "frame": 3,
-              "src": "assets/enemies/first_enemy/run_03.png",
+              "src": "assets/enemies/first_enemy_boss/run_03.png",
               "w": 184,
               "h": 155,
               "groundGap": 14,
@@ -169,7 +169,7 @@
             },
             {
               "frame": 4,
-              "src": "assets/enemies/first_enemy/run_04.png",
+              "src": "assets/enemies/first_enemy_boss/run_04.png",
               "w": 189,
               "h": 153,
               "groundGap": 10,
@@ -190,7 +190,7 @@
             },
             {
               "frame": 5,
-              "src": "assets/enemies/first_enemy/run_05.png",
+              "src": "assets/enemies/first_enemy_boss/run_05.png",
               "w": 181,
               "h": 149,
               "groundGap": 9,
@@ -211,7 +211,7 @@
             },
             {
               "frame": 6,
-              "src": "assets/enemies/first_enemy/run_06.png",
+              "src": "assets/enemies/first_enemy_boss/run_06.png",
               "w": 182,
               "h": 149,
               "groundGap": 13,
@@ -232,7 +232,7 @@
             },
             {
               "frame": 7,
-              "src": "assets/enemies/first_enemy/run_07.png",
+              "src": "assets/enemies/first_enemy_boss/run_07.png",
               "w": 187,
               "h": 147,
               "groundGap": 9,
@@ -260,7 +260,7 @@
           "frames": [
             {
               "frame": 1,
-              "src": "assets/enemies/first_enemy/attack_01.png",
+              "src": "assets/enemies/first_enemy_boss/attack_01.png",
               "w": 244,
               "h": 180,
               "groundGap": 13,
@@ -281,7 +281,7 @@
             },
             {
               "frame": 2,
-              "src": "assets/enemies/first_enemy/attack_02.png",
+              "src": "assets/enemies/first_enemy_boss/attack_02.png",
               "w": 260,
               "h": 176,
               "groundGap": 9,
@@ -302,7 +302,7 @@
             },
             {
               "frame": 3,
-              "src": "assets/enemies/first_enemy/attack_03.png",
+              "src": "assets/enemies/first_enemy_boss/attack_03.png",
               "w": 262,
               "h": 169,
               "groundGap": 5,
@@ -323,7 +323,7 @@
             },
             {
               "frame": 4,
-              "src": "assets/enemies/first_enemy/attack_04.png",
+              "src": "assets/enemies/first_enemy_boss/attack_04.png",
               "w": 251,
               "h": 168,
               "groundGap": 3,
@@ -344,7 +344,7 @@
             },
             {
               "frame": 5,
-              "src": "assets/enemies/first_enemy/attack_05.png",
+              "src": "assets/enemies/first_enemy_boss/attack_05.png",
               "w": 270,
               "h": 160,
               "groundGap": 4,
@@ -365,7 +365,7 @@
             },
             {
               "frame": 6,
-              "src": "assets/enemies/first_enemy/attack_06.png",
+              "src": "assets/enemies/first_enemy_boss/attack_06.png",
               "w": 267,
               "h": 164,
               "groundGap": 4,
@@ -386,7 +386,7 @@
             },
             {
               "frame": 7,
-              "src": "assets/enemies/first_enemy/attack_07.png",
+              "src": "assets/enemies/first_enemy_boss/attack_07.png",
               "w": 246,
               "h": 163,
               "groundGap": 4,
@@ -407,7 +407,7 @@
             },
             {
               "frame": 8,
-              "src": "assets/enemies/first_enemy/attack_08.png",
+              "src": "assets/enemies/first_enemy_boss/attack_08.png",
               "w": 244,
               "h": 163,
               "groundGap": 5,
@@ -435,7 +435,7 @@
           "frames": [
             {
               "frame": 1,
-              "src": "assets/enemies/first_enemy/jump_01.png",
+              "src": "assets/enemies/first_enemy_boss/jump_01.png",
               "w": 201,
               "h": 148,
               "groundGap": 13,
@@ -456,7 +456,7 @@
             },
             {
               "frame": 2,
-              "src": "assets/enemies/first_enemy/jump_02.png",
+              "src": "assets/enemies/first_enemy_boss/jump_02.png",
               "w": 194,
               "h": 145,
               "groundGap": 6,
@@ -477,7 +477,7 @@
             },
             {
               "frame": 3,
-              "src": "assets/enemies/first_enemy/jump_03.png",
+              "src": "assets/enemies/first_enemy_boss/jump_03.png",
               "w": 216,
               "h": 161,
               "groundGap": 14,
@@ -498,7 +498,7 @@
             },
             {
               "frame": 4,
-              "src": "assets/enemies/first_enemy/jump_04.png",
+              "src": "assets/enemies/first_enemy_boss/jump_04.png",
               "w": 212,
               "h": 146,
               "groundGap": 12,
@@ -526,7 +526,7 @@
           "frames": [
             {
               "frame": 1,
-              "src": "assets/enemies/first_enemy/die_01.png",
+              "src": "assets/enemies/first_enemy_boss/die_01.png",
               "w": 200,
               "h": 155,
               "groundGap": 5,
@@ -547,7 +547,7 @@
             },
             {
               "frame": 2,
-              "src": "assets/enemies/first_enemy/die_02.png",
+              "src": "assets/enemies/first_enemy_boss/die_02.png",
               "w": 195,
               "h": 147,
               "groundGap": 3,
@@ -568,7 +568,7 @@
             },
             {
               "frame": 3,
-              "src": "assets/enemies/first_enemy/die_03.png",
+              "src": "assets/enemies/first_enemy_boss/die_03.png",
               "w": 192,
               "h": 137,
               "groundGap": 2,
@@ -589,7 +589,7 @@
             },
             {
               "frame": 4,
-              "src": "assets/enemies/first_enemy/die_04.png",
+              "src": "assets/enemies/first_enemy_boss/die_04.png",
               "w": 228,
               "h": 119,
               "groundGap": 2,
@@ -610,7 +610,7 @@
             },
             {
               "frame": 5,
-              "src": "assets/enemies/first_enemy/die_05.png",
+              "src": "assets/enemies/first_enemy_boss/die_05.png",
               "w": 247,
               "h": 111,
               "groundGap": 4,
@@ -631,7 +631,7 @@
             },
             {
               "frame": 6,
-              "src": "assets/enemies/first_enemy/die_06.png",
+              "src": "assets/enemies/first_enemy_boss/die_06.png",
               "w": 243,
               "h": 83,
               "groundGap": 3,
@@ -663,7 +663,7 @@
               "frames": [
                 {
                   "frame": 1,
-                  "src": "assets/enemies/first_enemy/powers/power_1/charge_01.png",
+                  "src": "assets/enemies/first_enemy_boss/powers/power_1/charge_01.png",
                   "w": 201,
                   "h": 153,
                   "bbox": {
@@ -684,7 +684,7 @@
                 },
                 {
                   "frame": 2,
-                  "src": "assets/enemies/first_enemy/powers/power_1/charge_02.png",
+                  "src": "assets/enemies/first_enemy_boss/powers/power_1/charge_02.png",
                   "w": 193,
                   "h": 148,
                   "bbox": {
@@ -705,7 +705,7 @@
                 },
                 {
                   "frame": 3,
-                  "src": "assets/enemies/first_enemy/powers/power_1/charge_03.png",
+                  "src": "assets/enemies/first_enemy_boss/powers/power_1/charge_03.png",
                   "w": 191,
                   "h": 159,
                   "bbox": {
@@ -726,7 +726,7 @@
                 },
                 {
                   "frame": 4,
-                  "src": "assets/enemies/first_enemy/powers/power_1/charge_04.png",
+                  "src": "assets/enemies/first_enemy_boss/powers/power_1/charge_04.png",
                   "w": 194,
                   "h": 176,
                   "bbox": {
@@ -747,7 +747,7 @@
                 },
                 {
                   "frame": 5,
-                  "src": "assets/enemies/first_enemy/powers/power_1/charge_05.png",
+                  "src": "assets/enemies/first_enemy_boss/powers/power_1/charge_05.png",
                   "w": 198,
                   "h": 186,
                   "bbox": {
@@ -768,7 +768,7 @@
                 },
                 {
                   "frame": 6,
-                  "src": "assets/enemies/first_enemy/powers/power_1/charge_06.png",
+                  "src": "assets/enemies/first_enemy_boss/powers/power_1/charge_06.png",
                   "w": 196,
                   "h": 196,
                   "bbox": {
@@ -789,7 +789,7 @@
                 },
                 {
                   "frame": 7,
-                  "src": "assets/enemies/first_enemy/powers/power_1/charge_07.png",
+                  "src": "assets/enemies/first_enemy_boss/powers/power_1/charge_07.png",
                   "w": 209,
                   "h": 205,
                   "bbox": {
@@ -810,7 +810,7 @@
                 },
                 {
                   "frame": 8,
-                  "src": "assets/enemies/first_enemy/powers/power_1/charge_08.png",
+                  "src": "assets/enemies/first_enemy_boss/powers/power_1/charge_08.png",
                   "w": 224,
                   "h": 223,
                   "bbox": {
@@ -837,7 +837,7 @@
               "frames": [
                 {
                   "frame": 1,
-                  "src": "assets/enemies/first_enemy/powers/power_1/blast_01.png",
+                  "src": "assets/enemies/first_enemy_boss/powers/power_1/blast_01.png",
                   "w": 339,
                   "h": 249,
                   "bbox": {
@@ -858,7 +858,7 @@
                 },
                 {
                   "frame": 2,
-                  "src": "assets/enemies/first_enemy/powers/power_1/blast_02.png",
+                  "src": "assets/enemies/first_enemy_boss/powers/power_1/blast_02.png",
                   "w": 376,
                   "h": 247,
                   "bbox": {
@@ -879,7 +879,7 @@
                 },
                 {
                   "frame": 3,
-                  "src": "assets/enemies/first_enemy/powers/power_1/blast_03.png",
+                  "src": "assets/enemies/first_enemy_boss/powers/power_1/blast_03.png",
                   "w": 513,
                   "h": 250,
                   "bbox": {
@@ -906,7 +906,7 @@
               "frames": [
                 {
                   "frame": 1,
-                  "src": "assets/enemies/first_enemy/powers/power_1/projectile_01.png",
+                  "src": "assets/enemies/first_enemy_boss/powers/power_1/projectile_01.png",
                   "w": 184,
                   "h": 106,
                   "bbox": {
@@ -920,7 +920,7 @@
                 },
                 {
                   "frame": 2,
-                  "src": "assets/enemies/first_enemy/powers/power_1/projectile_02.png",
+                  "src": "assets/enemies/first_enemy_boss/powers/power_1/projectile_02.png",
                   "w": 197,
                   "h": 111,
                   "bbox": {
@@ -934,7 +934,7 @@
                 },
                 {
                   "frame": 3,
-                  "src": "assets/enemies/first_enemy/powers/power_1/projectile_03.png",
+                  "src": "assets/enemies/first_enemy_boss/powers/power_1/projectile_03.png",
                   "w": 208,
                   "h": 90,
                   "bbox": {
@@ -954,7 +954,7 @@
               "frames": [
                 {
                   "frame": 1,
-                  "src": "assets/enemies/first_enemy/powers/power_1/impact_01.png",
+                  "src": "assets/enemies/first_enemy_boss/powers/power_1/impact_01.png",
                   "w": 107,
                   "h": 125,
                   "bbox": {
@@ -968,7 +968,7 @@
                 },
                 {
                   "frame": 2,
-                  "src": "assets/enemies/first_enemy/powers/power_1/impact_02.png",
+                  "src": "assets/enemies/first_enemy_boss/powers/power_1/impact_02.png",
                   "w": 138,
                   "h": 147,
                   "bbox": {
@@ -982,7 +982,7 @@
                 },
                 {
                   "frame": 3,
-                  "src": "assets/enemies/first_enemy/powers/power_1/impact_03.png",
+                  "src": "assets/enemies/first_enemy_boss/powers/power_1/impact_03.png",
                   "w": 146,
                   "h": 157,
                   "bbox": {
@@ -996,7 +996,7 @@
                 },
                 {
                   "frame": 4,
-                  "src": "assets/enemies/first_enemy/powers/power_1/impact_04.png",
+                  "src": "assets/enemies/first_enemy_boss/powers/power_1/impact_04.png",
                   "w": 172,
                   "h": 202,
                   "bbox": {
@@ -1010,7 +1010,7 @@
                 },
                 {
                   "frame": 5,
-                  "src": "assets/enemies/first_enemy/powers/power_1/impact_05.png",
+                  "src": "assets/enemies/first_enemy_boss/powers/power_1/impact_05.png",
                   "w": 184,
                   "h": 202,
                   "bbox": {
@@ -1024,7 +1024,7 @@
                 },
                 {
                   "frame": 6,
-                  "src": "assets/enemies/first_enemy/powers/power_1/impact_06.png",
+                  "src": "assets/enemies/first_enemy_boss/powers/power_1/impact_06.png",
                   "w": 194,
                   "h": 232,
                   "bbox": {
@@ -1038,7 +1038,7 @@
                 },
                 {
                   "frame": 7,
-                  "src": "assets/enemies/first_enemy/powers/power_1/impact_07.png",
+                  "src": "assets/enemies/first_enemy_boss/powers/power_1/impact_07.png",
                   "w": 191,
                   "h": 220,
                   "bbox": {
@@ -1052,7 +1052,7 @@
                 },
                 {
                   "frame": 8,
-                  "src": "assets/enemies/first_enemy/powers/power_1/impact_08.png",
+                  "src": "assets/enemies/first_enemy_boss/powers/power_1/impact_08.png",
                   "w": 165,
                   "h": 193,
                   "bbox": {
@@ -1066,7 +1066,7 @@
                 },
                 {
                   "frame": 9,
-                  "src": "assets/enemies/first_enemy/powers/power_1/impact_09.png",
+                  "src": "assets/enemies/first_enemy_boss/powers/power_1/impact_09.png",
                   "w": 113,
                   "h": 150,
                   "bbox": {

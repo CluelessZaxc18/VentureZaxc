@@ -1,6 +1,6 @@
 # Enemies
 
-The first enemy (`first_enemy`) replaces the old training dummies. One enters per
+The first enemy (`first_enemy_boss`) replaces the old training dummies. One enters per
 room, chases the player with its Running frames, swings its melee weapon when in range,
 takes damage on its measured body box only, plays a death animation and fades out.
 `config/enemies.json` is the only file you edit for tuning; everything else is generated.
@@ -14,7 +14,7 @@ Every directory under `Enemy Character Assets/` is one enemy type, so adding a
 File names drive the mapping:
 
 ```
-First Enemy Attacking Frame 3.png  ->  first_enemy / attack / frame 3
+First Enemy Boss Attacking Frame 3.png  ->  first_enemy_boss / attack / frame 3
 ```
 
 | Word in the name | Action | FPS | Loop |
@@ -25,7 +25,7 @@ First Enemy Attacking Frame 3.png  ->  first_enemy / attack / frame 3
 | `Jumping` | `jump` | 10 | no |
 | `Dying` | `die` | 12 | no |
 
-- The enemy id is the text before the action word (`First Enemy` → `first_enemy`).
+- The enemy id is the text before the action word (`First Enemy Boss` → `first_enemy_boss`).
   If the name has no prefix, the folder name is used.
 - The frame number is the last integer in the name; frames are sorted numerically.
 - Names without an action word, without a number, or with a duplicate frame number
@@ -55,7 +55,7 @@ kept as authored, so the art is never re-centred horizontally.
 ## Boss powers (`Enemy Power N/` subfolders)
 
 A boss power set is a subfolder of the enemy folder, e.g.
-`Enemy Character Assets/First Enemy Assets/Enemy Power 1/`. It is scanned separately from
+`Enemy Character Assets/First Enemy Boss Assets/Enemy Power 1/`. It is scanned separately from
 the base actions, so its `Attack` words can never merge into the enemy's `attack` action.
 The folder name becomes the power id (`Enemy Power 1` → `power_1`) and the phrase in the
 file name becomes the kind, case-insensitive:

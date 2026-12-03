@@ -13,15 +13,14 @@ Do **not** rewrite history here, and do **not** append — replace stale lines s
 
 ---
 
-## Status — 2026-12-02
+## Status — 2026-12-03
 
-- Branch `main`, HEAD **`de0c906 "Version 1.4 Adding Boss power"`**, on top of `ffd29a9 "Version 1.4
-  Adding small QoL"`. Both the layout editor (drag, opacity, Save/Load 1-2, Reset) and the boss-power
-  pass (`Enemy Power 1/` art, pipeline, runtime, docs) are committed. **Uncommitted** on top: the boss
-  presentation pass — feet sink, boss name + `boss: true`, top-centre boss bar, and the blast→projectile
-  handoff (`config/enemies.json`, `types.ts`, `config.ts`, `entity.ts`, new `bossBar.ts`, `manager.ts`,
-  `docs/ENEMIES.md`). `dist/` and `release/VentureZaxc.html` include it; nothing has been eyeballed in
-  game yet.
+- Branch `main`, HEAD **`30dbdda "Version 1.4 Bug Fixes & Design QoL"`**, on top of `de0c906
+  "Version 1.4 Adding Boss power"`. The layout editor (drag, opacity, Save/Load 1-2, Reset), the
+  boss-power pass (`Enemy Power 1/` art, pipeline, runtime, docs) and the boss-presentation pass
+  (feet sink, boss name + `boss: true`, top-centre boss bar, blast→projectile handoff) are committed.
+  This session renamed the source art/folder to `First Enemy Boss Assets`, moved the runtime id to
+  `first_enemy_boss`, and rebuilt `dist/` plus `release/VentureZaxc.html`.
 - **Weapon selection screen replaces the title screen** (`src/ui/weaponSelect.ts` +
   `src/scenes/WeaponSelectScene.ts`, art `UI/Weapon/weapon selector.png`).
 - **Settings is layout-only**: the gear (top-right) opens *Customize Button Layout* — nothing else.
@@ -31,7 +30,7 @@ Do **not** rewrite history here, and do **not** append — replace stale lines s
   `#hud-inner` in `config/hud_layout.json`. Every HUD button is absolutely positioned from that data,
   clamped on-screen, and the layout + opacity persist in `localStorage` (`vz.hud.layout.v1`, last
   saved/loaded slot restored on launch). **Only these two save slots are persisted.**
-- **The three training dummies are gone.** One `first_enemy` — displayed as **Vharzok, the Voidbound
+- **The three training dummies are gone.** One `first_enemy_boss` — displayed as **Vharzok, the Voidbound
   Sovereign** and marked `boss: true` — enters per room from the right, runs at the player with its
   Running frames, swings its melee weapon in range, has a themed health bar plus a screen-fixed
   top-centre boss bar (name above a 420×10 bar, shared ghost drain), dies and fades. SPAWN (or `K`)
@@ -39,9 +38,9 @@ Do **not** rewrite history here, and do **not** append — replace stale lines s
   Back button (or `Esc`) returns to the weapon selector without reloading, repeatedly.
 - Live: **venturezaxc.pages.dev** — Cloudflare Pages, build `npm run build`, output `dist`
   (last verified Nov 29, Session 5 — needs a re-deploy for this pass; `dist/` was rebuilt locally).
-- Offline build: `release/VentureZaxc.html` rebuilt Dec 2, **28.17 MB** (29,536,422 bytes), contains
-  the boss-presentation pass (`npm run build:single` passes; string-checked for the new name/fields
-  only, not launched from `file://`).
+- Offline build: `release/VentureZaxc.html` rebuilt Dec 3, **28.17 MB** (29,536,442 bytes), contains
+  the boss-name pass (`npm run build:single` passes; string-checked for the new name/fields only,
+  not launched from `file://`).
 - Main manifest: **8 actions** — `idle`, `run`, `jump`, `dash`, `bow_attack`, `claymore_attack`,
   `polearm_attack`, `sword_attack`, plus **1 projectile** (`bow_projectile`). Skills manifest: **3
   skills**. Enemies manifest: **1 enemy**, actions idle 3 / run 7 / attack 8 / jump 4 / die 6, plus
@@ -210,14 +209,14 @@ reachable on short phones. `dist/` and `release/VentureZaxc.html` were rebuilt f
    Safari, haptics, safe-area insets, fullscreen/orientation from the selector. Use `npm run phone`.
    At 390 px height the Dash and Skill 1 boxes just touch (percent Y compresses the arc); watch it on
    a real phone and nudge `config/hud_layout.json` if it reads badly.
-3. **`release/VentureZaxc.html` is current** (Dec 2, 28.17 MB / 29,536,422 bytes) but was only
+3. **`release/VentureZaxc.html` is current** (Dec 3, 28.17 MB / 29,536,442 bytes) but was only
    string-checked, not launched from `file://` — open it once to confirm it boots offline.
 4. **Unsaved drags are session-only**: leaving the editor without Save keeps the layout until reload,
    then the last saved slot (or defaults) comes back. This is deliberate; no auto-save slot exists.
 5. **`.gitignore` currently only ignores `build/`. `node_modules`, `dist/`, `dist-single/`, and session
    logs remain tracked** until intentionally untracked.
 6. **Pages deploy**: re-deploy `dist` and verify `/assets/enemies_manifest.json`,
-   `/assets/enemies/first_enemy/idle_01.png`, `/assets/ui/weapon/weapon_selection.png`.
+   `/assets/enemies/first_enemy_boss/idle_01.png`, `/assets/ui/weapon/weapon_selection.png`.
 7. **Enemy behaviours**: `melee` (chase + swing) is active and tunes through `moveSpeed`,
    `attackRange`, `attackCooldown`, `attackHit`, `damage` in `config/enemies.json`. Jump art still has
    no logic, and feet variance is idle 7 px / run 21 px — eyeball the run cycle in motion.
@@ -297,14 +296,15 @@ reachable on short phones. `dist/` and `release/VentureZaxc.html` were rebuilt f
 - **Boss gets both bars** (Dec 2): the screen-fixed top-centre bar (`bossBar` config, name above it)
   is added alongside the existing floating mini-bar; the mini-bar's own name auto-hides because the
   new name is wider than its budget. `boss: true` is config, so extras spawned with SPAWN inherit the
-  top bar too (lowest-uid living boss owns it). Renaming kept the `first_enemy` id and art folders.
+  top bar too (lowest-uid living boss owns it). The boss-name pass moved the id to
+  `first_enemy_boss` and renamed the source folder to `First Enemy Boss Assets`.
 
 ---
 
 ## Next steps (pick one, then say so)
 
 - Phone pass: real-device layout/ergonomics, fullscreen from the selector, orientation, safe areas.
-- Rebuild `release/VentureZaxc.html` (`npm run build:single`) and launch it from `file://`.
+- Launch the current `release/VentureZaxc.html` from `file://` and confirm it boots offline.
 - Re-deploy `dist` to Pages and verify the enemy manifest/art URLs.
 - Verify the four weapon rects in `?weaponselect-debug` and fix `config/weapon_select.json` if needed.
 - Eyeball the boss in motion with `?bosspower`: charge warning, blast size, jump/dash fairness,

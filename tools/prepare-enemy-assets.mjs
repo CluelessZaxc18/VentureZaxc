@@ -17,7 +17,7 @@ const norm = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$
 const nat = (a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' });
 
 // One directory under Enemy Character Assets/ is one enemy type. File names win:
-// "First Enemy Attacking Frame 3" -> first_enemy / attack / 3.
+// "First Enemy Boss Attacking Frame 3" -> first_enemy_boss / attack / 3.
 const ACTIONS = [
   ['standing', 'idle'],
   ['running', 'run'],
