@@ -7,6 +7,7 @@ import { RoomManager } from '../systems/rooms';
 import { Player } from '../entities/player';
 import { Juice } from '../fx/juice';
 import { EnemyManager } from '../enemies/manager';
+import { AreaProgress } from '../areas/progress';
 import type { EnemyRuntime } from '../enemies/types';
 import { SkillSystem } from '../skills/system';
 import type { SkillId, SkillRuntimeAssets, SkillTarget } from '../skills/types';
@@ -35,6 +36,9 @@ export class GameScene extends Phaser.Scene {
   private manifest!: Manifest;
   private skillSystem: SkillSystem | null = null;
   private enemies: EnemyManager | null = null;
+  private areas = new AreaProgress();
+  /** Areas whose wave has actually been queued; only those can be marked cleared. */
+  private engaged = new Set<number>();
   private unsub: (() => void)[] = [];
   private hitboxOverlay = new URLSearchParams(location.search).has('hitboxes');
   private bootId = 0;
@@ -50,6 +54,8 @@ export class GameScene extends Phaser.Scene {
     this.arrows = [];
     this.enemies = null;
     this.skillSystem = null;
+    this.areas = new AreaProgress();
+    this.engaged = new Set<number>();
     this.defeated = false;
     this.defeatT = 0;
     this.unsub = [];
@@ -96,13 +102,51 @@ export class GameScene extends Phaser.Scene {
     const enemyAssets = this.registry.get('enemyAssets') as Map<string, EnemyRuntime> | undefined;
     if (enemyAssets && enemyAssets.size) {
       this.enemies = new EnemyManager(this, this.rooms.groundY, this.fx, [...enemyAssets.values()]);
-      // Every room entry (including the first) brings exactly one enemy in from the right.
-      this.enemies.spawn();
+      this.spawnArea(this.rooms.index);
     }
     if (bootId !== this.bootId) return;
     this.ready = true;
     bus.emit('game:show');
     bus.emit('room', { index: this.rooms.index + 1, total: this.rooms.count });
+  }
+
+  /**
+   * First entry into an uncleared area brings its list in; a cleared area stays
+   * empty for the rest of the run.
+   */
+  private spawnArea(index: number): void {
+    if (!this.enemies) return;
+    if (this.areas.isCleared(index)) return;
+    this.engaged.add(index);
+    this.enemies.spawnWave(this.areas.enemiesFor(index));
+  }
+
+  /** Closed edges: the little line above the room indicator, never spammed. */
+  private areaLocked(): void {
+    bus.emit('area:locked');
+  }
+
+  /**
+   * A cleared area opens both edges; one with living enemies (or enemies still
+   * queued to enter) acts as an invisible wall.
+   */
+  private areaGateClosed(): boolean {
+    if (this.areas.isCleared(this.rooms.index) || !this.enemies) return false;
+    return this.enemies.remaining + this.enemies.pending > 0;
+  }
+
+  /**
+   * Marks the current area cleared once nothing is alive or queued to enter. Only an
+   * area whose wave was queued counts: while the fade into the next area runs,
+   * `rooms.index` already points at it but its enemies have not spawned yet.
+   */
+  private updateAreaProgress(): void {
+    const index = this.rooms.index;
+    if (this.areas.isCleared(index) || !this.enemies) return;
+    if (!this.engaged.has(index)) return;
+    if (this.enemies.remaining + this.enemies.pending > 0) return;
+    this.areas.markCleared(index);
+    bus.emit('toast', 'AREA CLEARED');
   }
 
   private damageText(x: number, y: number, dmg: number, color = '#ffe8a8'): void {
@@ -222,7 +266,7 @@ export class GameScene extends Phaser.Scene {
               this.transitioning = false;
               // Spawn after the transition finishes, so the entrance is on screen.
               this.enemies?.setGroundY(this.rooms.groundY);
-              this.enemies?.spawn();
+              this.spawnArea(next);
             },
           });
         });
@@ -333,7 +377,6 @@ export class GameScene extends Phaser.Scene {
     if (input.consume('weapon2')) this.setWeapon('bow');
     if (input.consume('weapon3')) this.setWeapon('claymore');
     if (input.consume('weapon4')) this.setWeapon('polearm');
-    if (input.consume('spawn')) this.enemies?.spawnExtra();
     if (input.consume('back')) {
       this.backToSelect();
       return;
@@ -350,16 +393,21 @@ export class GameScene extends Phaser.Scene {
 
     const half = this.player.metrics.bodyW / 2;
     if (!this.transitioning) {
-      if (this.player.x < half && !this.rooms.wallLeft()) {
+      const gate = this.areaGateClosed();
+      const blockL = this.rooms.wallLeft() || gate;
+      const blockR = this.rooms.wallRight() || gate;
+      if (this.player.x < half && !blockL) {
         this.switchRoom(-1);
-      } else if (this.player.x > VIEW_W - half && !this.rooms.wallRight()) {
+      } else if (this.player.x > VIEW_W - half && !blockR) {
         this.switchRoom(1);
       } else if (this.player.x < half) {
         this.player.x = half;
         this.player.vx = Math.max(0, this.player.vx);
+        if (gate && !this.rooms.wallLeft()) this.areaLocked();
       } else if (this.player.x > VIEW_W - half) {
         this.player.x = VIEW_W - half;
         this.player.vx = Math.min(0, this.player.vx);
+        if (gate && !this.rooms.wallRight()) this.areaLocked();
       }
     } else {
       this.player.x = Phaser.Math.Clamp(this.player.x, 6, VIEW_W - 6);
@@ -369,6 +417,7 @@ export class GameScene extends Phaser.Scene {
       this.player.update(dt, this.rooms.groundY, time / 1000);
       this.rooms.update(dt, this.player.x);
       this.enemies?.update(dt, this.player);
+      this.updateAreaProgress();
       if (this.skillSystem) {
         const targets: SkillTarget[] = this.enemies?.getTargets() ?? [];
         this.skillSystem.update(

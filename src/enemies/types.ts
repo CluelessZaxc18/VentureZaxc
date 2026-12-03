@@ -141,10 +141,23 @@ export interface EnemyPowerConfig {
   kinds?: Partial<Record<EnemyPowerKind, EnemyPowerKindConfig>>;
 }
 
+export interface EnemyHoverConfig {
+  /** Pixels the body floats above the ground at rest. */
+  height?: number;
+  /** Peak-to-peak bob amplitude, px. */
+  bob?: number;
+  /** Seconds for one full bob cycle. */
+  period?: number;
+}
+
 export interface EnemyConfigEntry {
   name?: string;
   /** Marks a boss: the screen-fixed boss bar tracks it. */
   boss?: boolean;
+  /** Draws the name above the floating health bar; bosses default to off. */
+  floatingName?: boolean;
+  /** Levitation: floats the body, its hurtbox, bar and shadow above the ground. */
+  hover?: EnemyHoverConfig;
   /** Pixels the sprite is pushed into the ground (default: top-level `footSink`). */
   footSink?: number;
   maxHp?: number;

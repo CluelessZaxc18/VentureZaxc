@@ -12,7 +12,6 @@ export type Action =
   | 'skill1'
   | 'skill2'
   | 'skill3'
-  | 'spawn'
   | 'back';
 
 const KEYMAP: Record<string, Action> = {
@@ -35,7 +34,6 @@ const KEYMAP: Record<string, Action> = {
   KeyU: 'skill1',
   KeyI: 'skill2',
   KeyO: 'skill3',
-  KeyK: 'spawn',
   Escape: 'back',
 };
 

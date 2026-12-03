@@ -10,7 +10,6 @@ import layoutJson from '../../config/hud_layout.json';
 export type HudButtonId =
   | 'back'
   | 'settings'
-  | 'spawn'
   | 'left'
   | 'right'
   | 'dash'
@@ -45,7 +44,6 @@ const STORAGE_KEY = 'vz.hud.layout.v1';
 export const HUD_IDS: HudButtonId[] = [
   'back',
   'settings',
-  'spawn',
   'left',
   'right',
   'dash',

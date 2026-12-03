@@ -150,17 +150,6 @@ body {
   display: none;
 }
 
-/* All HUD positions come from hudLayout; these rules only keep the existing sizes. */
-.vz-act .vz-btn[data-action='spawn'] {
-  width: calc(var(--btn) * 0.86);
-  height: calc(var(--btn) * 0.86);
-}
-
-.vz-act .vz-btn[data-action='spawn'] .vz-label {
-  font-size: 0.52em;
-  letter-spacing: 0.04em;
-}
-
 #back-btn {
   position: absolute;
   left: var(--lx, 50%);
@@ -246,6 +235,28 @@ body {
 
 #room.show {
   display: block;
+}
+
+/* Closed-area notice: small line just above the room indicator. */
+#area-lock {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--safe-b) + 34px);
+  transform: translateX(-50%) translateY(4px);
+  z-index: 12;
+  padding: 2px 8px;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--dim);
+  text-shadow: 0 1px 0 #04070a, 0 0 8px rgba(4, 7, 10, 0.9);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 160ms ease, transform 160ms ease;
+}
+
+#area-lock.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
 }
 
 #toast {

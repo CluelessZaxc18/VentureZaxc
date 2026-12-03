@@ -89,6 +89,12 @@ export class Enemy {
   private retireT = 0;
   private smokeT = 0;
   private maskG: Phaser.GameObjects.Graphics | null = null;
+  /** Vertical float offset (negative = up); 0 for ground enemies. */
+  private hoverY = 0;
+  private hoverHeight: number;
+  private hoverBob: number;
+  private hoverPeriod: number;
+  private shadow: Phaser.GameObjects.Graphics | null = null;
   private onBlast: PowerBlastSpawner | null;
   private powers: EnemyPowerRuntime[];
   private powerIdx = 0;
@@ -127,6 +133,9 @@ export class Enemy {
     this.attackHit = Phaser.Math.Clamp(rt.config.attackHit ?? 0.45, 0.05, 0.95);
     this.damage = Math.max(0, rt.config.damage ?? 10);
     this.footSink = rt.config.footSink ?? enemiesConfig.footSink;
+    this.hoverHeight = Math.max(0, rt.config.hover?.height ?? 0);
+    this.hoverBob = Math.max(0, rt.config.hover?.bob ?? 0);
+    this.hoverPeriod = Math.max(0.2, rt.config.hover?.period ?? 1.6);
 
     const first = rt.actions.idle?.frames[0] ?? Object.values(rt.actions)[0]?.frames[0];
     this.sprite = scene.add.image(VIEW_W + 70, groundY, first?.key ?? '__DEFAULT');
@@ -149,7 +158,14 @@ export class Enemy {
       this.vy = LEAP_VY;
     }
 
-    this.bar = new EnemyHealthBar(scene, rt.name, enemiesConfig.healthBar);
+    if (this.hoverHeight > 0) this.shadow = scene.add.graphics().setDepth(17);
+
+    this.bar = new EnemyHealthBar(
+      scene,
+      rt.name,
+      enemiesConfig.healthBar,
+      rt.config.floatingName ?? !rt.config.boss,
+    );
     this.bar.setVisible(true);
     this.render(0);
   }
@@ -160,6 +176,11 @@ export class Enemy {
 
   get hittable(): boolean {
     return this.alive;
+  }
+
+  /** True while fading out after `retire()` (room change, teardown). */
+  get isRetiring(): boolean {
+    return this.retiring;
   }
 
   /** Bosses get the screen-fixed bar; see EnemyManager. */
@@ -173,7 +194,7 @@ export class Enemy {
     const s = this.rt.scale;
     return {
       x: this.x + this.knockX + hb.x * s,
-      y: this.feetY + hb.y * s,
+      y: this.feetY + this.hoverY + hb.y * s,
       w: hb.w * s,
       h: hb.h * s,
     };
@@ -211,6 +232,7 @@ export class Enemy {
     if (this.done) return;
     this.idleT += dt;
     this.stateT += dt;
+    this.updateHover(dt);
 
     if (this.retiring) {
       this.retireT += dt;
@@ -515,6 +537,38 @@ export class Enemy {
     this.glow?.clear().setVisible(false);
   }
 
+  /**
+   * Levitation: hold the body `height` above the ground with a slow bob. Dying,
+   * retirement and enemies with no hover config settle back onto the ground, so a
+   * dead mob's dissolve happens where its shadow is.
+   */
+  private updateHover(dt: number): void {
+    const settling = this.state === 'dying' || this.state === 'dead' || this.retiring;
+    if (this.hoverHeight <= 0) {
+      this.hoverY = 0;
+    } else if (settling) {
+      this.hoverY += (0 - this.hoverY) * Math.min(1, dt * 10);
+      if (Math.abs(this.hoverY) < 0.5) this.hoverY = 0;
+    } else {
+      const bob = Math.sin((this.idleT / this.hoverPeriod) * Math.PI * 2) * this.hoverBob;
+      this.hoverY = -(this.hoverHeight + bob);
+    }
+    this.drawShadow();
+  }
+
+  /** Small dark ellipse on the ground under a hovering enemy; fades with the sprite. */
+  private drawShadow(): void {
+    const g = this.shadow;
+    if (!g) return;
+    const s = this.rt.scale;
+    const w = Math.max(8, this.rt.hurtbox.w * s * 1.05);
+    const h = Math.max(3, w * 0.16);
+    const lift = Math.max(0, -this.hoverY);
+    const alpha = 0.3 * this.sprite.alpha * Math.max(0.25, 1 - lift / 40);
+    g.clear();
+    g.fillStyle(0x05080c, alpha).fillEllipse(Math.round(this.x + this.knockX), Math.round(this.groundY + 2), Math.round(w), Math.round(h));
+  }
+
   private updateBar(dt: number): void {
     const box = this.box;
     this.bar.update(dt, this.hp / this.maxHp, this.x + this.knockX, box.y - enemiesConfig.healthBar.offsetY);
@@ -574,7 +628,10 @@ export class Enemy {
 
     const base = this.rt.scale;
     this.sprite.setTexture(f.key, f.frame);
-    this.sprite.setPosition(Math.round(this.x + this.knockX), Math.round(this.feetY + f.groundGap * base + this.footSink));
+    this.sprite.setPosition(
+      Math.round(this.x + this.knockX),
+      Math.round(this.feetY + this.hoverY + f.groundGap * base + this.footSink),
+    );
     this.sprite.setScale(base);
     const flip = this.rt.config.facing === 'left' ? this.dir > 0 : this.dir < 0;
     this.sprite.setFlipX(flip);
@@ -596,6 +653,8 @@ export class Enemy {
     this.scene.tweens.killTweensOf(this.sprite);
     this.sprite.destroy();
     this.glow.destroy();
+    this.shadow?.destroy();
+    this.shadow = null;
     this.bar.destroy();
     if (this.maskG) {
       this.maskG.destroy();

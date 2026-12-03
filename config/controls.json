@@ -9,7 +9,6 @@
     { "id": "attack", "label": "ATK", "action": "attack", "group": "act", "icon": "attack" },
     { "id": "skill_1", "label": "S1", "action": "skill1", "group": "act", "icon": "skill_1" },
     { "id": "skill_2", "label": "S2", "action": "skill2", "group": "act", "icon": "skill_2" },
-    { "id": "skill_3", "label": "S3", "action": "skill3", "group": "act", "icon": "skill_3" },
-    { "id": "spawn", "label": "SPAWN", "action": "spawn", "group": "act", "icon": "spawn" }
+    { "id": "skill_3", "label": "S3", "action": "skill3", "group": "act", "icon": "skill_3" }
   ]
 }

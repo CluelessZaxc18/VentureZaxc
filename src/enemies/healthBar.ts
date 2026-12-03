@@ -17,9 +17,11 @@ export class EnemyHealthBar {
   private ghostDelay = 0;
   private alpha = 1;
   private visible = true;
+  private showName: boolean;
 
-  constructor(scene: Phaser.Scene, name: string, cfg: EnemyHealthBarConfig) {
+  constructor(scene: Phaser.Scene, name: string, cfg: EnemyHealthBarConfig, showName = true) {
     this.cfg = cfg;
+    this.showName = showName;
     this.g = scene.add.graphics().setDepth(40);
     if (name) {
       this.nameText = scene.add
@@ -117,7 +119,7 @@ export class EnemyHealthBar {
       this.nameText.setPosition(x + w / 2, y - 2);
       this.nameText.setAlpha(this.alpha);
       const fits = this.nameText.width <= w + 70;
-      this.nameText.setVisible(this.visible && fits);
+      this.nameText.setVisible(this.visible && this.showName && fits);
     }
   }
 

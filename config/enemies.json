@@ -33,12 +33,13 @@
   "enemies": {
     "first_enemy_boss": {
       "name": "Vharzok, the Voidbound Sovereign",
-      "maxHp": 150,
+      "maxHp": 360,
       "behavior": "melee",
       "entrance": "leapIn",
       "facing": "right",
       "scale": 1,
       "boss": true,
+      "floatingName": false,
       "moveSpeed": 150,
       "attackRange": 96,
       "attackCooldown": 1.05,
@@ -89,32 +90,49 @@
         }
       ]
     },
-    "first_enemy_mob": {
-      "name": "First Enemy Mob",
-      "maxHp": 150,
-      "behavior": "stand",
+    "voidclaw_stalker": {
+      "name": "Voidclaw Stalker",
+      "maxHp": 120,
+      "behavior": "melee",
       "entrance": "leapIn",
       "facing": "right",
-      "scale": 1,
+      "scale": 0.73,
+      "floatingName": true,
+      "moveSpeed": 72,
+      "attackRange": 62,
+      "attackCooldown": 1.25,
+      "attackHit": 0.5,
+      "damage": 6,
       "hurtbox": {
-        "x": -31,
-        "y": -104,
-        "w": 62,
-        "h": 104
+        "x": -29,
+        "y": -97,
+        "w": 58,
+        "h": 97
       }
     },
-    "second_enemy_mob": {
-      "name": "Second Enemy Mob",
-      "maxHp": 150,
-      "behavior": "stand",
+    "voidshard_wraith": {
+      "name": "Voidshard Wraith",
+      "maxHp": 84,
+      "behavior": "melee",
       "entrance": "leapIn",
       "facing": "right",
-      "scale": 1,
+      "scale": 0.73,
+      "floatingName": true,
+      "moveSpeed": 96,
+      "attackRange": 64,
+      "attackCooldown": 1.05,
+      "attackHit": 0.5,
+      "damage": 5,
+      "hover": {
+        "height": 14,
+        "bob": 3,
+        "period": 1.6
+      },
       "hurtbox": {
-        "x": -35,
-        "y": -115,
-        "w": 69,
-        "h": 115
+        "x": -30,
+        "y": -100,
+        "w": 60,
+        "h": 100
       }
     }
   }

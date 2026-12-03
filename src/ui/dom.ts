@@ -5,6 +5,7 @@ import type { SkillId } from '../skills/types';
 import { input, type Action } from '../systems/input';
 import { bus } from '../systems/bus';
 import type { Manifest } from '../systems/assets';
+import { AreaLockLabel } from './areaLock';
 import { hudLayout, isHudButtonId } from './hudLayout';
 import { SettingsModal } from './settingsModal';
 
@@ -33,7 +34,6 @@ const ICONS: Record<string, string> = {
   jump: `${SVG_OPEN}<path d="M12 20V5M5 12l7-7 7 7"/></svg>`,
   dash: `${SVG_OPEN}<path d="M3 7h7M3 12h11M3 17h7M15 8l4 4-4 4"/></svg>`,
   attack: `${SVG_OPEN}<path d="M20 4l-1.2 4.6L11 16l-3-3 7.4-7.8L20 4z"/><path d="M4 13.5l6.5 6.5M8.5 15.5 3 21"/></svg>`,
-  spawn: `${SVG_OPEN}<path d="M12 5v14M5 12h14"/></svg>`,
   ...SKILL_ICONS,
 };
 
@@ -69,6 +69,7 @@ export class UI {
   private skillHud = new SkillHudOverlay();
   private unsub: (() => void)[] = [];
   private settings: SettingsModal;
+  private areaLock = new AreaLockLabel();
 
   constructor() {
     this.hudEl = document.getElementById('hud')!;
@@ -91,6 +92,7 @@ export class UI {
     this.unsub.push(bus.on('weaponselect:show', () => this.setIdleMode()));
     this.unsub.push(bus.on('game:show', () => this.showGame()));
     this.unsub.push(bus.on('room', (d) => this.setRoom(d as { index: number; total: number })));
+    this.unsub.push(this.areaLock.bind());
     this.unsub.push(bus.on('toast', (d) => this.toast(String(d))));
     this.unsub.push(bus.on('boot:error', (d) => this.toast('BOOT ERROR: ' + String(d))));
     this.unsub.push(bus.on('inspector:show', () => this.setInspectorMode(true)));
@@ -116,6 +118,7 @@ export class UI {
     this.gameActive = false;
     this.hudEl.classList.add('hidden');
     this.roomEl.classList.remove('show');
+    this.areaLock.hide();
     // Drop keys pressed on another screen so they do not fire on game start.
     input.releaseAll();
     input.endFrame();
@@ -131,6 +134,7 @@ export class UI {
     if (on) {
       this.hudEl.classList.add('hidden');
       this.roomEl.classList.remove('show');
+      this.areaLock.hide();
     } else if (this.gameActive) {
       this.hudEl.classList.remove('hidden');
       this.roomEl.classList.toggle('show', tuning.showRoom);

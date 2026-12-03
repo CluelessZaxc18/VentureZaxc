@@ -8,16 +8,28 @@ import { PowerSystem } from './powerSystem';
 import type { EnemyRuntime } from './types';
 
 /**
- * Owns the living enemies for the current room. One enemy enters per room; the
- * SPAWN button adds more up to config maxEnemies. Everything outside this class
- * (melee, arrows, skills) only sees DamageableTarget boxes.
+ * Owns the living enemies for the current area. The area's list enters as a
+ * staggered wave (see `spawnWave`), up to config maxEnemies. Everything outside
+ * this class (melee, arrows, skills) only sees DamageableTarget boxes.
  */
+
+/** One area entry: which enemy, how many. */
+export interface WaveEntry {
+  id: string;
+  count: number;
+}
+
+/** Seconds between two enemies of the same area entering. */
+const WAVE_STAGGER = 0.4;
 export class EnemyManager {
   groundY: number;
   private scene: Phaser.Scene;
   private juice: Juice;
   private runtimes: EnemyRuntime[];
+  private byId = new Map<string, EnemyRuntime>();
   private enemies: Enemy[] = [];
+  private queue: { id: string; at: number; x: number }[] = [];
+  private waveT = 0;
   /** Pooled power projectiles + impacts, owned here so teardown is one call. */
   readonly powers: PowerSystem;
   /** Screen-fixed bar for the boss; hidden whenever no living boss is present. */
@@ -28,6 +40,7 @@ export class EnemyManager {
     this.groundY = groundY;
     this.juice = juice;
     this.runtimes = runtimes;
+    for (const rt of runtimes) this.byId.set(rt.id, rt);
     this.powers = new PowerSystem(scene, juice);
     this.bossBar = new BossBar(scene, enemiesConfig.bossBar);
   }
@@ -40,15 +53,54 @@ export class EnemyManager {
     return this.enemies.filter((e) => !e.done).length;
   }
 
-  spawn(): Enemy | null {
-    if (!this.runtimes.length) return null;
+  /**
+   * Spawn an area wave: entries expand in order, entering from the right edge
+   * 0.4 s apart and 0.11 screen-widths further left, so they never stack.
+   */
+  spawnWave(wave: WaveEntry[]): void {
+    this.queue = [];
+    this.waveT = 0;
+    let i = 0;
+    for (const entry of wave) {
+      const n = Math.max(0, Math.floor(entry.count));
+      for (let k = 0; k < n; k++) {
+        this.queue.push({ id: entry.id, at: i * WAVE_STAGGER, x: enemiesConfig.spawnX - i * 0.11 });
+        i++;
+      }
+    }
+    this.pump();
+  }
+
+  /** Enemy HP still standing, including ones still entering (for the area gate). */
+  get remaining(): number {
+    return this.enemies.filter((e) => e.hp > 0 && !e.isRetiring).length;
+  }
+
+  /** Wave members not spawned yet (the stagger queue). */
+  get pending(): number {
+    return this.queue.length;
+  }
+
+  private pump(): void {
+    while (this.queue.length && this.queue[0].at <= this.waveT) {
+      const next = this.queue.shift()!;
+      this.spawnOne(next.id, next.x);
+    }
+  }
+
+  private spawnOne(id: string, spawnX: number): Enemy | null {
+    const rt = this.byId.get(id);
+    if (!rt) {
+      // A typo in config/areas.json should not quietly spawn the wrong enemy.
+      console.warn(`[enemies] no runtime for area enemy "${id}"`);
+      return null;
+    }
     if (this.count >= this.maxEnemies) return null;
-    const rt = this.runtimes[0];
     const enemy = new Enemy(
       this.scene,
       rt,
       this.groundY,
-      enemiesConfig.spawnX,
+      spawnX,
       this.juice,
       (spec) => this.powers.spawn(spec),
     );
@@ -56,12 +108,9 @@ export class EnemyManager {
     return enemy;
   }
 
-  spawnExtra(): Enemy | null {
-    return this.spawn();
-  }
-
   /** Called when the player leaves the room: fade out, then removal in update(). */
   clear(): void {
+    this.queue = [];
     for (const e of this.enemies) e.retire();
     this.powers.clear();
     this.bossBar.hide();
@@ -72,6 +121,8 @@ export class EnemyManager {
   }
 
   update(dt: number, player: EnemyPlayerView): void {
+    this.waveT += dt;
+    this.pump();
     for (let i = this.enemies.length - 1; i >= 0; i--) {
       const e = this.enemies[i];
       const others: number[] = [];
@@ -84,8 +135,8 @@ export class EnemyManager {
     }
     this.powers.update(dt, player, this.groundY);
 
-    // The floor boss (lowest uid = first spawned) owns the top bar; SPAWN copies keep
-    // their floating bar. If it dies, the next living boss inherits it.
+    // The floor boss (lowest uid = first spawned) owns the top bar. If it dies,
+    // the next living boss inherits it.
     const boss = this.enemies.find((e) => e.isBoss && e.alive);
     if (boss) this.bossBar.update(dt, boss.rt.name, boss.hp / boss.maxHp);
     else this.bossBar.hide();

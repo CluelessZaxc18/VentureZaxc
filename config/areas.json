@@ -1,0 +1,27 @@
+{
+  "areas": [
+    {
+      "name": "Area 1",
+      "enemies": [{ "id": "voidclaw_stalker", "count": 1 }]
+    },
+    {
+      "name": "Area 2",
+      "enemies": [{ "id": "voidshard_wraith", "count": 1 }]
+    },
+    {
+      "name": "Area 3",
+      "enemies": [{ "id": "voidclaw_stalker", "count": 2 }]
+    },
+    {
+      "name": "Area 4",
+      "enemies": [
+        { "id": "voidclaw_stalker", "count": 1 },
+        { "id": "voidshard_wraith", "count": 1 }
+      ]
+    },
+    {
+      "name": "Area 5",
+      "enemies": [{ "id": "first_enemy_boss", "count": 1 }]
+    }
+  ]
+}

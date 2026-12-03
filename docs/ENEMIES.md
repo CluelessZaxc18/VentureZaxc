@@ -1,15 +1,25 @@
 # Enemies
 
-The first enemy (`first_enemy_boss`) replaces the old training dummies. One enters per
-room, chases the player with its Running frames, swings its melee weapon when in range,
-takes damage on its measured body box only, plays a death animation and fades out.
-`config/enemies.json` is the only file you edit for tuning; everything else is generated.
+Three enemies: the boss `first_enemy_boss` and two hovering mobs, `voidclaw_stalker` and
+`voidshard_wraith`. Each area (`config/areas.json`) spawns its own list, they chase the
+player, swing when in range, take damage on the measured body box only, play a death
+animation and fade out. `config/enemies.json` is the only file you edit for tuning;
+everything else is generated.
 
 ## Art and mapping
 
 Source art lives in `Enemy Character Assets/<Enemy Name> Assets/` and is never modified.
 Every directory under `Enemy Character Assets/` is one enemy type, so adding a
 `Second Enemy Assets/` folder needs no code change.
+
+`Enemy Character Assets/Enemy Mobs/` is the exception: it packs several types in one
+folder, so `tools/enemy-mobs.mjs` owns it as a separate step. The text before the action
+word picks the type (`First Enemy Mob` → `voidclaw_stalker`, `Second Enemy Mob` →
+`voidshard_wraith`) and the word picks the clip: `Attacking` → `attack`, `Crawling` →
+`run`, `Levitating` → `run` (the wraith has no Crawling art), `Dying` → `die`,
+`Standing`/`Idle` → `idle`, `Running` → `run`, `Jumping` → `jump`. Unknown mob names or
+words go to `unmapped`. Neither mob ships idle art, so `src/enemies/assets.ts` builds an
+idle from the first run frame and the hover bob supplies the motion.
 
 File names drive the mapping:
 
@@ -26,7 +36,8 @@ First Enemy Boss Attacking Frame 3.png  ->  first_enemy_boss / attack / frame 3
 | `Dying` | `die` | 12 | no |
 
 - The enemy id is the text before the action word (`First Enemy Boss` → `first_enemy_boss`).
-  If the name has no prefix, the folder name is used.
+  If the name has no prefix, the folder name is used. Mob ids come from the table in
+  `tools/enemy-mobs.mjs`, so `First Enemy Mob` can never merge into the boss.
 - The frame number is the last integer in the name; frames are sorted numerically.
 - Names without an action word, without a number, or with a duplicate frame number
   are reported as unmapped/conflicts, never guessed.
@@ -128,7 +139,7 @@ on-screen size. The art faces right and is flipped when facing left.
 
 | Key | Meaning |
 | --- | --- |
-| `maxEnemies` | Living-enemy cap (default 5). SPAWN/K respects it. |
+| `maxEnemies` | Living-enemy cap (default 5); area waves respect it. |
 | `spawnX` | Entrance target as a fraction of the 960 px view (default 0.85). |
 | `entrance` | Default entrance: `leapIn` or `riseUp`. |
 | `bodyHeightScale` | Enemy body height as a multiple of the player's body height (default 1.1). |
@@ -137,6 +148,8 @@ on-screen size. The art faces right and is flipped when facing left.
 | `bossBar` | Screen-fixed top-centre bar for `boss` enemies: `width`, `height`, `top`, `nameSize`, `nameColor`, `panel`, `border`, `fill`, `highlight`, `ghost`, `ghostAlpha`. |
 | `enemies.<id>.name` | Display name above the floating bar and on the boss bar. |
 | `enemies.<id>.boss` | `true` makes the screen-fixed `bossBar` track this enemy; the floating bar still draws. |
+| `enemies.<id>.floatingName` | Draws the name above the floating bar. Defaults to on, except for `boss` enemies, which use only the top-centre bar. |
+| `enemies.<id>.hover` | `{ height, bob, period }`: levitation. `height` px above the ground, `bob` px amplitude, `period` seconds per bob (14 / 3 / 1.6 for the mobs). The hurtbox, bar and a ground shadow follow; dying settles back to the ground. |
 | `enemies.<id>.maxHp` | Health (default 150). |
 | `enemies.<id>.behavior` | `melee` (default) chases and attacks; `stand` keeps the old statue behaviour. Jump art is loaded but has no combat logic yet. |
 | `enemies.<id>.moveSpeed` | Ground-run speed while chasing, px/s (default 170). |
@@ -156,16 +169,21 @@ the flames. Melee swings, bow arrows and all three skills use the same
 
 ## Runtime
 
-- `src/enemies/manager.ts` keeps the room's enemies, spawns exactly one when a room is
-  entered (including room 1 at game start), fades them out when the room is left, and
-  enforces `maxEnemies`.
+- `src/enemies/manager.ts` keeps the area's enemies and spawns its list as a wave on
+  first entry (0.4 s stagger, 0.11 screen-widths further left each time), fades them out
+  when the area is left, and enforces `maxEnemies`.
+- **Areas** — `config/areas.json` maps area 1–5 to `{ id, count }` lists; area 5 is the
+  boss. `src/areas/progress.ts` remembers cleared areas in memory only. While an area has
+  a living (or queued) enemy, both edges act as walls and pushing into one shows
+  `[Area not Cleared]`; clearing it opens them. Progress resets on defeat and on returning
+  to the weapon selector.
 - `src/enemies/entity.ts` is the state machine: `entering → idle ↔ run → attack`, flash +
   knockback when hit, `dying → dead` (Dying frames ≈12 fps, then a 0.4 s fade). The melee
   brain faces the player, runs until `attackRange`, waits for its cooldown, and plays one
   attack clip; damage lands at `attackHit` of the clip only if the player body is still in
   front and vertically in the swing band (jumping over a swing avoids it). Enemies keep a
-  ~40 px gap from an ally ahead so SPAWN stacks queue up. It cannot be hit until it lands/
-  rises; it does not respawn.
+  ~40 px gap from an ally ahead so a wave spaces out. It cannot be hit until it lands/
+  rises; a cleared area does not respawn.
 - The player carries HP (`tuning.playerMaxHp`), i-frames (`tuning.playerInvuln`), knockback
   and a hit flash. HP 0 fades to black and returns to the weapon selector; the HP bar is
   drawn by `GameScene.updateHpBar()`.
@@ -175,10 +193,11 @@ the flames. Melee swings, bow arrows and all three skills use the same
   skips its hit shake/ring when `takeHit()` reports no damage. Idle standing still takes
   the hit as normal.
 - `src/enemies/healthBar.ts` draws the themed bar and the slowly draining ghost segment
-  at whole-pixel positions; it follows the enemy and disappears on death. `bossBar.ts` is
+  at whole-pixel positions; it follows the enemy (hover included) and disappears on death.
+  `bossBar.ts` is
   the same idea but screen-fixed at the top centre with the name above it; the manager
-  shows it for the lowest-uid living `boss` enemy (SPAWN copies inherit it) and hides it
-  on death, retirement or room change.
+  shows it for the lowest-uid living `boss` enemy and hides it on death, retirement or
+  area change.
 - `src/enemies/assets.ts` matches the measured body to `bodyHeightScale` and loads frames
   from `enemies_manifest.json` (including power frames).
 - `src/enemies/powerConfig.ts` holds the power defaults, the charge/blast/projectile frame
@@ -194,5 +213,4 @@ the flames. Melee swings, bow arrows and all three skills use the same
 - `?bosspower` (testing only): the enemy uses Power 1 every 3 s regardless of range or
   cooldown, for inspecting the charge warning, blast and projectile in motion.
 - `build/enemy-debug/<id>_magenta.png` and `_darkgray.png`: cleaned frame sheets.
-- **SPAWN** button (or `K`) adds one more enemy; the back button (or `Esc`) returns to
-  the weapon selector.
+- The back button (or `Esc`) returns to the weapon selector and resets area progress.

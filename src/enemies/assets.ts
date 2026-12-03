@@ -105,6 +105,12 @@ export function buildEnemyAssets(
       if (Object.keys(kinds).length) powers.push({ id: pcfg.id, config: pcfg, kinds });
     }
 
+    // Mobs ship no idle art: stand the first run frame still and let the hover
+    // bob supply the motion, so the brain always has an idle clip.
+    if (!actions.idle && actions.run) {
+      actions.idle = { frames: [actions.run.frames[0]], fps: 4, loop: true };
+    }
+
     if (!Object.keys(actions).length) continue;
     const target = Math.max(8, playerBodyH * enemiesConfig.bodyHeightScale) * (cfg.scale ?? 1);
     const scale = Phaser.Math.Clamp(target / Math.max(1, entry.bodyH), 0.05, 4);

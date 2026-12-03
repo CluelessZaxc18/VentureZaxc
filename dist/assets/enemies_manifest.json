@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-03T03:07:22.295Z",
+  "generatedAt": "2026-12-03T07:23:43.720Z",
   "playerOnScreenH": 114,
   "targetBodyH": 125,
   "enemies": [
@@ -1081,6 +1081,896 @@
               ]
             }
           }
+        }
+      }
+    },
+    {
+      "id": "voidclaw_stalker",
+      "name": "Voidclaw Stalker",
+      "folder": "Enemy Mobs",
+      "bodyH": 97,
+      "runtimeScale": 1.289,
+      "hurtbox": {
+        "x": -29,
+        "y": -97,
+        "w": 58,
+        "h": 97
+      },
+      "feetVariance": {
+        "run": 4,
+        "attack": 2,
+        "die": 2
+      },
+      "background": [
+        5,
+        248,
+        28
+      ],
+      "actions": {
+        "run": {
+          "fps": 12,
+          "loop": true,
+          "count": 6,
+          "frames": [
+            {
+              "frame": 1,
+              "src": "assets/enemies/voidclaw_stalker/run_01.png",
+              "w": 191,
+              "h": 121,
+              "groundGap": 5,
+              "bbox": {
+                "x": 6,
+                "y": 4,
+                "w": 178,
+                "h": 112
+              },
+              "body": {
+                "x": 36,
+                "y": 35,
+                "w": 101,
+                "h": 81
+              },
+              "bodyH": 90,
+              "baked": false
+            },
+            {
+              "frame": 2,
+              "src": "assets/enemies/voidclaw_stalker/run_02.png",
+              "w": 199,
+              "h": 121,
+              "groundGap": 6,
+              "bbox": {
+                "x": 6,
+                "y": 7,
+                "w": 186,
+                "h": 108
+              },
+              "body": {
+                "x": 37,
+                "y": 35,
+                "w": 104,
+                "h": 80
+              },
+              "bodyH": 89,
+              "baked": false
+            },
+            {
+              "frame": 3,
+              "src": "assets/enemies/voidclaw_stalker/run_03.png",
+              "w": 200,
+              "h": 125,
+              "groundGap": 5,
+              "bbox": {
+                "x": 3,
+                "y": 3,
+                "w": 192,
+                "h": 117
+              },
+              "body": {
+                "x": 39,
+                "y": 37,
+                "w": 93,
+                "h": 83
+              },
+              "bodyH": 92,
+              "baked": false
+            },
+            {
+              "frame": 4,
+              "src": "assets/enemies/voidclaw_stalker/run_04.png",
+              "w": 184,
+              "h": 121,
+              "groundGap": 5,
+              "bbox": {
+                "x": 6,
+                "y": 3,
+                "w": 170,
+                "h": 113
+              },
+              "body": {
+                "x": 38,
+                "y": 33,
+                "w": 95,
+                "h": 83
+              },
+              "bodyH": 92,
+              "baked": false
+            },
+            {
+              "frame": 5,
+              "src": "assets/enemies/voidclaw_stalker/run_05.png",
+              "w": 189,
+              "h": 118,
+              "groundGap": 2,
+              "bbox": {
+                "x": 3,
+                "y": 4,
+                "w": 183,
+                "h": 112
+              },
+              "body": {
+                "x": 38,
+                "y": 37,
+                "w": 90,
+                "h": 79
+              },
+              "bodyH": 88,
+              "baked": false
+            },
+            {
+              "frame": 6,
+              "src": "assets/enemies/voidclaw_stalker/run_06.png",
+              "w": 191,
+              "h": 126,
+              "groundGap": 2,
+              "bbox": {
+                "x": 6,
+                "y": 4,
+                "w": 178,
+                "h": 120
+              },
+              "body": {
+                "x": 38,
+                "y": 35,
+                "w": 104,
+                "h": 89
+              },
+              "bodyH": 99,
+              "baked": false
+            }
+          ]
+        },
+        "attack": {
+          "fps": 12,
+          "loop": false,
+          "count": 8,
+          "frames": [
+            {
+              "frame": 1,
+              "src": "assets/enemies/voidclaw_stalker/attack_01.png",
+              "w": 174,
+              "h": 132,
+              "groundGap": 3,
+              "bbox": {
+                "x": 4,
+                "y": 4,
+                "w": 165,
+                "h": 125
+              },
+              "body": {
+                "x": 39,
+                "y": 42,
+                "w": 91,
+                "h": 87
+              },
+              "bodyH": 97,
+              "baked": false
+            },
+            {
+              "frame": 2,
+              "src": "assets/enemies/voidclaw_stalker/attack_02.png",
+              "w": 166,
+              "h": 157,
+              "groundGap": 3,
+              "bbox": {
+                "x": 7,
+                "y": 4,
+                "w": 153,
+                "h": 150
+              },
+              "body": {
+                "x": 32,
+                "y": 60,
+                "w": 97,
+                "h": 94
+              },
+              "bodyH": 104,
+              "baked": false
+            },
+            {
+              "frame": 3,
+              "src": "assets/enemies/voidclaw_stalker/attack_03.png",
+              "w": 189,
+              "h": 167,
+              "groundGap": 5,
+              "bbox": {
+                "x": 3,
+                "y": 6,
+                "w": 181,
+                "h": 156
+              },
+              "body": {
+                "x": 64,
+                "y": 22,
+                "w": 99,
+                "h": 107
+              },
+              "bodyH": 119,
+              "baked": false
+            },
+            {
+              "frame": 4,
+              "src": "assets/enemies/voidclaw_stalker/attack_04.png",
+              "w": 202,
+              "h": 167,
+              "groundGap": 4,
+              "bbox": {
+                "x": 6,
+                "y": 7,
+                "w": 192,
+                "h": 156
+              },
+              "body": {
+                "x": 59,
+                "y": 33,
+                "w": 115,
+                "h": 130
+              },
+              "bodyH": 144,
+              "baked": false
+            },
+            {
+              "frame": 5,
+              "src": "assets/enemies/voidclaw_stalker/attack_05.png",
+              "w": 214,
+              "h": 179,
+              "groundGap": 5,
+              "bbox": {
+                "x": 2,
+                "y": 6,
+                "w": 208,
+                "h": 168
+              },
+              "body": {
+                "x": 61,
+                "y": 62,
+                "w": 118,
+                "h": 112
+              },
+              "bodyH": 124,
+              "baked": false
+            },
+            {
+              "frame": 6,
+              "src": "assets/enemies/voidclaw_stalker/attack_06.png",
+              "w": 174,
+              "h": 178,
+              "groundGap": 4,
+              "bbox": {
+                "x": 1,
+                "y": 26,
+                "w": 169,
+                "h": 148
+              },
+              "body": {
+                "x": 47,
+                "y": 69,
+                "w": 96,
+                "h": 105
+              },
+              "bodyH": 117,
+              "baked": false
+            },
+            {
+              "frame": 7,
+              "src": "assets/enemies/voidclaw_stalker/attack_07.png",
+              "w": 151,
+              "h": 160,
+              "groundGap": 3,
+              "bbox": {
+                "x": 5,
+                "y": 6,
+                "w": 140,
+                "h": 151
+              },
+              "body": {
+                "x": 30,
+                "y": 63,
+                "w": 93,
+                "h": 94
+              },
+              "bodyH": 104,
+              "baked": false
+            },
+            {
+              "frame": 8,
+              "src": "assets/enemies/voidclaw_stalker/attack_08.png",
+              "w": 146,
+              "h": 144,
+              "groundGap": 5,
+              "bbox": {
+                "x": 9,
+                "y": 24,
+                "w": 134,
+                "h": 115
+              },
+              "body": {
+                "x": 38,
+                "y": 54,
+                "w": 75,
+                "h": 85
+              },
+              "bodyH": 94,
+              "baked": false
+            }
+          ]
+        },
+        "die": {
+          "fps": 12,
+          "loop": false,
+          "count": 5,
+          "frames": [
+            {
+              "frame": 1,
+              "src": "assets/enemies/voidclaw_stalker/die_01.png",
+              "w": 210,
+              "h": 132,
+              "groundGap": 3,
+              "bbox": {
+                "x": 19,
+                "y": 5,
+                "w": 186,
+                "h": 124
+              },
+              "body": {
+                "x": 52,
+                "y": 48,
+                "w": 114,
+                "h": 81
+              },
+              "bodyH": 90,
+              "baked": false
+            },
+            {
+              "frame": 2,
+              "src": "assets/enemies/voidclaw_stalker/die_02.png",
+              "w": 216,
+              "h": 151,
+              "groundGap": 5,
+              "bbox": {
+                "x": 15,
+                "y": 3,
+                "w": 193,
+                "h": 143
+              },
+              "body": {
+                "x": 52,
+                "y": 57,
+                "w": 94,
+                "h": 89
+              },
+              "bodyH": 99,
+              "baked": false
+            },
+            {
+              "frame": 3,
+              "src": "assets/enemies/voidclaw_stalker/die_03.png",
+              "w": 207,
+              "h": 150,
+              "groundGap": 4,
+              "bbox": {
+                "x": 12,
+                "y": 3,
+                "w": 170,
+                "h": 143
+              },
+              "body": {
+                "x": 44,
+                "y": 80,
+                "w": 96,
+                "h": 66
+              },
+              "bodyH": 73,
+              "baked": false
+            },
+            {
+              "frame": 4,
+              "src": "assets/enemies/voidclaw_stalker/die_04.png",
+              "w": 208,
+              "h": 151,
+              "groundGap": 3,
+              "bbox": {
+                "x": 15,
+                "y": 2,
+                "w": 167,
+                "h": 146
+              },
+              "body": {
+                "x": 57,
+                "y": 70,
+                "w": 92,
+                "h": 78
+              },
+              "bodyH": 87,
+              "baked": false
+            },
+            {
+              "frame": 5,
+              "src": "assets/enemies/voidclaw_stalker/die_05.png",
+              "w": 209,
+              "h": 150,
+              "groundGap": 3,
+              "bbox": {
+                "x": 15,
+                "y": 6,
+                "w": 171,
+                "h": 141
+              },
+              "body": {
+                "x": 74,
+                "y": 50,
+                "w": 21,
+                "h": 97
+              },
+              "bodyH": 108,
+              "baked": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "voidshard_wraith",
+      "name": "Voidshard Wraith",
+      "folder": "Enemy Mobs",
+      "bodyH": 100,
+      "runtimeScale": 1.25,
+      "hurtbox": {
+        "x": -30,
+        "y": -100,
+        "w": 60,
+        "h": 100
+      },
+      "feetVariance": {
+        "run": 3,
+        "attack": 6,
+        "die": 1
+      },
+      "background": [
+        3,
+        248,
+        33
+      ],
+      "actions": {
+        "run": {
+          "fps": 12,
+          "loop": true,
+          "count": 6,
+          "frames": [
+            {
+              "frame": 1,
+              "src": "assets/enemies/voidshard_wraith/run_01.png",
+              "w": 151,
+              "h": 173,
+              "groundGap": 5,
+              "bbox": {
+                "x": 4,
+                "y": 3,
+                "w": 142,
+                "h": 165
+              },
+              "body": {
+                "x": 49,
+                "y": 45,
+                "w": 78,
+                "h": 87
+              },
+              "bodyH": 97,
+              "baked": false
+            },
+            {
+              "frame": 2,
+              "src": "assets/enemies/voidshard_wraith/run_02.png",
+              "w": 161,
+              "h": 170,
+              "groundGap": 2,
+              "bbox": {
+                "x": 5,
+                "y": 6,
+                "w": 149,
+                "h": 162
+              },
+              "body": {
+                "x": 50,
+                "y": 43,
+                "w": 82,
+                "h": 90
+              },
+              "bodyH": 100,
+              "baked": false
+            },
+            {
+              "frame": 3,
+              "src": "assets/enemies/voidshard_wraith/run_03.png",
+              "w": 161,
+              "h": 171,
+              "groundGap": 4,
+              "bbox": {
+                "x": 4,
+                "y": 6,
+                "w": 151,
+                "h": 161
+              },
+              "body": {
+                "x": 45,
+                "y": 46,
+                "w": 89,
+                "h": 85
+              },
+              "bodyH": 94,
+              "baked": false
+            },
+            {
+              "frame": 4,
+              "src": "assets/enemies/voidshard_wraith/run_04.png",
+              "w": 155,
+              "h": 165,
+              "groundGap": 3,
+              "bbox": {
+                "x": 4,
+                "y": 5,
+                "w": 148,
+                "h": 157
+              },
+              "body": {
+                "x": 42,
+                "y": 44,
+                "w": 91,
+                "h": 79
+              },
+              "bodyH": 88,
+              "baked": false
+            },
+            {
+              "frame": 5,
+              "src": "assets/enemies/voidshard_wraith/run_05.png",
+              "w": 159,
+              "h": 156,
+              "groundGap": 2,
+              "bbox": {
+                "x": 4,
+                "y": 4,
+                "w": 150,
+                "h": 150
+              },
+              "body": {
+                "x": 50,
+                "y": 41,
+                "w": 82,
+                "h": 84
+              },
+              "bodyH": 93,
+              "baked": false
+            },
+            {
+              "frame": 6,
+              "src": "assets/enemies/voidshard_wraith/run_06.png",
+              "w": 158,
+              "h": 164,
+              "groundGap": 3,
+              "bbox": {
+                "x": 4,
+                "y": 7,
+                "w": 152,
+                "h": 154
+              },
+              "body": {
+                "x": 55,
+                "y": 47,
+                "w": 74,
+                "h": 83
+              },
+              "bodyH": 92,
+              "baked": false
+            }
+          ]
+        },
+        "attack": {
+          "fps": 12,
+          "loop": false,
+          "count": 8,
+          "frames": [
+            {
+              "frame": 1,
+              "src": "assets/enemies/voidshard_wraith/attack_01.png",
+              "w": 136,
+              "h": 162,
+              "groundGap": 4,
+              "bbox": {
+                "x": 6,
+                "y": 5,
+                "w": 125,
+                "h": 153
+              },
+              "body": {
+                "x": 52,
+                "y": 55,
+                "w": 63,
+                "h": 103
+              },
+              "bodyH": 115,
+              "baked": false
+            },
+            {
+              "frame": 2,
+              "src": "assets/enemies/voidshard_wraith/attack_02.png",
+              "w": 154,
+              "h": 170,
+              "groundGap": 4,
+              "bbox": {
+                "x": 5,
+                "y": 4,
+                "w": 146,
+                "h": 162
+              },
+              "body": {
+                "x": 49,
+                "y": 25,
+                "w": 67,
+                "h": 108
+              },
+              "bodyH": 120,
+              "baked": false
+            },
+            {
+              "frame": 3,
+              "src": "assets/enemies/voidshard_wraith/attack_03.png",
+              "w": 160,
+              "h": 159,
+              "groundGap": 4,
+              "bbox": {
+                "x": 4,
+                "y": 5,
+                "w": 135,
+                "h": 150
+              },
+              "body": {
+                "x": 46,
+                "y": 44,
+                "w": 52,
+                "h": 81
+              },
+              "bodyH": 90,
+              "baked": false
+            },
+            {
+              "frame": 4,
+              "src": "assets/enemies/voidshard_wraith/attack_04.png",
+              "w": 183,
+              "h": 168,
+              "groundGap": 2,
+              "bbox": {
+                "x": 5,
+                "y": 8,
+                "w": 175,
+                "h": 158
+              },
+              "body": {
+                "x": 57,
+                "y": 51,
+                "w": 104,
+                "h": 115
+              },
+              "bodyH": 128,
+              "baked": false
+            },
+            {
+              "frame": 5,
+              "src": "assets/enemies/voidshard_wraith/attack_05.png",
+              "w": 208,
+              "h": 175,
+              "groundGap": 8,
+              "bbox": {
+                "x": 17,
+                "y": 14,
+                "w": 138,
+                "h": 153
+              },
+              "body": {
+                "x": 64,
+                "y": 49,
+                "w": 51,
+                "h": 118
+              },
+              "bodyH": 131,
+              "baked": false
+            },
+            {
+              "frame": 6,
+              "src": "assets/enemies/voidshard_wraith/attack_06.png",
+              "w": 169,
+              "h": 177,
+              "groundGap": 5,
+              "bbox": {
+                "x": 5,
+                "y": 5,
+                "w": 160,
+                "h": 167
+              },
+              "body": {
+                "x": 38,
+                "y": 42,
+                "w": 85,
+                "h": 130
+              },
+              "bodyH": 145,
+              "baked": false
+            },
+            {
+              "frame": 7,
+              "src": "assets/enemies/voidshard_wraith/attack_07.png",
+              "w": 182,
+              "h": 175,
+              "groundGap": 4,
+              "bbox": {
+                "x": 5,
+                "y": 15,
+                "w": 171,
+                "h": 156
+              },
+              "body": {
+                "x": 46,
+                "y": 63,
+                "w": 107,
+                "h": 108
+              },
+              "bodyH": 120,
+              "baked": false
+            },
+            {
+              "frame": 8,
+              "src": "assets/enemies/voidshard_wraith/attack_08.png",
+              "w": 166,
+              "h": 177,
+              "groundGap": 6,
+              "bbox": {
+                "x": 3,
+                "y": 23,
+                "w": 159,
+                "h": 148
+              },
+              "body": {
+                "x": 50,
+                "y": 72,
+                "w": 91,
+                "h": 99
+              },
+              "bodyH": 110,
+              "baked": false
+            }
+          ]
+        },
+        "die": {
+          "fps": 12,
+          "loop": false,
+          "count": 5,
+          "frames": [
+            {
+              "frame": 1,
+              "src": "assets/enemies/voidshard_wraith/die_01.png",
+              "w": 183,
+              "h": 186,
+              "groundGap": 4,
+              "bbox": {
+                "x": 5,
+                "y": 33,
+                "w": 155,
+                "h": 149
+              },
+              "body": {
+                "x": 44,
+                "y": 70,
+                "w": 93,
+                "h": 112
+              },
+              "bodyH": 125,
+              "baked": false
+            },
+            {
+              "frame": 2,
+              "src": "assets/enemies/voidshard_wraith/die_02.png",
+              "w": 197,
+              "h": 200,
+              "groundGap": 3,
+              "bbox": {
+                "x": 5,
+                "y": 5,
+                "w": 188,
+                "h": 192
+              },
+              "body": {
+                "x": 56,
+                "y": 74,
+                "w": 92,
+                "h": 90
+              },
+              "bodyH": 100,
+              "baked": false
+            },
+            {
+              "frame": 3,
+              "src": "assets/enemies/voidshard_wraith/die_03.png",
+              "w": 204,
+              "h": 177,
+              "groundGap": 4,
+              "bbox": {
+                "x": 20,
+                "y": 52,
+                "w": 167,
+                "h": 121
+              },
+              "body": {
+                "x": 49,
+                "y": 86,
+                "w": 100,
+                "h": 87
+              },
+              "bodyH": 97,
+              "baked": false
+            },
+            {
+              "frame": 4,
+              "src": "assets/enemies/voidshard_wraith/die_04.png",
+              "w": 213,
+              "h": 183,
+              "groundGap": 3,
+              "bbox": {
+                "x": 28,
+                "y": 58,
+                "w": 168,
+                "h": 122
+              },
+              "body": {
+                "x": 59,
+                "y": 104,
+                "w": 92,
+                "h": 76
+              },
+              "bodyH": 84,
+              "baked": false
+            },
+            {
+              "frame": 5,
+              "src": "assets/enemies/voidshard_wraith/die_05.png",
+              "w": 197,
+              "h": 145,
+              "groundGap": 4,
+              "bbox": {
+                "x": 6,
+                "y": 7,
+                "w": 171,
+                "h": 134
+              },
+              "body": {
+                "x": 57,
+                "y": 63,
+                "w": 56,
+                "h": 78
+              },
+              "bodyH": 87,
+              "baked": false
+            }
+          ]
         }
       }
     }

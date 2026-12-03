@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { decodePNG, encodePNG, resizeImage } from './png.mjs';
+import { isMobFolder, parseMobFrameName } from './enemy-mobs.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = path.join(ROOT, 'Enemy Character Assets');
@@ -461,6 +462,8 @@ function main() {
   const keep = new Set();
 
   for (const dir of dirs) {
+    // Enemy Mobs/ holds several enemy types; its own step is below.
+    if (isMobFolder(dir.name)) continue;
     const dirAbs = path.join(SRC, dir.name);
     const folderName = folderEnemyName(dir.name);
     const entries = fs.readdirSync(dirAbs, { withFileTypes: true });
@@ -522,6 +525,37 @@ function main() {
         list.push({ frame: parsed.frame, file, abs: path.join(powerAbs, file) });
         power.kinds.set(parsed.kind, list);
       }
+    }
+  }
+
+  // Enemy Mobs/ step: the text before the action word picks the enemy type, so
+  // "First Enemy Mob ..." never merges into the boss "First Enemy Boss".
+  for (const dir of dirs) {
+    if (!isMobFolder(dir.name)) continue;
+    const dirAbs = path.join(SRC, dir.name);
+    for (const entry of fs.readdirSync(dirAbs, { withFileTypes: true })) {
+      if (!entry.isFile() || !/\.png$/i.test(entry.name)) continue;
+      const parsed = parseMobFrameName(path.parse(entry.name).name);
+      if (!parsed) {
+        unmapped.push({
+          source: `Enemy Character Assets/${dir.name}/${entry.name}`,
+          reason: 'mob type/action not recognised (see tools/enemy-mobs.mjs)',
+        });
+        continue;
+      }
+      const { id, name } = parsed.type;
+      if (!enemies.has(id)) enemies.set(id, { id, name, folder: dir.name, actions: new Map(), powers: new Map(), chroma: null });
+      const enemy = enemies.get(id);
+      const list = enemy.actions.get(parsed.action) ?? [];
+      if (list.some((f) => f.frame === parsed.frame)) {
+        conflicts.push({
+          source: `Enemy Character Assets/${dir.name}/${entry.name}`,
+          reason: `duplicate ${parsed.action} frame ${parsed.frame}`,
+        });
+        continue;
+      }
+      list.push({ frame: parsed.frame, file: entry.name, abs: path.join(dirAbs, entry.name) });
+      enemy.actions.set(parsed.action, list);
     }
   }
 

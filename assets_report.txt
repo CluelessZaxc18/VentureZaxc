@@ -1,5 +1,5 @@
 VentureZaxc asset report
-generated: 2026-12-03T06:05:34.938Z
+generated: 2026-12-03T07:25:53.753Z
 copied: 4  skipped (unchanged): 63
 
 ACTIONS (8)
@@ -34,25 +34,13 @@ ENEMIES (3)
     chroma: bg=[11,250,15] removed=587084 greenEdgeLeft=7
     power_1  folder="Enemy Power 1"  frames charge=8(body) blast=3(body) projectile=3(effect) impact=9(effect)
     power_1 chroma: removed=544946 greenEdgeLeft=9
-  first_enemy_mob  name="First Enemy Mob"  bodyH=104px  target=125px  frames attack=8 die=5
-    hurtbox x=-31 y=-104 w=62 h=104 (texture px, anchored at feet)
-    feet variance: attack=2px die=2px
-    chroma: bg=[6,249,30] removed=233581 greenEdgeLeft=0
-  second_enemy_mob  name="Second Enemy Mob"  bodyH=115px  target=125px  frames attack=8 die=5
-    hurtbox x=-35 y=-115 w=69 h=115 (texture px, anchored at feet)
-    feet variance: attack=6px die=1px
-    chroma: bg=[5,249,33] removed=256655 greenEdgeLeft=22
-UNMAPPED ENEMY NAMES (12)
-  Enemy Character Assets/Enemy Mobs/First Enemy Mob Crawling Frame 1.png  (no action word (Standing/Running/Attacking/Jumping/Dying))
-  Enemy Character Assets/Enemy Mobs/First Enemy Mob Crawling Frame 2.png  (no action word (Standing/Running/Attacking/Jumping/Dying))
-  Enemy Character Assets/Enemy Mobs/First Enemy Mob Crawling Frame 3.png  (no action word (Standing/Running/Attacking/Jumping/Dying))
-  Enemy Character Assets/Enemy Mobs/First Enemy Mob Crawling Frame 4.png  (no action word (Standing/Running/Attacking/Jumping/Dying))
-  Enemy Character Assets/Enemy Mobs/First Enemy Mob Crawling Frame 5.png  (no action word (Standing/Running/Attacking/Jumping/Dying))
-  Enemy Character Assets/Enemy Mobs/First Enemy Mob Crawling Frame 6.png  (no action word (Standing/Running/Attacking/Jumping/Dying))
-  Enemy Character Assets/Enemy Mobs/Second Enemy Mob Levitating Frame 1.png  (no action word (Standing/Running/Attacking/Jumping/Dying))
-  Enemy Character Assets/Enemy Mobs/Second Enemy Mob Levitating Frame 2.png  (no action word (Standing/Running/Attacking/Jumping/Dying))
-  Enemy Character Assets/Enemy Mobs/Second Enemy Mob Levitating Frame 3.png  (no action word (Standing/Running/Attacking/Jumping/Dying))
-  Enemy Character Assets/Enemy Mobs/Second Enemy Mob Levitating Frame 4.png  (no action word (Standing/Running/Attacking/Jumping/Dying))
-  Enemy Character Assets/Enemy Mobs/Second Enemy Mob Levitating Frame 5.png  (no action word (Standing/Running/Attacking/Jumping/Dying))
-  Enemy Character Assets/Enemy Mobs/Second Enemy Mob Levitating Frame 6.png  (no action word (Standing/Running/Attacking/Jumping/Dying))
+  voidclaw_stalker  name="Voidclaw Stalker"  bodyH=97px  target=125px  frames run=6 attack=8 die=5
+    hurtbox x=-29 y=-97 w=58 h=97 (texture px, anchored at feet)
+    feet variance: run=4px attack=2px die=2px
+    chroma: bg=[5,248,28] removed=314202 greenEdgeLeft=0
+  voidshard_wraith  name="Voidshard Wraith"  bodyH=100px  target=125px  frames run=6 attack=8 die=5
+    hurtbox x=-30 y=-100 w=60 h=100 (texture px, anchored at feet)
+    feet variance: run=3px attack=6px die=1px
+    chroma: bg=[3,248,33] removed=353488 greenEdgeLeft=22
+UNMAPPED ENEMY NAMES (0)
 ENEMY CONFLICTS (0)
