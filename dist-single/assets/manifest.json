@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-03T03:08:04.777Z",
+  "generatedAt": "2026-12-03T06:05:34.938Z",
   "base": "assets",
   "actions": [
     {
@@ -561,13 +561,6 @@
     }
   ],
   "backgrounds": [
-    {
-      "id": "background_landscape_1",
-      "index": 1,
-      "src": "assets/backgrounds/background_landscape_1.png",
-      "w": 1672,
-      "h": 941
-    },
     {
       "id": "background_landscape_2",
       "index": 2,

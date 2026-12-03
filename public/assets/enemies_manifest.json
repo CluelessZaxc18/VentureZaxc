@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-03T03:08:16.990Z",
+  "generatedAt": "2026-12-03T06:05:57.534Z",
   "playerOnScreenH": 114,
   "targetBodyH": 125,
   "enemies": [
@@ -1083,8 +1083,679 @@
           }
         }
       }
+    },
+    {
+      "id": "first_enemy_mob",
+      "name": "First Enemy Mob",
+      "folder": "Enemy Mobs",
+      "bodyH": 104,
+      "runtimeScale": 1.202,
+      "hurtbox": {
+        "x": -31,
+        "y": -104,
+        "w": 62,
+        "h": 104
+      },
+      "feetVariance": {
+        "attack": 2,
+        "die": 2
+      },
+      "background": [
+        6,
+        249,
+        30
+      ],
+      "actions": {
+        "attack": {
+          "fps": 12,
+          "loop": false,
+          "count": 8,
+          "frames": [
+            {
+              "frame": 1,
+              "src": "assets/enemies/first_enemy_mob/attack_01.png",
+              "w": 174,
+              "h": 132,
+              "groundGap": 3,
+              "bbox": {
+                "x": 4,
+                "y": 4,
+                "w": 165,
+                "h": 125
+              },
+              "body": {
+                "x": 39,
+                "y": 42,
+                "w": 91,
+                "h": 87
+              },
+              "bodyH": 97,
+              "baked": false
+            },
+            {
+              "frame": 2,
+              "src": "assets/enemies/first_enemy_mob/attack_02.png",
+              "w": 166,
+              "h": 157,
+              "groundGap": 3,
+              "bbox": {
+                "x": 7,
+                "y": 4,
+                "w": 153,
+                "h": 150
+              },
+              "body": {
+                "x": 32,
+                "y": 60,
+                "w": 97,
+                "h": 94
+              },
+              "bodyH": 104,
+              "baked": false
+            },
+            {
+              "frame": 3,
+              "src": "assets/enemies/first_enemy_mob/attack_03.png",
+              "w": 189,
+              "h": 167,
+              "groundGap": 5,
+              "bbox": {
+                "x": 3,
+                "y": 6,
+                "w": 181,
+                "h": 156
+              },
+              "body": {
+                "x": 64,
+                "y": 22,
+                "w": 99,
+                "h": 107
+              },
+              "bodyH": 119,
+              "baked": false
+            },
+            {
+              "frame": 4,
+              "src": "assets/enemies/first_enemy_mob/attack_04.png",
+              "w": 202,
+              "h": 167,
+              "groundGap": 4,
+              "bbox": {
+                "x": 6,
+                "y": 7,
+                "w": 192,
+                "h": 156
+              },
+              "body": {
+                "x": 59,
+                "y": 33,
+                "w": 115,
+                "h": 130
+              },
+              "bodyH": 144,
+              "baked": false
+            },
+            {
+              "frame": 5,
+              "src": "assets/enemies/first_enemy_mob/attack_05.png",
+              "w": 214,
+              "h": 179,
+              "groundGap": 5,
+              "bbox": {
+                "x": 2,
+                "y": 6,
+                "w": 208,
+                "h": 168
+              },
+              "body": {
+                "x": 61,
+                "y": 62,
+                "w": 118,
+                "h": 112
+              },
+              "bodyH": 124,
+              "baked": false
+            },
+            {
+              "frame": 6,
+              "src": "assets/enemies/first_enemy_mob/attack_06.png",
+              "w": 174,
+              "h": 178,
+              "groundGap": 4,
+              "bbox": {
+                "x": 1,
+                "y": 26,
+                "w": 169,
+                "h": 148
+              },
+              "body": {
+                "x": 47,
+                "y": 69,
+                "w": 96,
+                "h": 105
+              },
+              "bodyH": 117,
+              "baked": false
+            },
+            {
+              "frame": 7,
+              "src": "assets/enemies/first_enemy_mob/attack_07.png",
+              "w": 151,
+              "h": 160,
+              "groundGap": 3,
+              "bbox": {
+                "x": 5,
+                "y": 6,
+                "w": 140,
+                "h": 151
+              },
+              "body": {
+                "x": 30,
+                "y": 63,
+                "w": 93,
+                "h": 94
+              },
+              "bodyH": 104,
+              "baked": false
+            },
+            {
+              "frame": 8,
+              "src": "assets/enemies/first_enemy_mob/attack_08.png",
+              "w": 146,
+              "h": 144,
+              "groundGap": 5,
+              "bbox": {
+                "x": 9,
+                "y": 24,
+                "w": 134,
+                "h": 115
+              },
+              "body": {
+                "x": 38,
+                "y": 54,
+                "w": 75,
+                "h": 85
+              },
+              "bodyH": 94,
+              "baked": false
+            }
+          ]
+        },
+        "die": {
+          "fps": 12,
+          "loop": false,
+          "count": 5,
+          "frames": [
+            {
+              "frame": 1,
+              "src": "assets/enemies/first_enemy_mob/die_01.png",
+              "w": 210,
+              "h": 132,
+              "groundGap": 3,
+              "bbox": {
+                "x": 19,
+                "y": 5,
+                "w": 186,
+                "h": 124
+              },
+              "body": {
+                "x": 52,
+                "y": 48,
+                "w": 114,
+                "h": 81
+              },
+              "bodyH": 90,
+              "baked": false
+            },
+            {
+              "frame": 2,
+              "src": "assets/enemies/first_enemy_mob/die_02.png",
+              "w": 216,
+              "h": 151,
+              "groundGap": 5,
+              "bbox": {
+                "x": 15,
+                "y": 3,
+                "w": 193,
+                "h": 143
+              },
+              "body": {
+                "x": 52,
+                "y": 57,
+                "w": 94,
+                "h": 89
+              },
+              "bodyH": 99,
+              "baked": false
+            },
+            {
+              "frame": 3,
+              "src": "assets/enemies/first_enemy_mob/die_03.png",
+              "w": 207,
+              "h": 150,
+              "groundGap": 4,
+              "bbox": {
+                "x": 12,
+                "y": 3,
+                "w": 170,
+                "h": 143
+              },
+              "body": {
+                "x": 44,
+                "y": 80,
+                "w": 96,
+                "h": 66
+              },
+              "bodyH": 73,
+              "baked": false
+            },
+            {
+              "frame": 4,
+              "src": "assets/enemies/first_enemy_mob/die_04.png",
+              "w": 208,
+              "h": 151,
+              "groundGap": 3,
+              "bbox": {
+                "x": 15,
+                "y": 2,
+                "w": 167,
+                "h": 146
+              },
+              "body": {
+                "x": 57,
+                "y": 70,
+                "w": 92,
+                "h": 78
+              },
+              "bodyH": 87,
+              "baked": false
+            },
+            {
+              "frame": 5,
+              "src": "assets/enemies/first_enemy_mob/die_05.png",
+              "w": 209,
+              "h": 150,
+              "groundGap": 3,
+              "bbox": {
+                "x": 15,
+                "y": 6,
+                "w": 171,
+                "h": 141
+              },
+              "body": {
+                "x": 74,
+                "y": 50,
+                "w": 21,
+                "h": 97
+              },
+              "bodyH": 108,
+              "baked": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "second_enemy_mob",
+      "name": "Second Enemy Mob",
+      "folder": "Enemy Mobs",
+      "bodyH": 115,
+      "runtimeScale": 1.087,
+      "hurtbox": {
+        "x": -35,
+        "y": -115,
+        "w": 69,
+        "h": 115
+      },
+      "feetVariance": {
+        "attack": 6,
+        "die": 1
+      },
+      "background": [
+        5,
+        249,
+        33
+      ],
+      "actions": {
+        "attack": {
+          "fps": 12,
+          "loop": false,
+          "count": 8,
+          "frames": [
+            {
+              "frame": 1,
+              "src": "assets/enemies/second_enemy_mob/attack_01.png",
+              "w": 136,
+              "h": 162,
+              "groundGap": 4,
+              "bbox": {
+                "x": 6,
+                "y": 5,
+                "w": 125,
+                "h": 153
+              },
+              "body": {
+                "x": 52,
+                "y": 55,
+                "w": 63,
+                "h": 103
+              },
+              "bodyH": 115,
+              "baked": false
+            },
+            {
+              "frame": 2,
+              "src": "assets/enemies/second_enemy_mob/attack_02.png",
+              "w": 154,
+              "h": 170,
+              "groundGap": 4,
+              "bbox": {
+                "x": 5,
+                "y": 4,
+                "w": 146,
+                "h": 162
+              },
+              "body": {
+                "x": 49,
+                "y": 25,
+                "w": 67,
+                "h": 108
+              },
+              "bodyH": 120,
+              "baked": false
+            },
+            {
+              "frame": 3,
+              "src": "assets/enemies/second_enemy_mob/attack_03.png",
+              "w": 160,
+              "h": 159,
+              "groundGap": 4,
+              "bbox": {
+                "x": 4,
+                "y": 5,
+                "w": 135,
+                "h": 150
+              },
+              "body": {
+                "x": 46,
+                "y": 44,
+                "w": 52,
+                "h": 81
+              },
+              "bodyH": 90,
+              "baked": false
+            },
+            {
+              "frame": 4,
+              "src": "assets/enemies/second_enemy_mob/attack_04.png",
+              "w": 183,
+              "h": 168,
+              "groundGap": 2,
+              "bbox": {
+                "x": 5,
+                "y": 8,
+                "w": 175,
+                "h": 158
+              },
+              "body": {
+                "x": 57,
+                "y": 51,
+                "w": 104,
+                "h": 115
+              },
+              "bodyH": 128,
+              "baked": false
+            },
+            {
+              "frame": 5,
+              "src": "assets/enemies/second_enemy_mob/attack_05.png",
+              "w": 208,
+              "h": 175,
+              "groundGap": 8,
+              "bbox": {
+                "x": 17,
+                "y": 14,
+                "w": 138,
+                "h": 153
+              },
+              "body": {
+                "x": 64,
+                "y": 49,
+                "w": 51,
+                "h": 118
+              },
+              "bodyH": 131,
+              "baked": false
+            },
+            {
+              "frame": 6,
+              "src": "assets/enemies/second_enemy_mob/attack_06.png",
+              "w": 169,
+              "h": 177,
+              "groundGap": 5,
+              "bbox": {
+                "x": 5,
+                "y": 5,
+                "w": 160,
+                "h": 167
+              },
+              "body": {
+                "x": 38,
+                "y": 42,
+                "w": 85,
+                "h": 130
+              },
+              "bodyH": 145,
+              "baked": false
+            },
+            {
+              "frame": 7,
+              "src": "assets/enemies/second_enemy_mob/attack_07.png",
+              "w": 182,
+              "h": 175,
+              "groundGap": 4,
+              "bbox": {
+                "x": 5,
+                "y": 15,
+                "w": 171,
+                "h": 156
+              },
+              "body": {
+                "x": 46,
+                "y": 63,
+                "w": 107,
+                "h": 108
+              },
+              "bodyH": 120,
+              "baked": false
+            },
+            {
+              "frame": 8,
+              "src": "assets/enemies/second_enemy_mob/attack_08.png",
+              "w": 166,
+              "h": 177,
+              "groundGap": 6,
+              "bbox": {
+                "x": 3,
+                "y": 23,
+                "w": 159,
+                "h": 148
+              },
+              "body": {
+                "x": 50,
+                "y": 72,
+                "w": 91,
+                "h": 99
+              },
+              "bodyH": 110,
+              "baked": false
+            }
+          ]
+        },
+        "die": {
+          "fps": 12,
+          "loop": false,
+          "count": 5,
+          "frames": [
+            {
+              "frame": 1,
+              "src": "assets/enemies/second_enemy_mob/die_01.png",
+              "w": 183,
+              "h": 186,
+              "groundGap": 4,
+              "bbox": {
+                "x": 5,
+                "y": 33,
+                "w": 155,
+                "h": 149
+              },
+              "body": {
+                "x": 44,
+                "y": 70,
+                "w": 93,
+                "h": 112
+              },
+              "bodyH": 125,
+              "baked": false
+            },
+            {
+              "frame": 2,
+              "src": "assets/enemies/second_enemy_mob/die_02.png",
+              "w": 197,
+              "h": 200,
+              "groundGap": 3,
+              "bbox": {
+                "x": 5,
+                "y": 5,
+                "w": 188,
+                "h": 192
+              },
+              "body": {
+                "x": 56,
+                "y": 74,
+                "w": 92,
+                "h": 90
+              },
+              "bodyH": 100,
+              "baked": false
+            },
+            {
+              "frame": 3,
+              "src": "assets/enemies/second_enemy_mob/die_03.png",
+              "w": 204,
+              "h": 177,
+              "groundGap": 4,
+              "bbox": {
+                "x": 20,
+                "y": 52,
+                "w": 167,
+                "h": 121
+              },
+              "body": {
+                "x": 49,
+                "y": 86,
+                "w": 100,
+                "h": 87
+              },
+              "bodyH": 97,
+              "baked": false
+            },
+            {
+              "frame": 4,
+              "src": "assets/enemies/second_enemy_mob/die_04.png",
+              "w": 213,
+              "h": 183,
+              "groundGap": 3,
+              "bbox": {
+                "x": 28,
+                "y": 58,
+                "w": 168,
+                "h": 122
+              },
+              "body": {
+                "x": 59,
+                "y": 104,
+                "w": 92,
+                "h": 76
+              },
+              "bodyH": 84,
+              "baked": false
+            },
+            {
+              "frame": 5,
+              "src": "assets/enemies/second_enemy_mob/die_05.png",
+              "w": 197,
+              "h": 145,
+              "groundGap": 4,
+              "bbox": {
+                "x": 6,
+                "y": 7,
+                "w": 171,
+                "h": 134
+              },
+              "body": {
+                "x": 57,
+                "y": 63,
+                "w": 56,
+                "h": 78
+              },
+              "bodyH": 87,
+              "baked": false
+            }
+          ]
+        }
+      }
     }
   ],
-  "unmapped": [],
+  "unmapped": [
+    {
+      "source": "Enemy Character Assets/Enemy Mobs/First Enemy Mob Crawling Frame 1.png",
+      "reason": "no action word (Standing/Running/Attacking/Jumping/Dying)"
+    },
+    {
+      "source": "Enemy Character Assets/Enemy Mobs/First Enemy Mob Crawling Frame 2.png",
+      "reason": "no action word (Standing/Running/Attacking/Jumping/Dying)"
+    },
+    {
+      "source": "Enemy Character Assets/Enemy Mobs/First Enemy Mob Crawling Frame 3.png",
+      "reason": "no action word (Standing/Running/Attacking/Jumping/Dying)"
+    },
+    {
+      "source": "Enemy Character Assets/Enemy Mobs/First Enemy Mob Crawling Frame 4.png",
+      "reason": "no action word (Standing/Running/Attacking/Jumping/Dying)"
+    },
+    {
+      "source": "Enemy Character Assets/Enemy Mobs/First Enemy Mob Crawling Frame 5.png",
+      "reason": "no action word (Standing/Running/Attacking/Jumping/Dying)"
+    },
+    {
+      "source": "Enemy Character Assets/Enemy Mobs/First Enemy Mob Crawling Frame 6.png",
+      "reason": "no action word (Standing/Running/Attacking/Jumping/Dying)"
+    },
+    {
+      "source": "Enemy Character Assets/Enemy Mobs/Second Enemy Mob Levitating Frame 1.png",
+      "reason": "no action word (Standing/Running/Attacking/Jumping/Dying)"
+    },
+    {
+      "source": "Enemy Character Assets/Enemy Mobs/Second Enemy Mob Levitating Frame 2.png",
+      "reason": "no action word (Standing/Running/Attacking/Jumping/Dying)"
+    },
+    {
+      "source": "Enemy Character Assets/Enemy Mobs/Second Enemy Mob Levitating Frame 3.png",
+      "reason": "no action word (Standing/Running/Attacking/Jumping/Dying)"
+    },
+    {
+      "source": "Enemy Character Assets/Enemy Mobs/Second Enemy Mob Levitating Frame 4.png",
+      "reason": "no action word (Standing/Running/Attacking/Jumping/Dying)"
+    },
+    {
+      "source": "Enemy Character Assets/Enemy Mobs/Second Enemy Mob Levitating Frame 5.png",
+      "reason": "no action word (Standing/Running/Attacking/Jumping/Dying)"
+    },
+    {
+      "source": "Enemy Character Assets/Enemy Mobs/Second Enemy Mob Levitating Frame 6.png",
+      "reason": "no action word (Standing/Running/Attacking/Jumping/Dying)"
+    }
+  ],
   "conflicts": []
 }

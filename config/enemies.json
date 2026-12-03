@@ -88,6 +88,34 @@
           }
         }
       ]
+    },
+    "first_enemy_mob": {
+      "name": "First Enemy Mob",
+      "maxHp": 150,
+      "behavior": "stand",
+      "entrance": "leapIn",
+      "facing": "right",
+      "scale": 1,
+      "hurtbox": {
+        "x": -31,
+        "y": -104,
+        "w": 62,
+        "h": 104
+      }
+    },
+    "second_enemy_mob": {
+      "name": "Second Enemy Mob",
+      "maxHp": 150,
+      "behavior": "stand",
+      "entrance": "leapIn",
+      "facing": "right",
+      "scale": 1,
+      "hurtbox": {
+        "x": -35,
+        "y": -115,
+        "w": 69,
+        "h": 115
+      }
     }
   }
 }

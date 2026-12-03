@@ -1,6 +1,6 @@
 VentureZaxc asset report
-generated: 2026-12-03T03:08:04.777Z
-copied: 4  skipped (unchanged): 64
+generated: 2026-12-03T06:05:34.938Z
+copied: 4  skipped (unchanged): 63
 
 ACTIONS (8)
   idle               source=frames  frames=4   size=236x314   grid=4x1 fps=6
@@ -12,8 +12,7 @@ ACTIONS (8)
   polearm_attack     source=frames  frames=8   size=191x177   grid=8x1 fps=20
   sword_attack       source=frames  frames=8   size=180x225   grid=8x1 fps=20
 
-BACKGROUNDS (6)
-  1. background_landscape_1  1672x941  assets/backgrounds/background_landscape_1.png
+BACKGROUNDS (5)
   2. background_landscape_2  1672x941  assets/backgrounds/background_landscape_2.png
   3. background_landscape_3  1672x941  assets/backgrounds/background_landscape_3.png
   4. background_landscape_4  1672x941  assets/backgrounds/background_landscape_4.png
@@ -28,12 +27,32 @@ PROJECTILES (1)
 
 UNMAPPED (0)
 
-ENEMIES (1)
+ENEMIES (3)
   first_enemy_boss  name="First Enemy Boss"  bodyH=126px  target=125px  frames idle=3 run=7 attack=8 jump=4 die=6
     hurtbox x=-50 y=-112 w=84 h=113 (texture px, anchored at feet)
     feet variance: idle=7px run=21px attack=10px jump=8px die=3px
     chroma: bg=[11,250,15] removed=587084 greenEdgeLeft=7
     power_1  folder="Enemy Power 1"  frames charge=8(body) blast=3(body) projectile=3(effect) impact=9(effect)
     power_1 chroma: removed=544946 greenEdgeLeft=9
-UNMAPPED ENEMY NAMES (0)
+  first_enemy_mob  name="First Enemy Mob"  bodyH=104px  target=125px  frames attack=8 die=5
+    hurtbox x=-31 y=-104 w=62 h=104 (texture px, anchored at feet)
+    feet variance: attack=2px die=2px
+    chroma: bg=[6,249,30] removed=233581 greenEdgeLeft=0
+  second_enemy_mob  name="Second Enemy Mob"  bodyH=115px  target=125px  frames attack=8 die=5
+    hurtbox x=-35 y=-115 w=69 h=115 (texture px, anchored at feet)
+    feet variance: attack=6px die=1px
+    chroma: bg=[5,249,33] removed=256655 greenEdgeLeft=22
+UNMAPPED ENEMY NAMES (12)
+  Enemy Character Assets/Enemy Mobs/First Enemy Mob Crawling Frame 1.png  (no action word (Standing/Running/Attacking/Jumping/Dying))
+  Enemy Character Assets/Enemy Mobs/First Enemy Mob Crawling Frame 2.png  (no action word (Standing/Running/Attacking/Jumping/Dying))
+  Enemy Character Assets/Enemy Mobs/First Enemy Mob Crawling Frame 3.png  (no action word (Standing/Running/Attacking/Jumping/Dying))
+  Enemy Character Assets/Enemy Mobs/First Enemy Mob Crawling Frame 4.png  (no action word (Standing/Running/Attacking/Jumping/Dying))
+  Enemy Character Assets/Enemy Mobs/First Enemy Mob Crawling Frame 5.png  (no action word (Standing/Running/Attacking/Jumping/Dying))
+  Enemy Character Assets/Enemy Mobs/First Enemy Mob Crawling Frame 6.png  (no action word (Standing/Running/Attacking/Jumping/Dying))
+  Enemy Character Assets/Enemy Mobs/Second Enemy Mob Levitating Frame 1.png  (no action word (Standing/Running/Attacking/Jumping/Dying))
+  Enemy Character Assets/Enemy Mobs/Second Enemy Mob Levitating Frame 2.png  (no action word (Standing/Running/Attacking/Jumping/Dying))
+  Enemy Character Assets/Enemy Mobs/Second Enemy Mob Levitating Frame 3.png  (no action word (Standing/Running/Attacking/Jumping/Dying))
+  Enemy Character Assets/Enemy Mobs/Second Enemy Mob Levitating Frame 4.png  (no action word (Standing/Running/Attacking/Jumping/Dying))
+  Enemy Character Assets/Enemy Mobs/Second Enemy Mob Levitating Frame 5.png  (no action word (Standing/Running/Attacking/Jumping/Dying))
+  Enemy Character Assets/Enemy Mobs/Second Enemy Mob Levitating Frame 6.png  (no action word (Standing/Running/Attacking/Jumping/Dying))
 ENEMY CONFLICTS (0)
