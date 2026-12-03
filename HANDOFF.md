@@ -3,11 +3,12 @@
 **The one file an agent should read first.** It is the current truth about this repo, kept under ~300 lines.
 Do **not** rewrite history here, and do **not** append — replace stale lines so this stays small.
 
-- Raw conversation logs live in `AI Sessions md/` (Sessions 1–11). They are **archive, not input** —
+- Raw conversation logs live in `AI Sessions md/` (Sessions 1–13). They are **archive, not input** —
   the early ones are 160k–650k tokens. Grep them, never read them whole. Session 8 covers weapon select /
   settings removal / steerable attacks / the bow arrow; Session 9 the first enemy, SPAWN/back and
   `?hitboxes`; Session 10 the settings gear and the button-layout editor; Session 11 the boss power
-  (`power_1` art pass, charge/blast/projectile runtime, `?bosspower`).
+  (`power_1` art pass, charge/blast/projectile runtime, `?bosspower`); Session 12 is journal-only
+  (boss presentation); Session 13 renamed the boss art/folder and id to `first_enemy_boss`.
 - One-line decision history: `AI Sessions md/journal.jsonl`.
 - Agent rules: `AGENTS.md`. Enemy config reference: `docs/ENEMIES.md`.
 
@@ -15,12 +16,13 @@ Do **not** rewrite history here, and do **not** append — replace stale lines s
 
 ## Status — 2026-12-03
 
-- Branch `main`, HEAD **`30dbdda "Version 1.4 Bug Fixes & Design QoL"`**, on top of `de0c906
-  "Version 1.4 Adding Boss power"`. The layout editor (drag, opacity, Save/Load 1-2, Reset), the
-  boss-power pass (`Enemy Power 1/` art, pipeline, runtime, docs) and the boss-presentation pass
-  (feet sink, boss name + `boss: true`, top-centre boss bar, blast→projectile handoff) are committed.
-  This session renamed the source art/folder to `First Enemy Boss Assets`, moved the runtime id to
-  `first_enemy_boss`, and rebuilt `dist/` plus `release/VentureZaxc.html`.
+- Branch `main`, HEAD **`68a3010 "Rename First Enemy boss art and runtime id"`**, on top of `30dbdda
+  "Version 1.4 Bug Fixes & Design QoL"`. The layout editor (drag, opacity, Save/Load 1-2, Reset), the
+  boss-power pass (`Enemy Power 1/` art, pipeline, runtime, docs), the boss-presentation pass
+  (feet sink, boss name + `boss: true`, top-centre boss bar, blast→projectile handoff) and the
+  boss-name pass are committed. The boss-name pass renamed the source art/folder to
+  `First Enemy Boss Assets`, moved the runtime id to `first_enemy_boss`, and rebuilt `dist/` plus
+  `release/VentureZaxc.html`.
 - **Weapon selection screen replaces the title screen** (`src/ui/weaponSelect.ts` +
   `src/scenes/WeaponSelectScene.ts`, art `UI/Weapon/weapon selector.png`).
 - **Settings is layout-only**: the gear (top-right) opens *Customize Button Layout* — nothing else.
@@ -164,73 +166,52 @@ Content folders at repo root stay as authored: `UI/`, `Backgrounds/`, `Character
 variable-height jump, double jump, coyote time, input buffering, ground/air dash, 4 weapons with
 8-frame attacks, hit-stop/shake/juice, keyboard 1–4 weapon swap. Attacks are steerable. Weapon
 selection is the first screen; last pick is only remembered for the highlight. **The first enemy
-replaces the dummies**: exactly one leaps in from the right on every room entry (including room 1),
-chases the player (`run` frames), stops at `attackRange`, plays one `attack` clip per cooldown and
-lands melee damage at `attackHit` if the player body is in front and in the swing band. It is hit
-only on its measured body box (never the spear or empty space) by melee, the real bow arrow and all
-three skills, shows a themed health bar with a ghost drain, plays its Dying frames then fades, and
-never respawns. SPAWN/`K` adds up to `maxEnemies` (5); allies queue ~40 px apart. **Boss power
-`power_1`** pre-empts the chase when its cooldown is ready, the player is alive and 220–700 px
-away: it faces the player, charges for exactly 1.5 s (standing still, poise — takes damage and
-flashes but never slides, pulsing glow in the last 0.3 s), blasts for 0.15 s, then recovers 0.4 s.
-One projectile spawns on the blast clip's **last frame** (where the art already shows the shot
-leaving) just beyond the hurtbox at 45 % of body height (jumpable), with `spawnOffset.x` 140 and
-`kinds.projectile.scale` 1.1 matching the blast frame 3 head, flies at 300 px/s looping 3 frames
-at 12 fps, hit box = opaque bbox × 0.7. It calls `takeHit()`: a dash
-through it dodges and the shot keeps flying; a real hit, the ground or leaving the screen removes
-it and plays the 9 impact frames at skill 3's speed (read from `config/skills.json`). First use is
-2 s after landing; `?bosspower` fires it every 3 s. The enemy is now sunk 6 px into the ground
-(`footSink`, mirroring the player's `FOOT_SINK`) so its soles touch the grass instead of the ground
-line, and a living `boss` enemy shows the screen-fixed top-centre bar (`bossBar.ts`, owned by
-`EnemyManager`; it hides on death, retirement or room change). The player has
-`playerMaxHp` HP with i-frames, knockback and a red hit flash, a top-left HP bar, and a defeat fade
-back to the weapon selector. A dash through a swing is a dodge: no damage, and a small `Dodge!`
-label pops beside the player and dissolves. Enemy hurtbox outlines only draw with `?hitboxes`. Jump art is loaded but unused by the brain. The back button
-/`Esc` tears the game down (enemies, projectiles, arrows, particles, bus subs, player) and returns to
-the weapon selector; picking again starts a fresh room 1 with no reload and no duplicated listeners.
-DOM touch pads from `config/controls.json` (move + action + 3-button skill arc + SPAWN), rotate
-overlay, toast, room indicator. **Settings gear (top-right) opens a layout-only modal**: all 11 HUD
-buttons (Back, Setting, Spawn, Move L/R, Skill 1-3, Jump, Dash, Basic Attack) sit at the positions
-measured from `Default Buttons.png`, can be dragged (clamped on-screen, resizable/rotatable), get a
-cyan edit rim, and share a live 30-100 % opacity slider. Save 1 / Save 2 persist position + opacity in
-`localStorage`; Load 1 / Load 2 re-apply instantly; Reset restores the measured defaults. Gameplay is
-paused (`scene.pause`) and input locked (`input.lock`) while the modal is open, so no swing, dash,
-skill or movement fires. The panel itself is draggable by its title bar so buttons underneath stay
-reachable on short phones. `dist/` and `release/VentureZaxc.html` were rebuilt for this presentation pass.
+replaces the dummies**: one leaps in per room entry, chases with `run` frames, stops at
+`attackRange`, plays one `attack` clip per cooldown and lands melee damage at `attackHit` if the
+player is in front and in the swing band. It is hit only on its measured body box by melee, the bow
+arrow and all three skills, shows a themed health bar with a ghost drain, plays Dying frames then
+fades, and never respawns. SPAWN/`K` adds up to `maxEnemies` (5); allies queue ~40 px apart.
+**Boss power `power_1`** pre-empts the chase when cooldown is ready, the player is alive and
+220–700 px away: faces the player, charges 1.5 s (poise, pulsing glow), blasts 0.15 s, recovers
+0.4 s. One projectile spawns on the blast clip's last frame at 45 % body height (jumpable), flies
+at 300 px/s looping 3 frames at 12 fps, hit box = opaque bbox × 0.7. A dash through it dodges;
+a real hit, the ground or leaving the screen removes it and plays the 9 impact frames at skill 3's
+speed. First use is 2 s after landing; `?bosspower` fires it every 3 s. `footSink` 6 px mirrors the
+player's `FOOT_SINK`; a living `boss` enemy shows the top-centre bar (`bossBar.ts`, owned by
+`EnemyManager`; hides on death, retirement or room change). Player has HP, i-frames, knockback, a
+red hit flash, a top-left HP bar, and a defeat fade back to the selector. A dash through a swing is
+a dodge (`Dodge!` label). Enemy hurtbox outlines only draw with `?hitboxes`; jump art is loaded but
+unused. Back/`Esc` tears everything down and returns to the selector; picking again starts a fresh
+room 1 with no reload or duplicated listeners. DOM touch pads from `config/controls.json`, rotate
+overlay, toast, room indicator. **Settings gear** opens the layout-only modal: all 11 HUD buttons
+sit at measured positions, drag/clamp, cyan rim, 30–100 % opacity, Save/Load 1-2 in `localStorage`,
+Reset. Gameplay pauses and input locks while open; panel drags by its title bar. `dist/` and
+`release/VentureZaxc.html` were rebuilt for this pass.
 
 ---
 
 ## Open threads
 
-1. **Weapon panel order is an assumption**: sword/bow/polearm/claymore left→right, from the requested
-   brief, not OCR. Check `?weaponselect-debug` and edit `config/weapon_select.json` if a panel is wrong.
-2. **Phone layout verified, ergonomics not**: in headless Edge at 844×390 and 720×340 no HUD button
-   leaves the screen, the panel drags, the slider taps and Load/Save work. Still unverified: real iOS
-   Safari, haptics, safe-area insets, fullscreen/orientation from the selector. Use `npm run phone`.
-   At 390 px height the Dash and Skill 1 boxes just touch (percent Y compresses the arc); watch it on
-   a real phone and nudge `config/hud_layout.json` if it reads badly.
-3. **`release/VentureZaxc.html` is current** (Dec 3, 28.17 MB / 29,536,442 bytes) but was only
-   string-checked, not launched from `file://` — open it once to confirm it boots offline.
-4. **Unsaved drags are session-only**: leaving the editor without Save keeps the layout until reload,
-   then the last saved slot (or defaults) comes back. This is deliberate; no auto-save slot exists.
-5. **`.gitignore` currently only ignores `build/`. `node_modules`, `dist/`, `dist-single/`, and session
-   logs remain tracked** until intentionally untracked.
+1. **Weapon panel order is an assumption**: sword/bow/polearm/claymore left→right, from the brief,
+   not OCR. Check `?weaponselect-debug` and edit `config/weapon_select.json` if a panel is wrong.
+2. **Phone layout verified, ergonomics not**: headless Edge at 844×390 and 720×340 keeps all HUD
+   buttons on-screen and Save/Load works. Still unverified: real iOS Safari, haptics, safe areas,
+   fullscreen/orientation. At 390 px height Dash and Skill 1 just touch; nudge `config/hud_layout.json`.
+3. **`release/VentureZaxc.html` is current** (Dec 3, 28.17 MB / 29,536,442 bytes) but only
+   string-checked, not launched from `file://` — open it once to confirm offline boot.
+4. **Unsaved drags are session-only**: leaving without Save keeps the layout until reload, then the
+   last saved slot (or defaults) returns. Deliberate; no auto-save slot.
+5. **`.gitignore` only ignores `build/`**; `node_modules`, `dist/`, `dist-single/` and session logs
+   remain tracked until intentionally untracked.
 6. **Pages deploy**: re-deploy `dist` and verify `/assets/enemies_manifest.json`,
    `/assets/enemies/first_enemy_boss/idle_01.png`, `/assets/ui/weapon/weapon_selection.png`.
-7. **Enemy behaviours**: `melee` (chase + swing) is active and tunes through `moveSpeed`,
-   `attackRange`, `attackCooldown`, `attackHit`, `damage` in `config/enemies.json`. Jump art still has
-   no logic, and feet variance is idle 7 px / run 21 px — eyeball the run cycle in motion.
-8. **Progression wiring**: `unlockSkill`/`lockSkill`/`isUnlocked` are ready; `unlockAllForTesting` is a
-   code constant set to `true` until a story/encounter flow unlocks skills.
-9. **Boss presentation not eyeballed**: the blast pose is still a 339×249 frame at ~0.99× scale
-   against a 126 px body (a big explosion; charge 201×153 is bigger than idle too) — both kept as-is
-   by request, tune `powers[0].kinds.blast.scale` / `kinds.charge.scale` if they read wrong. The
-   projectile handoff (last blast frame, `spawnOffset.x` 140, scale 1.1) and the new top-centre boss
-   bar were reviewed in code only — run `?bosspower`, move the player out of the shot's lane and
-   check the handoff, the bar's 420 px width at 960×540 (and on a phone), and that the floating bar's
-   name stays hidden (it is wider than the mini-bar budget).
-10. **Power timings are unverified on a real device**: charge 1.5 s / blast 0.15 s / 300 px/s were
-   only reviewed in code. The pool cap is 8 and impact fps is derived at build time from skill 3.
+7. **Enemy behaviours / progression**: `melee` tunes through `moveSpeed`, `attackRange`,
+   `attackCooldown`, `attackHit`, `damage`; jump art has no logic; feet variance idle 7 / run 21.
+   `unlockSkill`/`lockSkill`/`isUnlocked` are ready; `unlockAllForTesting` is `true` for now.
+8. **Boss presentation not eyeballed**: blast 339×249 at ~0.99× and charge 201×153 are large; kept
+   as-is. Run `?bosspower`, check the last-frame handoff, the 420 px top bar at 960×540/phone, and
+   that the floating bar's name stays hidden.
+9. **Power timings unverified on device**: charge 1.5 s / blast 0.15 s / 300 px/s; pool cap 8, impact fps from skill 3.
 
 ---
 
