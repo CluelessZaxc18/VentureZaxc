@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import roomsJson from '../../config/rooms.json';
 import { tuning } from '../config/tuning';
 import { ensureImages, roomKey, type Manifest, type ManifestBackground } from './assets';
+import { VIEW_W, VIEW_H } from './viewport';
 
 interface RoomOverride {
   groundY?: number;
@@ -21,8 +22,6 @@ interface RoomsFile {
 
 const cfg = roomsJson as unknown as RoomsFile;
 
-const VIEW_W = 960;
-const VIEW_H = 540;
 
 export class RoomManager {
   index = 0;
@@ -31,11 +30,13 @@ export class RoomManager {
   private manifest: Manifest;
   private bg: Phaser.GameObjects.Image | null = null;
   private light: Phaser.GameObjects.Image | null = null;
-  private ambient: { r: Phaser.GameObjects.Rectangle; x: number; y: number; vx: number; vy: number; phase: number }[] = [];
+  private ambient: { img: Phaser.GameObjects.Image; x: number; y: number; vx: number; vy: number; phase: number }[] = [];
   private loaded = new Set<number>();
   private groundCache = new Map<string, number>();
   private queue: Promise<void> = Promise.resolve();
   private time = 0;
+  /** Visible world width; wider than 960 on screens that are not 16:9. */
+  private viewWidth = VIEW_W;
 
   constructor(scene: Phaser.Scene, manifest: Manifest) {
     this.scene = scene;
@@ -64,6 +65,35 @@ export class RoomManager {
     return cfg.defaults.overscan ?? 1.06;
   }
 
+  /**
+   * Cover scale for the current view: the art must at least fill the visible
+   * world rect, so a wider screen shows more of it instead of exposing the
+   * room's edge. The ground row is mapped with the same scale, so physics stays
+   * on the painted floor.
+   */
+  private coverScale(bg: ManifestBackground): number {
+    return Math.max(this.viewWidth / bg.w, VIEW_H / bg.h) * this.overscan();
+  }
+
+  /** The camera zoomed further out or in, so the cached background is too small. */
+  setViewWidth(width: number): void {
+    const next = Math.max(VIEW_W, Math.round(width));
+    if (next === this.viewWidth) return;
+    this.viewWidth = next;
+    this.refresh();
+  }
+
+  /** Re-bakes the current background at the current view width (window resize). */
+  refresh(): void {
+    if (!this.bg) return;
+    this.bg.destroy();
+    this.bg = null;
+    this.light?.destroy();
+    this.light = null;
+    for (const i of [...this.loaded]) this.scene.textures.remove(this.displayKey(i));
+    if (this.scene.textures.exists(roomKey(this.index))) this.build(this.index);
+  }
+
   private ensure(i: number): Promise<void> {
     if (i < 0 || i >= this.manifest.backgrounds.length) return Promise.resolve();
     this.queue = this.queue.then(async () => {
@@ -84,7 +114,7 @@ export class RoomManager {
     if (this.scene.textures.exists(key)) return key;
     const bg = this.manifest.backgrounds[i];
     const src = this.scene.textures.get(roomKey(i)).getSourceImage() as HTMLImageElement;
-    const scale = Math.max(VIEW_W / bg.w, VIEW_H / bg.h) * this.overscan();
+    const scale = this.coverScale(bg);
     const cw = Math.max(1, Math.ceil(bg.w * scale));
     const ch = Math.max(1, Math.ceil(bg.h * scale));
     const canvas = document.createElement('canvas');
@@ -149,18 +179,24 @@ export class RoomManager {
     const ov = this.overrideFor(bg);
     if (typeof ov.groundY === 'number') return ov.groundY;
     const row = this.detectGroundRow(bg, index);
-    const scale = Math.max(VIEW_W / bg.w, VIEW_H / bg.h) * this.overscan();
+    const scale = this.coverScale(bg);
     const offsetY = (VIEW_H - bg.h * scale) / 2;
     const offset = ov.groundOffset ?? cfg.defaults.groundOffset ?? -4;
     return Math.round(offsetY + row * scale + offset);
   }
 
   private createAmbient(): void {
+    // Motes share the `vz:dust` texture, so all of them batch into one draw call
+    // instead of one Shape draw per mote.
     for (let i = 0; i < 14; i++) {
       const size = 1 + Math.floor(Math.random() * 3);
-      const r = this.scene.add.rectangle(0, 0, size, size, 0xf2f7ff, 0.25);
-      r.setDepth(-12);
-      this.ambient.push({ r, x: Math.random() * VIEW_W, y: Math.random() * VIEW_H, vx: 0, vy: 0, phase: Math.random() * 10 });
+      const img = this.scene.add
+        .image(0, 0, 'vz:dust')
+        .setDisplaySize(size, size)
+        .setTint(0xf2f7ff)
+        .setAlpha(0.25)
+        .setDepth(-12);
+      this.ambient.push({ img, x: Math.random() * VIEW_W, y: Math.random() * VIEW_H, vx: 0, vy: 0, phase: Math.random() * 10 });
     }
   }
 
@@ -225,19 +261,19 @@ export class RoomManager {
     const wind = Math.sin(t * 0.13) * 10 + Math.sin(t * 0.071) * 6;
     for (const p of this.ambient) {
       if (strength <= 0.01) {
-        p.r.setVisible(false);
+        p.img.setVisible(false);
         continue;
       }
-      p.r.setVisible(true);
+      p.img.setVisible(true);
       p.vx += (wind - p.vx) * Math.min(1, dt * 0.5);
       p.x += p.vx * dt * 2.2;
       p.y += Math.sin(t * 0.6 + p.phase) * dt * 5;
-      if (p.x < -8) p.x = VIEW_W + 8;
-      if (p.x > VIEW_W + 8) p.x = -8;
+      if (p.x < -8) p.x = this.viewWidth + 8;
+      if (p.x > this.viewWidth + 8) p.x = -8;
       if (p.y < -8) p.y = VIEW_H + 8;
       if (p.y > VIEW_H + 8) p.y = -8;
-      p.r.setPosition(Math.round(p.x), Math.round(p.y));
-      p.r.setAlpha(0.18 + 0.14 * strength);
+      p.img.setPosition(Math.round(p.x), Math.round(p.y));
+      p.img.setAlpha(0.18 + 0.14 * strength);
     }
   }
 

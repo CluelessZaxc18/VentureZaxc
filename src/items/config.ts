@@ -2,11 +2,11 @@ import raw from '../../config/pickups.json';
 
 /**
  * Potion pickups + drinking, all data. `config/pickups.json` is the only source
- * of truth: drop odds, which potion, cap, pickup feel, drink speed, heal amount
- * and the stamina no-op flag all live there.
+ * of truth: drop odds, which potion, cap, pickup feel, drink speed, the heal
+ * amount and the mana refill / cost-reduction buff all live there.
  */
 
-export type ItemId = 'healing_potion' | 'stamina_potion';
+export type ItemId = 'healing_potion' | 'mana_potion';
 
 export interface DropConfig {
   chance: number;
@@ -35,7 +35,16 @@ export interface DrinkFeel {
 
 export type ItemEffect =
   | { type: 'heal'; percentOfMaxHp: number }
-  | { type: 'stamina'; enabled: boolean; percentOfMax: number; toast: string };
+  | {
+      type: 'mana';
+      /** Fraction of max mana restored on the last drink frame. */
+      refill: number;
+      /** Fraction cut from every skill cost while the buff runs. */
+      costReduction: number;
+      /** Buff length in seconds; also the potion's reuse cooldown. */
+      duration: number;
+      activeToast?: string;
+    };
 
 export interface ItemConfig {
   label: string;
@@ -53,7 +62,7 @@ export interface PickupsConfig {
 }
 
 const DEFAULTS: PickupsConfig = {
-  drop: { chance: 0.4, weights: { healing_potion: 60, stamina_potion: 40 }, maxActive: 4, excludedEnemies: [] },
+  drop: { chance: 0.4, weights: { healing_potion: 60, mana_potion: 40 }, maxActive: 4, excludedEnemies: [] },
   pickup: {
     radius: 26,
     iconHeight: 30,

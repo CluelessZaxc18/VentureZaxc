@@ -27,8 +27,14 @@ const ACTIONS = [
   ['dying', 'die'],
 ];
 const ACTION_ORDER = ['idle', 'run', 'attack', 'jump', 'die', 'powering_up', 'unfazed'];
-const FPS = { idle: 6, run: 12, attack: 12, jump: 10, die: 12, powering_up: 9, unfazed: 8 };
+const FPS = { idle: 6, run: 12, attack: 12, jump: 10, die: 12, powering_up: 6, unfazed: 8 };
 const LOOP = { idle: true, run: true, attack: false, jump: false, die: false, powering_up: false, unfazed: true };
+// Phase art is drawn at wildly different scales frame to frame in the source
+// (the boss clip spans 250-573px of opaque height). Every frame of these clips is
+// normalised to a target body height expressed as a multiple of targetBodyH:
+// `powering_up` grows from the idle size to the Unfazed size, `unfazed` holds it.
+// Without this the 2.5x threshold bake shrinks only some frames and the boss pops.
+const PHASE_BODY = { powering_up: [1.0, 1.5], unfazed: [1.5, 1.5] };
 // Phase art ships inside `Enemy Power N/`, so it is matched before the power
 // kinds. Separate action ids keep it out of attack/die forever.
 const PHASE_ACTIONS = [
@@ -352,6 +358,14 @@ function median(nums) {
   return s[Math.floor(s.length / 2)];
 }
 
+/** Target body height for one frame of a phase clip, or 0 when the action is untouched. */
+function phaseBodyTarget(action, index, count, targetBodyH) {
+  const span = PHASE_BODY[action];
+  if (!span) return 0;
+  const t = count <= 1 ? span[1] : span[0] + (span[1] - span[0]) * (index / (count - 1));
+  return Math.max(1, Math.round(targetBodyH * t));
+}
+
 function makeContactSheet(tiles, bgRgb, outPath) {
   if (!tiles.length) return;
   const cols = 6;
@@ -612,7 +626,8 @@ function main() {
       list.sort((a, b) => a.frame - b.frame);
       const framesOut = [];
 
-      for (const f of list) {
+      for (let fi = 0; fi < list.length; fi++) {
+        const f = list[fi];
         const raw = decodePNG(fs.readFileSync(f.abs));
         const bg = backgroundFromCorners(sampleCorners(raw));
         if (!bg) {
@@ -630,11 +645,29 @@ function main() {
           continue;
         }
 
+        // Phase clips: normalise every frame to its configured body height so the
+        // boss grows smoothly instead of popping between frames. This runs before
+        // the threshold bake and always starts from the original art, so a large
+        // frame is downscaled once with the area filter (never a blocky upscale).
+        let baked = false;
+        const phaseTarget = phaseBodyTarget(action, fi, list.length, targetBodyH);
+        if (phaseTarget && Math.abs(measured.bodyH - phaseTarget) > 1) {
+          const factor = phaseTarget / measured.bodyH;
+          const dw = Math.max(1, Math.round(img.width * factor));
+          const dh = Math.max(1, Math.round(img.height * factor));
+          const resized = { width: dw, height: dh, data: resizeImage(img, dw, dh) };
+          const ks = keyGreen(resized, bg);
+          greenEdgeTotal += ks.greenEdgeRemaining;
+          img = resized;
+          measured = measureBody(img);
+          if (!measured) continue;
+          baked = true;
+        }
+
         // Bake a pixel-density-matching downscale when the art is far above its
         // on-screen size (> 2.5x), so NEAREST does not alias. The runtime scale is
         // derived from the final measured body height either way.
-        let baked = false;
-        if (measured.bodyH > targetBodyH * BAKE_RATIO) {
+        if (!baked && measured.bodyH > targetBodyH * BAKE_RATIO) {
           const factor = targetBodyH / measured.bodyH;
           const dw = Math.max(1, Math.round(img.width * factor));
           const dh = Math.max(1, Math.round(img.height * factor));
@@ -665,6 +698,7 @@ function main() {
           body: measured.body,
           bodyH: measured.bodyH,
           baked,
+          sized: phaseTarget > 0,
         });
         enemyTiles.push({ img });
       }

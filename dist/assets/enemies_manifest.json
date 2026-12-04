@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-03T12:38:50.269Z",
+  "generatedAt": "2026-12-04T04:14:17.945Z",
   "playerOnScreenH": 114,
   "targetBodyH": 125,
   "enemies": [
@@ -22,7 +22,7 @@
         "attack": 10,
         "jump": 8,
         "die": 3,
-        "powering_up": 8,
+        "powering_up": 4,
         "unfazed": 3
       },
       "background": [
@@ -55,7 +55,8 @@
                 "h": 115
               },
               "bodyH": 128,
-              "baked": false
+              "baked": false,
+              "sized": false
             },
             {
               "frame": 2,
@@ -76,7 +77,8 @@
                 "h": 113
               },
               "bodyH": 126,
-              "baked": false
+              "baked": false,
+              "sized": false
             },
             {
               "frame": 3,
@@ -97,7 +99,8 @@
                 "h": 101
               },
               "bodyH": 112,
-              "baked": false
+              "baked": false,
+              "sized": false
             }
           ]
         },
@@ -125,7 +128,8 @@
                 "h": 101
               },
               "bodyH": 112,
-              "baked": false
+              "baked": false,
+              "sized": false
             },
             {
               "frame": 2,
@@ -146,7 +150,8 @@
                 "h": 100
               },
               "bodyH": 111,
-              "baked": false
+              "baked": false,
+              "sized": false
             },
             {
               "frame": 3,
@@ -167,7 +172,8 @@
                 "h": 97
               },
               "bodyH": 108,
-              "baked": false
+              "baked": false,
+              "sized": false
             },
             {
               "frame": 4,
@@ -188,7 +194,8 @@
                 "h": 94
               },
               "bodyH": 105,
-              "baked": false
+              "baked": false,
+              "sized": false
             },
             {
               "frame": 5,
@@ -209,7 +216,8 @@
                 "h": 99
               },
               "bodyH": 110,
-              "baked": false
+              "baked": false,
+              "sized": false
             },
             {
               "frame": 6,
@@ -230,7 +238,8 @@
                 "h": 98
               },
               "bodyH": 109,
-              "baked": false
+              "baked": false,
+              "sized": false
             },
             {
               "frame": 7,
@@ -251,7 +260,8 @@
                 "h": 99
               },
               "bodyH": 110,
-              "baked": false
+              "baked": false,
+              "sized": false
             }
           ]
         },
@@ -279,7 +289,8 @@
                 "h": 126
               },
               "bodyH": 140,
-              "baked": false
+              "baked": false,
+              "sized": false
             },
             {
               "frame": 2,
@@ -300,7 +311,8 @@
                 "h": 122
               },
               "bodyH": 136,
-              "baked": false
+              "baked": false,
+              "sized": false
             },
             {
               "frame": 3,
@@ -321,7 +333,8 @@
                 "h": 125
               },
               "bodyH": 139,
-              "baked": false
+              "baked": false,
+              "sized": false
             },
             {
               "frame": 4,
@@ -342,7 +355,8 @@
                 "h": 124
               },
               "bodyH": 138,
-              "baked": false
+              "baked": false,
+              "sized": false
             },
             {
               "frame": 5,
@@ -363,7 +377,8 @@
                 "h": 121
               },
               "bodyH": 135,
-              "baked": false
+              "baked": false,
+              "sized": false
             },
             {
               "frame": 6,
@@ -384,7 +399,8 @@
                 "h": 118
               },
               "bodyH": 131,
-              "baked": false
+              "baked": false,
+              "sized": false
             },
             {
               "frame": 7,
@@ -405,7 +421,8 @@
                 "h": 118
               },
               "bodyH": 131,
-              "baked": false
+              "baked": false,
+              "sized": false
             },
             {
               "frame": 8,
@@ -426,7 +443,8 @@
                 "h": 119
               },
               "bodyH": 132,
-              "baked": false
+              "baked": false,
+              "sized": false
             }
           ]
         },
@@ -454,7 +472,8 @@
                 "h": 97
               },
               "bodyH": 108,
-              "baked": false
+              "baked": false,
+              "sized": false
             },
             {
               "frame": 2,
@@ -475,7 +494,8 @@
                 "h": 97
               },
               "bodyH": 108,
-              "baked": false
+              "baked": false,
+              "sized": false
             },
             {
               "frame": 3,
@@ -496,7 +516,8 @@
                 "h": 107
               },
               "bodyH": 119,
-              "baked": false
+              "baked": false,
+              "sized": false
             },
             {
               "frame": 4,
@@ -517,7 +538,8 @@
                 "h": 99
               },
               "bodyH": 110,
-              "baked": false
+              "baked": false,
+              "sized": false
             }
           ]
         },
@@ -545,7 +567,8 @@
                 "h": 115
               },
               "bodyH": 128,
-              "baked": false
+              "baked": false,
+              "sized": false
             },
             {
               "frame": 2,
@@ -566,7 +589,8 @@
                 "h": 107
               },
               "bodyH": 119,
-              "baked": false
+              "baked": false,
+              "sized": false
             },
             {
               "frame": 3,
@@ -587,7 +611,8 @@
                 "h": 102
               },
               "bodyH": 113,
-              "baked": false
+              "baked": false,
+              "sized": false
             },
             {
               "frame": 4,
@@ -608,7 +633,8 @@
                 "h": 88
               },
               "bodyH": 98,
-              "baked": false
+              "baked": false,
+              "sized": false
             },
             {
               "frame": 5,
@@ -629,7 +655,8 @@
                 "h": 57
               },
               "bodyH": 63,
-              "baked": false
+              "baked": false,
+              "sized": false
             },
             {
               "frame": 6,
@@ -650,203 +677,213 @@
                 "h": 51
               },
               "bodyH": 57,
-              "baked": false
+              "baked": false,
+              "sized": false
             }
           ]
         },
         "powering_up": {
-          "fps": 9,
+          "fps": 6,
           "loop": false,
           "count": 9,
           "frames": [
             {
               "frame": 1,
               "src": "assets/enemies/first_enemy_boss/powering_up_01.png",
-              "w": 324,
-              "h": 250,
-              "groundGap": 6,
+              "w": 189,
+              "h": 146,
+              "groundGap": 3,
               "bbox": {
-                "x": 9,
-                "y": 9,
-                "w": 299,
-                "h": 235
+                "x": 5,
+                "y": 5,
+                "w": 175,
+                "h": 138
               },
               "body": {
-                "x": 66,
-                "y": 51,
-                "w": 132,
-                "h": 193
+                "x": 37,
+                "y": 28,
+                "w": 79,
+                "h": 115
               },
-              "bodyH": 214,
-              "baked": false
+              "bodyH": 128,
+              "baked": true,
+              "sized": true
             },
             {
               "frame": 2,
               "src": "assets/enemies/first_enemy_boss/powering_up_02.png",
-              "w": 307,
-              "h": 247,
-              "groundGap": 6,
+              "w": 202,
+              "h": 163,
+              "groundGap": 3,
               "bbox": {
-                "x": 8,
-                "y": 6,
-                "w": 293,
-                "h": 235
+                "x": 5,
+                "y": 3,
+                "w": 194,
+                "h": 157
               },
               "body": {
-                "x": 62,
-                "y": 59,
-                "w": 141,
-                "h": 182
+                "x": 36,
+                "y": 38,
+                "w": 100,
+                "h": 122
               },
-              "bodyH": 202,
-              "baked": false
+              "bodyH": 136,
+              "baked": true,
+              "sized": true
             },
             {
               "frame": 3,
               "src": "assets/enemies/first_enemy_boss/powering_up_03.png",
-              "w": 326,
-              "h": 267,
-              "groundGap": 6,
+              "w": 233,
+              "h": 191,
+              "groundGap": 4,
               "bbox": {
-                "x": 9,
-                "y": 26,
-                "w": 307,
-                "h": 235
+                "x": 6,
+                "y": 18,
+                "w": 220,
+                "h": 169
               },
               "body": {
-                "x": 66,
-                "y": 84,
-                "w": 203,
-                "h": 177
+                "x": 45,
+                "y": 59,
+                "w": 148,
+                "h": 128
               },
-              "bodyH": 197,
-              "baked": false
+              "bodyH": 142,
+              "baked": true,
+              "sized": true
             },
             {
               "frame": 4,
               "src": "assets/enemies/first_enemy_boss/powering_up_04.png",
-              "w": 330,
-              "h": 338,
-              "groundGap": 10,
+              "w": 258,
+              "h": 265,
+              "groundGap": 7,
               "bbox": {
-                "x": 6,
-                "y": 33,
-                "w": 316,
-                "h": 295
+                "x": 4,
+                "y": 25,
+                "w": 248,
+                "h": 233
               },
               "body": {
-                "x": 63,
-                "y": 158,
-                "w": 199,
-                "h": 170
+                "x": 50,
+                "y": 124,
+                "w": 165,
+                "h": 134
               },
-              "bodyH": 189,
-              "baked": false
+              "bodyH": 149,
+              "baked": true,
+              "sized": true
             },
             {
               "frame": 5,
               "src": "assets/enemies/first_enemy_boss/powering_up_05.png",
-              "w": 357,
-              "h": 387,
-              "groundGap": 7,
+              "w": 217,
+              "h": 235,
+              "groundGap": 4,
               "bbox": {
-                "x": 7,
-                "y": 2,
-                "w": 345,
-                "h": 378
+                "x": 4,
+                "y": 1,
+                "w": 210,
+                "h": 230
               },
               "body": {
-                "x": 67,
-                "y": 149,
-                "w": 205,
-                "h": 231
+                "x": 40,
+                "y": 86,
+                "w": 130,
+                "h": 145
               },
-              "bodyH": 257,
-              "baked": false
+              "bodyH": 161,
+              "baked": true,
+              "sized": true
             },
             {
               "frame": 6,
               "src": "assets/enemies/first_enemy_boss/powering_up_06.png",
-              "w": 133,
-              "h": 155,
-              "groundGap": 3,
+              "w": 174,
+              "h": 203,
+              "groundGap": 4,
               "bbox": {
                 "x": 0,
-                "y": 6,
-                "w": 132,
-                "h": 146
+                "y": 8,
+                "w": 173,
+                "h": 191
               },
               "body": {
-                "x": 24,
-                "y": 39,
-                "w": 90,
-                "h": 113
+                "x": 33,
+                "y": 51,
+                "w": 115,
+                "h": 148
               },
-              "bodyH": 126,
-              "baked": true
+              "bodyH": 165,
+              "baked": true,
+              "sized": true
             },
             {
               "frame": 7,
               "src": "assets/enemies/first_enemy_boss/powering_up_07.png",
-              "w": 154,
-              "h": 161,
-              "groundGap": 2,
+              "w": 212,
+              "h": 221,
+              "groundGap": 3,
               "bbox": {
-                "x": 2,
-                "y": 2,
-                "w": 148,
-                "h": 157
+                "x": 3,
+                "y": 3,
+                "w": 204,
+                "h": 215
               },
               "body": {
-                "x": 31,
-                "y": 46,
-                "w": 89,
-                "h": 113
+                "x": 47,
+                "y": 62,
+                "w": 115,
+                "h": 156
               },
-              "bodyH": 126,
-              "baked": true
+              "bodyH": 173,
+              "baked": true,
+              "sized": true
             },
             {
               "frame": 8,
               "src": "assets/enemies/first_enemy_boss/powering_up_08.png",
-              "w": 512,
-              "h": 469,
-              "groundGap": 7,
+              "w": 326,
+              "h": 298,
+              "groundGap": 4,
               "bbox": {
-                "x": 9,
-                "y": 83,
-                "w": 496,
-                "h": 379
+                "x": 5,
+                "y": 52,
+                "w": 317,
+                "h": 242
               },
               "body": {
-                "x": 141,
-                "y": 207,
-                "w": 172,
-                "h": 255
+                "x": 89,
+                "y": 131,
+                "w": 113,
+                "h": 163
               },
-              "bodyH": 283,
-              "baked": false
+              "bodyH": 181,
+              "baked": true,
+              "sized": true
             },
             {
               "frame": 9,
               "src": "assets/enemies/first_enemy_boss/powering_up_09.png",
-              "w": 507,
-              "h": 439,
-              "groundGap": 5,
+              "w": 333,
+              "h": 289,
+              "groundGap": 3,
               "bbox": {
-                "x": 119,
-                "y": 142,
-                "w": 382,
-                "h": 292
+                "x": 78,
+                "y": 93,
+                "w": 252,
+                "h": 193
               },
               "body": {
-                "x": 205,
-                "y": 177,
-                "w": 116,
-                "h": 257
+                "x": 136,
+                "y": 119,
+                "w": 101,
+                "h": 167
               },
-              "bodyH": 286,
-              "baked": false
+              "bodyH": 186,
+              "baked": true,
+              "sized": true
             }
           ]
         },
@@ -858,23 +895,24 @@
             {
               "frame": 1,
               "src": "assets/enemies/first_enemy_boss/unfazed_01.png",
-              "w": 296,
-              "h": 337,
+              "w": 301,
+              "h": 342,
               "groundGap": 5,
               "bbox": {
                 "x": 6,
-                "y": 139,
-                "w": 277,
-                "h": 193
+                "y": 141,
+                "w": 282,
+                "h": 196
               },
               "body": {
                 "x": 79,
-                "y": 166,
-                "w": 84,
-                "h": 166
+                "y": 167,
+                "w": 88,
+                "h": 170
               },
-              "bodyH": 185,
-              "baked": false
+              "bodyH": 189,
+              "baked": true,
+              "sized": true
             },
             {
               "frame": 2,
@@ -895,7 +933,8 @@
                 "h": 168
               },
               "bodyH": 187,
-              "baked": false
+              "baked": false,
+              "sized": true
             },
             {
               "frame": 3,
@@ -916,49 +955,52 @@
                 "h": 170
               },
               "bodyH": 189,
-              "baked": false
+              "baked": false,
+              "sized": true
             },
             {
               "frame": 4,
               "src": "assets/enemies/first_enemy_boss/unfazed_04.png",
-              "w": 288,
-              "h": 300,
+              "w": 291,
+              "h": 303,
               "groundGap": 2,
               "bbox": {
                 "x": 8,
-                "y": 110,
-                "w": 271,
-                "h": 188
+                "y": 111,
+                "w": 274,
+                "h": 190
               },
               "body": {
-                "x": 82,
-                "y": 131,
-                "w": 78,
-                "h": 167
+                "x": 80,
+                "y": 132,
+                "w": 83,
+                "h": 169
               },
-              "bodyH": 186,
-              "baked": false
+              "bodyH": 188,
+              "baked": true,
+              "sized": true
             },
             {
               "frame": 5,
               "src": "assets/enemies/first_enemy_boss/unfazed_05.png",
-              "w": 280,
-              "h": 298,
+              "w": 283,
+              "h": 301,
               "groundGap": 2,
               "bbox": {
                 "x": 8,
-                "y": 108,
-                "w": 272,
-                "h": 188
+                "y": 109,
+                "w": 275,
+                "h": 190
               },
               "body": {
                 "x": 85,
-                "y": 129,
-                "w": 81,
-                "h": 167
+                "y": 130,
+                "w": 83,
+                "h": 169
               },
-              "bodyH": 186,
-              "baked": false
+              "bodyH": 188,
+              "baked": true,
+              "sized": true
             }
           ]
         }
@@ -1441,7 +1483,8 @@
                 "h": 81
               },
               "bodyH": 90,
-              "baked": false
+              "baked": false,
+              "sized": false
             },
             {
               "frame": 2,
@@ -1462,7 +1505,8 @@
                 "h": 80
               },
               "bodyH": 89,
-              "baked": false
+              "baked": false,
+              "sized": false
             },
             {
               "frame": 3,
@@ -1483,7 +1527,8 @@
                 "h": 83
               },
               "bodyH": 92,
-              "baked": false
+              "baked": false,
+              "sized": false
             },
             {
               "frame": 4,
@@ -1504,7 +1549,8 @@
                 "h": 83
               },
               "bodyH": 92,
-              "baked": false
+              "baked": false,
+              "sized": false
             },
             {
               "frame": 5,
@@ -1525,7 +1571,8 @@
                 "h": 79
               },
               "bodyH": 88,
-              "baked": false
+              "baked": false,
+              "sized": false
             },
             {
               "frame": 6,
@@ -1546,7 +1593,8 @@
                 "h": 89
               },
               "bodyH": 99,
-              "baked": false
+              "baked": false,
+              "sized": false
             }
           ]
         },
@@ -1574,7 +1622,8 @@
                 "h": 87
               },
               "bodyH": 97,
-              "baked": false
+              "baked": false,
+              "sized": false
             },
             {
               "frame": 2,
@@ -1595,7 +1644,8 @@
                 "h": 94
               },
               "bodyH": 104,
-              "baked": false
+              "baked": false,
+              "sized": false
             },
             {
               "frame": 3,
@@ -1616,7 +1666,8 @@
                 "h": 107
               },
               "bodyH": 119,
-              "baked": false
+              "baked": false,
+              "sized": false
             },
             {
               "frame": 4,
@@ -1637,7 +1688,8 @@
                 "h": 130
               },
               "bodyH": 144,
-              "baked": false
+              "baked": false,
+              "sized": false
             },
             {
               "frame": 5,
@@ -1658,7 +1710,8 @@
                 "h": 112
               },
               "bodyH": 124,
-              "baked": false
+              "baked": false,
+              "sized": false
             },
             {
               "frame": 6,
@@ -1679,7 +1732,8 @@
                 "h": 105
               },
               "bodyH": 117,
-              "baked": false
+              "baked": false,
+              "sized": false
             },
             {
               "frame": 7,
@@ -1700,7 +1754,8 @@
                 "h": 94
               },
               "bodyH": 104,
-              "baked": false
+              "baked": false,
+              "sized": false
             },
             {
               "frame": 8,
@@ -1721,7 +1776,8 @@
                 "h": 85
               },
               "bodyH": 94,
-              "baked": false
+              "baked": false,
+              "sized": false
             }
           ]
         },
@@ -1749,7 +1805,8 @@
                 "h": 81
               },
               "bodyH": 90,
-              "baked": false
+              "baked": false,
+              "sized": false
             },
             {
               "frame": 2,
@@ -1770,7 +1827,8 @@
                 "h": 89
               },
               "bodyH": 99,
-              "baked": false
+              "baked": false,
+              "sized": false
             },
             {
               "frame": 3,
@@ -1791,7 +1849,8 @@
                 "h": 66
               },
               "bodyH": 73,
-              "baked": false
+              "baked": false,
+              "sized": false
             },
             {
               "frame": 4,
@@ -1812,7 +1871,8 @@
                 "h": 78
               },
               "bodyH": 87,
-              "baked": false
+              "baked": false,
+              "sized": false
             },
             {
               "frame": 5,
@@ -1833,7 +1893,8 @@
                 "h": 97
               },
               "bodyH": 108,
-              "baked": false
+              "baked": false,
+              "sized": false
             }
           ]
         }
@@ -1886,7 +1947,8 @@
                 "h": 87
               },
               "bodyH": 97,
-              "baked": false
+              "baked": false,
+              "sized": false
             },
             {
               "frame": 2,
@@ -1907,7 +1969,8 @@
                 "h": 90
               },
               "bodyH": 100,
-              "baked": false
+              "baked": false,
+              "sized": false
             },
             {
               "frame": 3,
@@ -1928,7 +1991,8 @@
                 "h": 85
               },
               "bodyH": 94,
-              "baked": false
+              "baked": false,
+              "sized": false
             },
             {
               "frame": 4,
@@ -1949,7 +2013,8 @@
                 "h": 79
               },
               "bodyH": 88,
-              "baked": false
+              "baked": false,
+              "sized": false
             },
             {
               "frame": 5,
@@ -1970,7 +2035,8 @@
                 "h": 84
               },
               "bodyH": 93,
-              "baked": false
+              "baked": false,
+              "sized": false
             },
             {
               "frame": 6,
@@ -1991,7 +2057,8 @@
                 "h": 83
               },
               "bodyH": 92,
-              "baked": false
+              "baked": false,
+              "sized": false
             }
           ]
         },
@@ -2019,7 +2086,8 @@
                 "h": 103
               },
               "bodyH": 115,
-              "baked": false
+              "baked": false,
+              "sized": false
             },
             {
               "frame": 2,
@@ -2040,7 +2108,8 @@
                 "h": 108
               },
               "bodyH": 120,
-              "baked": false
+              "baked": false,
+              "sized": false
             },
             {
               "frame": 3,
@@ -2061,7 +2130,8 @@
                 "h": 81
               },
               "bodyH": 90,
-              "baked": false
+              "baked": false,
+              "sized": false
             },
             {
               "frame": 4,
@@ -2082,7 +2152,8 @@
                 "h": 115
               },
               "bodyH": 128,
-              "baked": false
+              "baked": false,
+              "sized": false
             },
             {
               "frame": 5,
@@ -2103,7 +2174,8 @@
                 "h": 118
               },
               "bodyH": 131,
-              "baked": false
+              "baked": false,
+              "sized": false
             },
             {
               "frame": 6,
@@ -2124,7 +2196,8 @@
                 "h": 130
               },
               "bodyH": 145,
-              "baked": false
+              "baked": false,
+              "sized": false
             },
             {
               "frame": 7,
@@ -2145,7 +2218,8 @@
                 "h": 108
               },
               "bodyH": 120,
-              "baked": false
+              "baked": false,
+              "sized": false
             },
             {
               "frame": 8,
@@ -2166,7 +2240,8 @@
                 "h": 99
               },
               "bodyH": 110,
-              "baked": false
+              "baked": false,
+              "sized": false
             }
           ]
         },
@@ -2194,7 +2269,8 @@
                 "h": 112
               },
               "bodyH": 125,
-              "baked": false
+              "baked": false,
+              "sized": false
             },
             {
               "frame": 2,
@@ -2215,7 +2291,8 @@
                 "h": 90
               },
               "bodyH": 100,
-              "baked": false
+              "baked": false,
+              "sized": false
             },
             {
               "frame": 3,
@@ -2236,7 +2313,8 @@
                 "h": 87
               },
               "bodyH": 97,
-              "baked": false
+              "baked": false,
+              "sized": false
             },
             {
               "frame": 4,
@@ -2257,7 +2335,8 @@
                 "h": 76
               },
               "bodyH": 84,
-              "baked": false
+              "baked": false,
+              "sized": false
             },
             {
               "frame": 5,
@@ -2278,7 +2357,8 @@
                 "h": 78
               },
               "bodyH": 87,
-              "baked": false
+              "baked": false,
+              "sized": false
             }
           ]
         }

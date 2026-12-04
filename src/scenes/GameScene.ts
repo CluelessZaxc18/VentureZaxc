@@ -14,15 +14,14 @@ import type { SkillId, SkillRuntimeAssets, SkillTarget } from '../skills/types';
 import { Inventory } from '../items/inventory';
 import { PickupManager } from '../items/pickups';
 import { itemConfig, pickupsConfig } from '../items/config';
-import type { ItemRuntime } from '../items/assets';
+import { itemIconKey, type ItemRuntime } from '../items/assets';
+import { ManaPool } from '../combat/mana';
+import { fitView, VIEW_W, VIEW_H, type ViewInfo } from '../systems/viewport';
 
 interface Arrow {
   r: Phaser.GameObjects.Image;
   vx: number;
 }
-
-const VIEW_W = 960;
-const VIEW_H = 540;
 
 export class GameScene extends Phaser.Scene {
   private ready = false;
@@ -42,6 +41,7 @@ export class GameScene extends Phaser.Scene {
   private enemies: EnemyManager | null = null;
   private areas = new AreaProgress();
   private inventory = new Inventory();
+  private mana = new ManaPool();
   private pickups: PickupManager | null = null;
   private itemAssets = new Map<string, ItemRuntime>();
   /** Quiet gap between rejected-potion toasts. */
@@ -51,6 +51,19 @@ export class GameScene extends Phaser.Scene {
   private unsub: (() => void)[] = [];
   private hitboxOverlay = new URLSearchParams(location.search).has('hitboxes');
   private bootId = 0;
+  /** Last drawn HP fill width; -1 forces the first draw. */
+  private hpFill = -1;
+  private manaG!: Phaser.GameObjects.Graphics;
+  private manaPotionIcon: Phaser.GameObjects.Image | null = null;
+  private manaBuffText: Phaser.GameObjects.Text | null = null;
+  /** Last drawn mana fill width / buff label / icon state (dirty checks). */
+  private manaFill = -1;
+  private manaBuffLabel = '';
+  private manaPotionOn: boolean | null = null;
+  /** Visible world rect of the full-bleed view. */
+  private view!: ViewInfo;
+  /** Whether the debug graphics currently hold anything that needs clearing. */
+  private debugDrawn = false;
 
   constructor() {
     super('Game');
@@ -66,6 +79,10 @@ export class GameScene extends Phaser.Scene {
     this.areas = new AreaProgress();
     this.inventory = new Inventory();
     this.inventory.reset();
+    this.mana = new ManaPool();
+    this.manaFill = -1;
+    this.manaBuffLabel = '';
+    this.manaPotionOn = null;
     this.pickups = null;
     this.itemAssets = new Map();
     this.rejectT = 0;
@@ -73,16 +90,31 @@ export class GameScene extends Phaser.Scene {
     this.defeated = false;
     this.defeatT = 0;
     this.unsub = [];
+    this.hpFill = -1;
+    this.debugDrawn = false;
     const bootId = ++this.bootId;
     this.manifest = this.registry.get('manifest') as Manifest;
     this.actions = (this.registry.get('actions') as ActionRuntime[]) ?? [];
     this.cameras.main.setBackgroundColor('#05070a');
     input.endFrame();
     this.fx = new Juice(this);
+    this.view = fitView(this.cameras.main);
     this.rooms = new RoomManager(this, this.manifest);
+    this.rooms.setViewWidth(this.view.width);
     this.hudG = this.add.graphics().setDepth(800);
     this.hpG = this.add.graphics().setDepth(812);
-    this.fade = this.add.rectangle(VIEW_W / 2, VIEW_H / 2, VIEW_W, VIEW_H, 0x05070a).setDepth(900).setVisible(false).setScrollFactor(0);
+    this.manaG = this.add.graphics().setDepth(812);
+    this.buildManaHud();
+    this.fade = this.add
+      .rectangle(VIEW_W / 2, VIEW_H / 2, this.view.width + 80, this.view.height + 80, 0x05070a)
+      .setDepth(900)
+      .setVisible(false)
+      .setScrollFactor(0);
+    // RESIZE keeps the canvas window-sized, so the camera zoom and the buffered
+    // background have to be rebuilt whenever the window changes shape.
+    const onResize = (): void => this.fitViewport();
+    this.scale.on(Phaser.Scale.Events.RESIZE, onResize);
+    this.unsub.push(() => this.scale.off(Phaser.Scale.Events.RESIZE, onResize));
     this.unsub.push(bus.on('inspector:open', () => this.openInspector()));
     this.unsub.push(bus.on('game:back', () => this.backToSelect()));
     this.unsub.push(bus.on('hudlayout:edit', (d) => this.setLayoutEditing(d === true)));
@@ -103,7 +135,7 @@ export class GameScene extends Phaser.Scene {
     this.player.reset(240, this.rooms.groundY);
     const skillAssets = this.registry.get('skillAssets') as Map<SkillId, SkillRuntimeAssets> | undefined;
     if (skillAssets) {
-      this.skillSystem = new SkillSystem(this, skillAssets, this.fx);
+      this.skillSystem = new SkillSystem(this, skillAssets, this.fx, this.mana);
       const sys = this.skillSystem;
       this.player.castHook = {
         get isCasting() { return sys.isCasting; },
@@ -189,6 +221,14 @@ export class GameScene extends Phaser.Scene {
       }
       return;
     }
+    // The mana surge is its own cooldown: it cannot be stacked while it runs.
+    if (cfg.effect.type === 'mana' && this.mana.buffActive) {
+      if (this.rejectT <= 0) {
+        this.rejectT = pickupsConfig.drink.rejectedCooldown;
+        bus.emit('toast', cfg.effect.activeToast || 'MANA SURGE ACTIVE');
+      }
+      return;
+    }
     const action = findGeneric(this.actions, cfg.drinkAction);
     if (!action) return;
     if (!this.player.startDrink(id, action)) return;
@@ -211,8 +251,19 @@ export class GameScene extends Phaser.Scene {
       }
       return;
     }
-    // Stamina is config-only for now: a visible, harmless no-op with `enabled` ready.
-    bus.emit('toast', cfg.effect.toast || cfg.toast || 'STAMINA');
+    // Mana: full refill, then a timed cut to every skill cost.
+    const gained = this.mana.refill(cfg.effect.refill);
+    this.mana.startBuff(cfg.effect.costReduction, cfg.effect.duration);
+    this.fx.ring(this.player.x, this.player.y - this.player.metrics.bodyH * 0.5, 10, 0x8fd0ff);
+    if (gained > 0) {
+      this.damageText(
+        this.player.x,
+        this.player.y - this.player.metrics.bodyH - 10,
+        gained,
+        '#8fd0ff',
+      );
+    }
+    bus.emit('toast', cfg.toast || 'MANA RESTORED');
   }
 
   private damageText(x: number, y: number, dmg: number, color = '#ffe8a8'): void {
@@ -347,19 +398,114 @@ export class GameScene extends Phaser.Scene {
     this.scene.start('WeaponSelect');
   }
 
+  /**
+   * The mana potion icon and its surge countdown, sitting under the mana bar.
+   * The icon comes from the item manifest, so the offline build gets the same
+   * data URI as the HUD button.
+   */
+  private buildManaHud(): void {
+    this.manaPotionIcon = null;
+    this.manaBuffText = null;
+    const key = itemIconKey('mana_potion');
+    if (!this.textures.exists(key)) return;
+    const src = this.textures.get(key).getSourceImage() as HTMLImageElement;
+    const h = 22;
+    const w = Math.max(6, (src.width / Math.max(1, src.height)) * h);
+    this.manaPotionIcon = this.add.image(0, 0, key).setDepth(812).setDisplaySize(w, h).setAlpha(0.5);
+    this.manaBuffText = this.add
+      .text(0, 0, '', {
+        fontFamily: 'ui-monospace, Consolas, monospace',
+        fontSize: '12px',
+        fontStyle: 'bold',
+        color: '#9fd4ff',
+        stroke: '#050a0f',
+        strokeThickness: 3,
+      })
+      .setOrigin(0, 0.5)
+      .setDepth(813)
+      .setVisible(false);
+    this.layoutManaHud();
+  }
+
+  /**
+   * Bars sit at the 960 playfield's left edge, not the screen edge: with the
+   * full-bleed camera the screen edge on a wide phone is outside the playfield,
+   * where the back button lives. The camera scroll puts this on screen.
+   */
+  private hudLeft(): number {
+    return 16;
+  }
+
+  private layoutManaHud(): void {
+    if (!this.manaPotionIcon) return;
+    const x = this.hudLeft() + 12;
+    const y = 62;
+    this.manaPotionIcon.setPosition(x, y);
+    this.manaBuffText?.setPosition(x + 18, y);
+  }
+
+  /** Mana bar below HP, then the potion icon + countdown while the surge runs. */
+  private updateManaHud(): void {
+    const fill = Math.round(176 * Phaser.Math.Clamp(this.mana.ratio, 0, 1));
+    if (fill !== this.manaFill) {
+      this.manaFill = fill;
+      const g = this.manaG;
+      const x = this.hudLeft();
+      const y = 37;
+      const w = 176;
+      const h = 9;
+      g.clear();
+      g.fillStyle(0x060c12, 0.85).fillRect(x - 3, y - 3, w + 6, h + 6);
+      g.lineStyle(1, 0xc8a052, 0.9).strokeRect(x - 3, y - 3, w + 6, h + 6);
+      g.fillStyle(0x101c30, 1).fillRect(x, y, w, h);
+      if (fill > 0) {
+        g.fillStyle(0x2f6fd0, 1).fillRect(x, y, fill, h);
+        g.fillStyle(0x8fd0ff, 1).fillRect(x, y, fill, 2);
+      }
+    }
+    const active = this.mana.buffActive;
+    const label = active ? Math.ceil(this.mana.buffSeconds) + 's' : '';
+    if (label !== this.manaBuffLabel) {
+      this.manaBuffLabel = label;
+      this.manaBuffText?.setText(label).setVisible(label !== '');
+    }
+    if (active !== this.manaPotionOn) {
+      this.manaPotionOn = active;
+      this.manaPotionIcon?.setAlpha(active ? 1 : 0.5);
+    }
+  }
+
+  /** Window resize: re-zoom the camera and re-bake the background at the new width. */
+  private fitViewport(): void {
+    if (!this.rooms) return;
+    this.view = fitView(this.cameras.main);
+    this.rooms.setViewWidth(this.view.width);
+    this.fade?.setSize(this.view.width + 80, this.view.height + 80).setPosition(VIEW_W / 2, VIEW_H / 2);
+    this.hpFill = -1;
+    this.manaFill = -1;
+    this.manaBuffLabel = '';
+    this.manaPotionOn = null;
+    this.layoutManaHud();
+  }
+
   /** Player HP bar, top-left, drawn as chunky pixel blocks over the game. */
   private updateHpBar(): void {
+    const ratio = Phaser.Math.Clamp(this.player.hp / tuning.playerMaxHp, 0, 1);
+    const fill = Math.round(176 * ratio);
+    // Redraw only when the visible fill changes: clearing + rebuilding a Graphics
+    // every frame is wasted work while HP is untouched.
+    if (fill === this.hpFill) return;
+    this.hpFill = fill;
+
     const g = this.hpG;
     g.clear();
-    const x = 16;
+    const x = this.hudLeft();
     const y = 16;
     const w = 176;
     const h = 13;
     g.fillStyle(0x060c12, 0.85).fillRect(x - 3, y - 3, w + 6, h + 6);
     g.lineStyle(1, 0xc8a052, 0.9).strokeRect(x - 3, y - 3, w + 6, h + 6);
     g.fillStyle(0x3a1218, 1).fillRect(x, y, w, h);
-    const ratio = Phaser.Math.Clamp(this.player.hp / tuning.playerMaxHp, 0, 1);
-    const fill = Math.round(w * ratio);
     if (fill > 0) {
       g.fillStyle(0xb8324a, 1).fillRect(x, y, fill, h);
       g.fillStyle(0xe8627a, 1).fillRect(x, y, fill, 3);
@@ -411,9 +557,19 @@ export class GameScene extends Phaser.Scene {
   }
 
   private drawDebug(): void {
-    const g = this.hudG;
-    g.clear();
     const showHitboxes = tuning.showHitboxes || this.hitboxOverlay;
+    const wantDebug =
+      tuning.showGround || showHitboxes || (tuning.skillsEnabled && tuning.skillHitboxes);
+    const g = this.hudG;
+    if (!wantDebug) {
+      if (this.debugDrawn) {
+        g.clear();
+        this.debugDrawn = false;
+      }
+      return;
+    }
+    this.debugDrawn = true;
+    g.clear();
     if (tuning.showGround) {
       g.lineStyle(1, 0x35e0ff, 0.9);
       g.lineBetween(0, Math.round(this.rooms.groundY), VIEW_W, Math.round(this.rooms.groundY));
@@ -449,7 +605,7 @@ export class GameScene extends Phaser.Scene {
     if (input.consume('weapon3')) this.setWeapon('claymore');
     if (input.consume('weapon4')) this.setWeapon('polearm');
     if (input.consume('heal')) this.usePotion('healing_potion');
-    if (input.consume('stamina')) this.usePotion('stamina_potion');
+    if (input.consume('mana')) this.usePotion('mana_potion');
     if (input.consume('back')) {
       this.backToSelect();
       return;
@@ -459,6 +615,7 @@ export class GameScene extends Phaser.Scene {
       this.defeatT += raw;
       this.fx.update(raw);
       this.updateHpBar();
+      this.updateManaHud();
       if (this.defeatT >= 1.3) this.backToSelect();
       input.endFrame();
       return;
@@ -488,6 +645,7 @@ export class GameScene extends Phaser.Scene {
     }
 
     if (!this.fx.frozen) {
+      this.mana.update(dt);
       this.player.update(dt, this.rooms.groundY, time / 1000);
       this.rooms.update(dt, this.player.x);
       this.enemies?.update(dt, this.player);
@@ -511,9 +669,10 @@ export class GameScene extends Phaser.Scene {
     this.fx.update(raw);
     this.updateArrows(dt);
     this.updateHpBar();
+    this.updateManaHud();
 
     const off = tuning.screenShake ? this.fx.shakeOffset() : { x: 0, y: 0 };
-    this.cameras.main.setScroll(off.x, off.y);
+    this.cameras.main.setScroll(this.view.scrollX + off.x, this.view.scrollY + off.y);
 
     this.drawDebug();
     input.endFrame();

@@ -55,10 +55,10 @@
         {
           "hpThreshold": 0.25,
           "poweringUp": {
-            "minTime": 2
+            "minTime": 0
           },
           "unfazed": {
-            "hold": 5
+            "hold": 8
           }
         }
       ],

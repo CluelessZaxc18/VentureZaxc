@@ -1,7 +1,7 @@
 {
   "drop": {
     "chance": 0.4,
-    "weights": { "healing_potion": 60, "stamina_potion": 40 },
+    "weights": { "healing_potion": 60, "mana_potion": 40 },
     "maxActive": 4,
     "excludedEnemies": ["first_enemy_boss"]
   },
@@ -28,17 +28,18 @@
       "effect": { "type": "heal", "percentOfMaxHp": 0.2 },
       "toast": "+20% HP"
     },
-    "stamina_potion": {
-      "label": "Stamina Potion",
-      "drinkAction": "stamina_drink",
-      "buttonLabel": "STAM",
+    "mana_potion": {
+      "label": "Mana Potion",
+      "drinkAction": "mana_drink",
+      "buttonLabel": "MANA",
       "effect": {
-        "type": "stamina",
-        "enabled": false,
-        "percentOfMax": 0.25,
-        "toast": "STAMINA: no stamina system yet"
+        "type": "mana",
+        "refill": 1,
+        "costReduction": 0.1,
+        "duration": 60,
+        "activeToast": "MANA SURGE ACTIVE"
       },
-      "toast": ""
+      "toast": "+100% MANA"
     }
   }
 }

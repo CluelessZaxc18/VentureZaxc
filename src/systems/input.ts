@@ -13,7 +13,7 @@ export type Action =
   | 'skill2'
   | 'skill3'
   | 'heal'
-  | 'stamina'
+  | 'mana'
   | 'back';
 
 const KEYMAP: Record<string, Action> = {
@@ -38,7 +38,7 @@ const KEYMAP: Record<string, Action> = {
   KeyO: 'skill3',
   // Potion keys for laptop testing (the HUD buttons are the real input).
   KeyH: 'heal',
-  KeyB: 'stamina',
+  KeyB: 'mana',
   Escape: 'back',
 };
 

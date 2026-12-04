@@ -7,6 +7,7 @@ import type { EnemyRuntime } from '../enemies/types';
 import { buildItemInspectorItems, renderItemInspectorFrame, type ItemInspectorItem } from '../items/inspectorTab';
 import type { SkillId, SkillRuntimeAssets, SkillsManifest } from '../skills/types';
 import { InspectorPanel, type InspectorTab } from '../ui/inspector';
+import { fitView } from '../systems/viewport';
 
 const VIEW_W = 960;
 const VIEW_H = 540;
@@ -45,6 +46,8 @@ export class InspectorScene extends Phaser.Scene {
     this.manifest = this.registry.get('manifest') as Manifest;
     this.actions = (this.registry.get('actions') as ActionRuntime[]) ?? [];
     this.cameras.main.setBackgroundColor('#080d12');
+    // Same full-bleed zoom as the game, so the 960x540 layout stays centred.
+    fitView(this.cameras.main);
     this.add.rectangle(VIEW_W / 2, VIEW_H / 2, VIEW_W, VIEW_H, 0x070c11, 0.98).setDepth(0);
     this.gridG = this.add.graphics().setDepth(1);
     this.drawGrid();

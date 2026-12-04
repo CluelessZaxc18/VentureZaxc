@@ -38,6 +38,7 @@ export interface Tuning {
   showGround: boolean;
   showRoom: boolean;
   playerMaxHp: number;
+  playerMaxMana: number;
   playerInvuln: number;
   weapon: WeaponId;
   skillsEnabled: boolean;
@@ -87,6 +88,7 @@ export const DEFAULTS: Tuning = {
   showGround: false,
   showRoom: true,
   playerMaxHp: 100,
+  playerMaxMana: 100,
   playerInvuln: 0.9,
   weapon: 'sword',
   skillsEnabled: true,

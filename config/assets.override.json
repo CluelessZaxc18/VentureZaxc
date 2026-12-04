@@ -4,6 +4,12 @@
       "resize": 0.434,
       "offsetX": 8
     },
+    "healing_drink": {
+      "resize": 0.78
+    },
+    "mana_drink": {
+      "resize": 0.78
+    },
     "sword_attack": {
       "scale": 1.43
     },
@@ -22,7 +28,7 @@
       "facing": "right",
       "scale": 1
     },
-    "stamina_potion": {
+    "mana_potion": {
       "facing": "right",
       "scale": 1
     }

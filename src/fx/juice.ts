@@ -27,12 +27,19 @@ interface Line {
 
 const MAX_PARTICLES = 160;
 const MAX_TRAILS = 24;
+const MAX_LINES = 12;
 
 export class Juice {
   private scene: Phaser.Scene;
   private particles: Particle[] = [];
   private trails: Trail[] = [];
   private lines: Line[] = [];
+  // Freed game objects stay in the scene, hidden, and are reused instead of being
+  // created and destroyed per particle. That removes the display-list churn and
+  // the steady allocation/GC load that showed up as micro-stutter on phones.
+  private particlePool: Phaser.GameObjects.Image[] = [];
+  private trailPool: Phaser.GameObjects.Image[] = [];
+  private linePool: Phaser.GameObjects.Rectangle[] = [];
   private shakeT = 0;
   private shakeDur = 1;
   private shakeAmp = 0;
@@ -64,16 +71,35 @@ export class Juice {
     return { x: Math.round((Math.random() * 2 - 1) * a), y: Math.round((Math.random() * 2 - 1) * a) };
   }
 
+  private takeParticle(): Phaser.GameObjects.Image {
+    return this.particlePool.pop() ?? this.scene.add.image(0, 0, 'vz:dust');
+  }
+
+  private takeTrail(): Phaser.GameObjects.Image {
+    return this.trailPool.pop() ?? this.scene.add.image(0, 0, 'vz:dust');
+  }
+
+  private takeLine(): Phaser.GameObjects.Rectangle {
+    return this.linePool.pop() ?? this.scene.add.rectangle(0, 0, 1, 1, 0xd8f6ff, 0.5);
+  }
+
   private spawn(x: number, y: number, vx: number, vy: number, life: number, size: number, color: number, alpha: number, grav = 0, drag = 0): void {
     if (this.particles.length >= MAX_PARTICLES) {
       const old = this.particles.shift();
-      old?.img.destroy();
+      if (old) {
+        old.img.setVisible(false);
+        this.particlePool.push(old.img);
+      }
     }
-    const img = this.scene.add.image(Math.round(x), Math.round(y), 'vz:dust');
-    img.setDepth(19);
-    img.setTint(color);
-    img.setDisplaySize(size, size);
-    img.setAlpha(alpha);
+    const img = this.takeParticle();
+    img
+      .setTexture('vz:dust')
+      .setVisible(true)
+      .setDepth(19)
+      .setTint(color)
+      .setDisplaySize(size, size)
+      .setAlpha(alpha)
+      .setPosition(Math.round(x), Math.round(y));
     this.particles.push({ img, vx, vy, life, max: life, grav, drag, fade: 1, baseAlpha: alpha });
   }
 
@@ -107,16 +133,23 @@ export class Juice {
   trail(sprite: Phaser.GameObjects.Image): void {
     if (this.trails.length >= MAX_TRAILS) {
       const old = this.trails.shift();
-      old?.img.destroy();
+      if (old) {
+        old.img.setVisible(false);
+        this.trailPool.push(old.img);
+      }
     }
-    const img = this.scene.add.image(sprite.x, sprite.y, sprite.texture.key, sprite.frame.name);
-    img.setOrigin(sprite.originX, sprite.originY);
-    img.setScale(sprite.scaleX, sprite.scaleY);
-    img.setFlipX(sprite.flipX);
-    img.setRotation(sprite.rotation);
-    img.setTint(0x8fe3ff);
-    img.setAlpha(0.38);
-    img.setDepth(17);
+    const img = this.takeTrail();
+    img
+      .setTexture(sprite.texture.key, sprite.frame.name)
+      .setVisible(true)
+      .setOrigin(sprite.originX, sprite.originY)
+      .setScale(sprite.scaleX, sprite.scaleY)
+      .setFlipX(sprite.flipX)
+      .setRotation(sprite.rotation)
+      .setPosition(sprite.x, sprite.y)
+      .setTint(0x8fe3ff)
+      .setAlpha(0.38)
+      .setDepth(17);
     this.trails.push({ img, life: 0.22, max: 0.22 });
   }
 
@@ -125,9 +158,22 @@ export class Juice {
       const w = 14 + Math.random() * 26;
       const h = Math.random() < 0.5 ? 1 : 2;
       const yy = y - 20 - Math.random() * 90;
-      const r = this.scene.add.rectangle(Math.round(x + (Math.random() * 2 - 1) * 10), Math.round(yy), w, h, 0xd8f6ff, 0.5);
-      r.setDepth(21);
-      r.setOrigin(dir > 0 ? 1 : 0, 0.5);
+      if (this.lines.length >= MAX_LINES) {
+        const old = this.lines.shift();
+        if (old) {
+          old.r.setVisible(false);
+          this.linePool.push(old.r);
+        }
+      }
+      const r = this.takeLine();
+      r
+        .setSize(w, h)
+        .setVisible(true)
+        .setPosition(Math.round(x + (Math.random() * 2 - 1) * 10), Math.round(yy))
+        .setFillStyle(0xd8f6ff, 0.5)
+        .setAlpha(1)
+        .setOrigin(dir > 0 ? 1 : 0, 0.5)
+        .setDepth(21);
       this.lines.push({ r, vx: -dir * (260 + Math.random() * 240), life: 0.14 + Math.random() * 0.1, max: 0.24 });
     }
   }
@@ -145,7 +191,8 @@ export class Juice {
       const p = this.particles[i];
       p.life -= dt;
       if (p.life <= 0) {
-        p.img.destroy();
+        p.img.setVisible(false);
+        this.particlePool.push(p.img);
         this.particles.splice(i, 1);
         continue;
       }
@@ -159,7 +206,8 @@ export class Juice {
       const t = this.trails[i];
       t.life -= dt;
       if (t.life <= 0) {
-        t.img.destroy();
+        t.img.setVisible(false);
+        this.trailPool.push(t.img);
         this.trails.splice(i, 1);
         continue;
       }
@@ -169,7 +217,8 @@ export class Juice {
       const l = this.lines[i];
       l.life -= dt;
       if (l.life <= 0) {
-        l.r.destroy();
+        l.r.setVisible(false);
+        this.linePool.push(l.r);
         this.lines.splice(i, 1);
         continue;
       }
@@ -178,12 +227,13 @@ export class Juice {
     }
   }
 
+  /** Scene teardown: the display list destroys the objects anyway, so just drop refs. */
   clear(): void {
-    for (const p of this.particles) p.img.destroy();
-    for (const t of this.trails) t.img.destroy();
-    for (const l of this.lines) l.r.destroy();
     this.particles.length = 0;
     this.trails.length = 0;
     this.lines.length = 0;
+    this.particlePool.length = 0;
+    this.trailPool.length = 0;
+    this.linePool.length = 0;
   }
 }

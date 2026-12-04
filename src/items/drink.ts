@@ -2,7 +2,7 @@ import type { ActionRuntime, FrameInfo } from '../systems/assets';
 
 /**
  * One drinking animation. Frames and fps come from the real player action
- * (`healing_drink` / `stamina_drink`), so the duration is frameCount / fps and
+ * (`healing_drink` / `mana_drink`), so the duration is frameCount / fps and
  * the effect lands on the clip's last frame. Owned by Player.
  */
 export interface DrinkStep {

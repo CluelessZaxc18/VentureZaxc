@@ -10,6 +10,7 @@ import { input } from './systems/input';
 import { bus } from './systems/bus';
 import { tuning } from './config/tuning';
 import type { Manifest } from './systems/assets';
+import { installFpsOverlay } from './dev/fps';
 
 const game = new Phaser.Game({
   type: Phaser.AUTO,
@@ -19,9 +20,15 @@ const game = new Phaser.Game({
   backgroundColor: '#05070a',
   pixelArt: true,
   roundPixels: true,
+  // Pixel art is authored for 60 Hz. Capping keeps 90/120 Hz phones from running
+  // every update+render twice as often, which halves heat and avoids throttling.
+  fps: { target: 60, limit: 60, deltaHistory: 10, smoothStep: true },
+  // RESIZE lets the canvas cover the whole window; each scene then zooms its
+  // camera to the 540-unit art height (`fitView`), so wide screens show more
+  // background art instead of black bars beside a letterboxed 960x540 canvas.
   scale: {
-    mode: Phaser.Scale.FIT,
-    autoCenter: Phaser.Scale.CENTER_BOTH,
+    mode: Phaser.Scale.RESIZE,
+    autoCenter: Phaser.Scale.NO_CENTER,
   },
   render: {
     antialias: false,
@@ -36,6 +43,8 @@ input.bind();
 const ui = new UI();
 const weaponSelect = new WeaponSelect();
 bus.on('manifest', (m) => applyManifestIcons(m as Manifest));
+
+if (new URLSearchParams(location.search).has('fps')) installFpsOverlay(game);
 
 export { game, ui, weaponSelect };
 

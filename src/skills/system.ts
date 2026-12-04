@@ -7,6 +7,7 @@ import type { Juice } from '../fx/juice';
 import { skillsConfig } from './config';
 import { canUseSkill } from './progression';
 import type {
+  ManaPoolLike,
   SkillDef,
   SkillHudSlot,
   SkillId,
@@ -63,6 +64,8 @@ export class SkillSystem {
   private scene: Phaser.Scene;
   private assets: Map<SkillId, SkillRuntimeAssets>;
   private juice: Juice;
+  /** Optional mana source; without it (inspector) skills cost nothing. */
+  private mana: ManaPoolLike | null;
 
   private cooldowns = new Map<SkillId, number>();
   private gcdLeft = 0;
@@ -82,10 +85,16 @@ export class SkillSystem {
   private hudEmitT = 0;
   private gameClock = 0;
 
-  constructor(scene: Phaser.Scene, assets: Map<SkillId, SkillRuntimeAssets>, juice: Juice) {
+  constructor(
+    scene: Phaser.Scene,
+    assets: Map<SkillId, SkillRuntimeAssets>,
+    juice: Juice,
+    mana: ManaPoolLike | null = null,
+  ) {
     this.scene = scene;
     this.assets = assets;
     this.juice = juice;
+    this.mana = mana;
     this.castBarG = scene.add.graphics().setDepth(35);
 
     const max = Math.max(8, skillsConfig.maxProjectiles);
@@ -174,7 +183,10 @@ export class SkillSystem {
   }
 
   private isReady(id: SkillId): boolean {
-    return canUseSkill(id) && !this.castingId && this.gcdLeft <= 0 && (this.cooldowns.get(id) ?? 0) <= 0;
+    const def = skillsConfig.skills[id];
+    if (!def) return false;
+    const affordable = !this.mana || this.mana.canSpend(def.manaCost);
+    return canUseSkill(id) && affordable && !this.castingId && this.gcdLeft <= 0 && (this.cooldowns.get(id) ?? 0) <= 0;
   }
 
   private beginCast(id: SkillId, playerFacing: number): void {
@@ -247,6 +259,8 @@ export class SkillSystem {
         this.castElapsed = 0;
         this.castBarG.clear();
         if (def) {
+          // Mana leaves the pool when the cast lands, so an interrupted cast costs nothing.
+          this.mana?.spend(def.manaCost);
           this.cooldowns.set(def.id, Math.max(0, def.cooldown));
           this.gcdLeft = Math.max(0, skillsConfig.globalCooldown);
           this.spawnProjectile(def, playerX, playerY, dir);
@@ -482,10 +496,11 @@ export class SkillSystem {
       const def = skillsConfig.skills[id];
       const cdLeft = this.cooldowns.get(id) ?? 0;
       const visible = canUseSkill(id);
+      const affordable = !this.mana || this.mana.canSpend(def.manaCost);
       let state: SkillHudSlot['state'] = 'ready';
       if (this.castingId === id) state = 'casting';
       else if (cdLeft > 0) state = 'cooldown';
-      else if (this.castingId !== null || this.gcdLeft > 0 || !visible) state = 'blocked';
+      else if (this.castingId !== null || this.gcdLeft > 0 || !visible || !affordable) state = 'blocked';
       return {
         id,
         button: def.button,

@@ -13,7 +13,7 @@ export type HudButtonId =
   | 'left'
   | 'right'
   | 'healing_potion'
-  | 'stamina_potion'
+  | 'mana_potion'
   | 'dash'
   | 'jump'
   | 'attack'
@@ -49,7 +49,7 @@ export const HUD_IDS: HudButtonId[] = [
   'left',
   'right',
   'healing_potion',
-  'stamina_potion',
+  'mana_potion',
   'dash',
   'jump',
   'attack',

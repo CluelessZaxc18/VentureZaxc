@@ -694,7 +694,7 @@ export class Enemy {
     let idx = 0;
     if (this.state === 'dying') idx = Math.min(n - 1, Math.floor(this.deathT * act.fps));
     else if (this.phaseActive) {
-      // Powering Up passes once and holds its last frame; Unfazed loops.
+      // Powering Up plays once up to its last frame; Unfazed loops.
       idx =
         this.phaseStage === 'unfazed'
           ? Math.floor(this.phaseT * act.fps) % n

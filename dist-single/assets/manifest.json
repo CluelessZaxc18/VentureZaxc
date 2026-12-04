@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-03T12:39:56.145Z",
+  "generatedAt": "2026-12-04T04:14:56.673Z",
   "base": "assets",
   "actions": [
     {
@@ -568,33 +568,33 @@
       "files": [
         {
           "src": "assets/movements/drinking_healing_potion_frame_1.png",
-          "w": 235,
-          "h": 231
+          "w": 183,
+          "h": 180
         },
         {
           "src": "assets/movements/drinking_healing_potion_frame_2.png",
-          "w": 225,
-          "h": 229
+          "w": 176,
+          "h": 179
         },
         {
           "src": "assets/movements/drinking_healing_potion_frame_3.png",
-          "w": 215,
-          "h": 231
+          "w": 168,
+          "h": 180
         },
         {
           "src": "assets/movements/drinking_healing_potion_frame_4.png",
-          "w": 245,
-          "h": 259
+          "w": 191,
+          "h": 202
         },
         {
           "src": "assets/movements/drinking_healing_potion_frame_5.png",
-          "w": 291,
-          "h": 227
+          "w": 227,
+          "h": 177
         }
       ],
       "frameSize": [
-        291,
-        259
+        227,
+        202
       ],
       "columns": 5,
       "rows": 1,
@@ -609,41 +609,41 @@
       "offsetY": 0
     },
     {
-      "id": "stamina_drink",
-      "label": "stamina_drink",
+      "id": "mana_drink",
+      "label": "mana_drink",
       "weapon": null,
-      "action": "stamina_drink",
+      "action": "mana_drink",
       "source": "frames",
       "files": [
         {
-          "src": "assets/movements/drinking_stamina_potion_frame_1.png",
-          "w": 237,
-          "h": 238
+          "src": "assets/movements/drinking_mana_potion_frame_1.png",
+          "w": 185,
+          "h": 186
         },
         {
-          "src": "assets/movements/drinking_stamina_potion_frame_2.png",
+          "src": "assets/movements/drinking_mana_potion_frame_2.png",
+          "w": 178,
+          "h": 184
+        },
+        {
+          "src": "assets/movements/drinking_mana_potion_frame_3.png",
+          "w": 168,
+          "h": 184
+        },
+        {
+          "src": "assets/movements/drinking_mana_potion_frame_4.png",
+          "w": 195,
+          "h": 200
+        },
+        {
+          "src": "assets/movements/drinking_mana_potion_frame_5.png",
           "w": 228,
-          "h": 236
-        },
-        {
-          "src": "assets/movements/drinking_stamina_potion_frame_3.png",
-          "w": 215,
-          "h": 236
-        },
-        {
-          "src": "assets/movements/drinking_stamina_potion_frame_4.png",
-          "w": 250,
-          "h": 257
-        },
-        {
-          "src": "assets/movements/drinking_stamina_potion_frame_5.png",
-          "w": 292,
-          "h": 234
+          "h": 183
         }
       ],
       "frameSize": [
-        292,
-        257
+        228,
+        200
       ],
       "columns": 5,
       "rows": 1,
@@ -753,16 +753,16 @@
       ]
     },
     {
-      "id": "stamina_potion",
-      "name": "Stamina Potion",
+      "id": "mana_potion",
+      "name": "Mana Potion",
       "source": [
-        "Stamina Potion.png"
+        "Mana Potion.png"
       ],
       "facing": "right",
       "scale": 1,
       "icon": {
         "frame": 1,
-        "src": "assets/items/stamina_potion/icon.png",
+        "src": "assets/items/mana_potion/icon.png",
         "w": 71,
         "h": 115,
         "bbox": {
@@ -773,9 +773,9 @@
         }
       },
       "drink": null,
-      "drinkAction": "stamina_drink",
+      "drinkAction": "mana_drink",
       "notes": [
-        "no Drink group in Item/; drinking uses player action stamina_drink"
+        "no Drink group in Item/; drinking uses player action mana_drink"
       ]
     }
   ]

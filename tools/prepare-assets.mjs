@@ -21,7 +21,7 @@ const ACTIONS = [
   // Potion drinking lives in Movements/; the tokens are checked before the
   // generic set so the clips can never fall into attack/idle by accident.
   ['healing_drink', ['drinking_healing_potion']],
-  ['stamina_drink', ['drinking_stamina_potion']],
+  ['mana_drink', ['drinking_mana_potion']],
   ['idle', ['idle', 'standing', 'stand', 'breathe', 'breathing']],
   ['run', ['running', 'run', 'sprint', 'walking', 'walk']],
   ['jump', ['jumping', 'jump', 'leap']],
@@ -31,10 +31,10 @@ const ACTIONS = [
   ['hurt', ['hurt', 'damage', 'hit']],
   ['death', ['death', 'dying', 'dead', 'die']],
 ];
-const ACTION_ORDER = ['idle', 'run', 'jump', 'fall', 'dash', 'attack', 'healing_drink', 'stamina_drink', 'hurt', 'death'];
+const ACTION_ORDER = ['idle', 'run', 'jump', 'fall', 'dash', 'attack', 'healing_drink', 'mana_drink', 'hurt', 'death'];
 const FPS = {
   idle: 6, run: 12, jump: 12, fall: 10, dash: 20, attack: 20, hurt: 12, death: 10,
-  healing_drink: 10, stamina_drink: 10,
+  healing_drink: 10, mana_drink: 10,
 };
 
 function walk(dir, out = []) {
@@ -525,7 +525,7 @@ function main() {
 
     // The drink clips are the only player art that ships on a #00ff00 background,
     // so the key is applied here (after any bake-time resize) and reported.
-    if (g.action === 'healing_drink' || g.action === 'stamina_drink') {
+    if (g.action === 'healing_drink' || g.action === 'mana_drink') {
       let removed = 0, greenEdgeRemaining = 0;
       for (const f of g.files) {
         try {

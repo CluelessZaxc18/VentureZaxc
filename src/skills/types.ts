@@ -59,6 +59,8 @@ export interface SkillDef {
   hitboxScale: number;
   spawnOffset: { x: number; y: number };
   damage: number;
+  /** Fraction of max mana spent when the cast completes. */
+  manaCost: number;
   hitStop: number;
   screenShake: number;
   visuals: {
@@ -99,6 +101,12 @@ export interface SkillRuntimeAssets {
 }
 
 export type SkillBtnState = 'ready' | 'casting' | 'cooldown' | 'blocked';
+
+/** What the skill system needs from the player's mana; `ManaPool` implements it. */
+export interface ManaPoolLike {
+  canSpend(baseFraction: number): boolean;
+  spend(baseFraction: number): boolean;
+}
 
 export interface SkillHudSlot {
   id: SkillId;
