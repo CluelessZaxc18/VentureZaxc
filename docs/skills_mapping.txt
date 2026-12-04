@@ -1,5 +1,5 @@
 VentureZaxc skill asset mapping
-generated: 2026-12-04T04:15:00.310Z
+generated: 2026-12-04T05:10:06.833Z
 charOnScreenH: 114px  targetProjH: 40px  targetImpactH: 137px
 sharedCast: no (cast frames carry skill numbers)
 

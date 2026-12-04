@@ -3,13 +3,14 @@
 **The one file an agent should read first.** It is the current truth about this repo, kept under ~300 lines.
 Do **not** rewrite history here, and do **not** append — replace stale lines so this stays small.
 
-- Raw conversation logs live in `AI Sessions md/` (files for 1–15; 16–18 are journal-only). They are
-  **archive, not input** — the early ones are 160k–650k tokens. Grep them, never read them whole;
-  `index.md` summarises each. Session 11 added the boss power, 13 renamed the boss to
-  `first_enemy_boss`, 14 removed Background Landscape 1, 15 added the two mobs and the areas system,
-  16 added potions, the potion HUD buttons, the drink actions and the boss 25 % phase, 17 fixed the
-  phase art sizing/timings and the drink scale and added the 60 fps cap + `?fps`, 18 replaced Stamina
-  with Mana and made the view full-bleed.
+- Raw conversation logs live in `AI Sessions md/` (files for 1–11 and 13–15; 12 and 16–19 are
+  journal-only). They are **archive, not input** — the early ones are 160k–650k tokens. Grep them,
+  never read them whole; `index.md` summarises each. Session 11 added the boss power, 13 renamed the
+  boss to `first_enemy_boss`, 14 removed Background Landscape 1, 15 added the two mobs and the areas
+  system, 16 added potions, the potion HUD buttons, the drink actions and the boss 25 % phase, 17
+  fixed the phase art sizing/timings and the drink scale and added the 60 fps cap + `?fps`, 18
+  replaced Stamina with Mana and made the view full-bleed, 19 anchored the ground, added `?ground` +
+  the headless ground check, passive mana regen and a slower run.
 - One-line decision history: `AI Sessions md/journal.jsonl`.
 - Agent rules: `AGENTS.md`. Enemy config reference: `docs/ENEMIES.md`.
 
@@ -17,9 +18,11 @@ Do **not** rewrite history here, and do **not** append — replace stale lines s
 
 ## Status — 2026-12-04
 
-- Branch `main`, HEAD **`c10ac64 "Version 1.5 New Boss Phase & QoL Potions"`**. Sessions 17–18 are
-  **uncommitted**: phase sizing/timings, drink resize, 60 fps + `?fps`, the stamina→mana potion + mana
-  system, the full-bleed camera, rebuilt `dist/`, `dist-single/` and release.
+- Branch `main`, HEAD **`809928c "Version 1.6"`**, level with `origin/main`; sessions 17–18 are in it
+  (phase sizing/timings, drink resize, 60 fps + `?fps`, stamina→mana, full-bleed camera).
+- **Session 19 is uncommitted**: the background is now ground-anchored at every view width (the
+  phone-only floating fix), `?ground` + `tools/check-ground.mjs`, passive mana regen, run speed
+  430→360, rebuilt `dist/`, `dist-single/` and release.
 - **Settings is layout-only**: the gear opens *Customize Button Layout* — nothing else; `tuning.ts`
   stays plain constants, Inspector is `?inspector`.
 - **HUD defaults come from `Default Buttons.png`**: percentages of `#hud-inner` in
@@ -30,22 +33,28 @@ Do **not** rewrite history here, and do **not** append — replace stale lines s
   `first_enemy_boss` (Vharzok, the Voidbound Sovereign); progress is in-memory and resets on defeat/Back.
 - **Two mobs**: `voidclaw_stalker` (120 HP, 72 px/s, `footSink` 6) and `voidshard_wraith` (84 HP,
   96 px/s, 14 px hover + bob); both 80 % of the player's height, boss 360 HP with a top-centre bar.
-- **Potions** (`config/pickups.json`): drops, cap, radius, drink timing and effects are all config;
-  healing restores 20 % HP, mana refills the 100-point pool and starts a 60 s 10 % cost cut. See
-  What works for the behaviour.
+- **Potions & mana** (`config/pickups.json`): drops, cap, radius, drink timing and effects are all
+  config; healing restores 20 % HP, mana refills the 100-point pool and starts a 60 s 10 % cost cut.
+  Passive regen is `mana.regen` there: 3 % of max every 0.5 s. See What works for the behaviour.
 - **Full-bleed camera** (`src/systems/viewport.ts`): `RESIZE` canvas, each scene zooms so 540 world
   units fill the window height and the 960 playfield stays centred; wide screens show more background.
   HP/mana bars stay at the playfield's left edge (the DOM back button owns the screen corner).
+- **Ground is world-anchored** (`src/systems/rooms.ts`): the baked background is placed so its grass
+  row is painted on the room's `groundY` at every view width. The row is the `config/rooms.json`
+  `groundY` mapped at the reference 16:9 scale, so `bg.y` at 16:9 is still exactly 270 (desktop
+  framing untouched) and `paintedGroundY` equals `groundY` on every aspect.
 - **Boss phase** (`phases[0]` in `config/enemies.json`): at 25 % HP the boss goes immune/inert, plays
   `powering_up` (9 frames @ 6 fps = 1.5 s, idle→Unfazed body size), then loops `unfazed` (5 frames,
   `unfazed.hold` 8 s) before resuming. Exactly once per life.
 - **Performance pass (Steps 0–2)**: 60 fps cap, `?fps` overlay, dirty HP/boss bars, pooled `Juice`,
   batched motes. Visuals unchanged; real-phone FPS still unmeasured.
 - Live **venturezaxc.pages.dev** (Cloudflare Pages, build `npm run build`, output `dist`; last deployed
-  Nov 29, **not since**). Offline `release/VentureZaxc.html` rebuilt Dec 4, **30,977,416 bytes**
-  (29.5 MB), boots headless from `file://`; both builds pass. Headless checks: boot → weapon select →
-  game, mana drink (10→100 + 60 s surge), skill cast spending 5 % (4.5 after the buff), at 1280×600 and
-  900×700; not played by hand.
+  Nov 29, **not since**). Offline `release/VentureZaxc.html` rebuilt Dec 4, **30,979,249 bytes**
+  (29.5 MB); `npm run build` and `npm run build:single` both pass. Headless checks: boot → weapon
+  select → game, mana drink + surge, skill cost, enemies/death/back/restart (`build/smoke.mjs`), and
+  `tools/check-ground.mjs` (painted ground and feet on `groundY` at 2340×1080, 844×390, 1280×720,
+  including after a resize); mana regen 40→52 in 2.5 s, clamped at max, no tick while paused. Not
+  played by hand.
 - Main manifest: **10 actions** (`idle`, `run`, `jump`, `dash`, the four `*_attack`, `healing_drink`,
   `mana_drink`), **1 projectile**, **5 backgrounds**, **2 items** (`healing_potion`, `mana_potion`),
   **3 skills** (cost 5 / 10 / 15 % max mana). Enemies: **3** — the boss (idle 3 /
@@ -69,7 +78,8 @@ npm run preview       # serves dist/ on :4173
 ```
 
 URL-only tools: `?inspector` (Actions / Skills / Enemies / Items pages), `?hitboxes` (all hit areas),
-`?weaponselect-debug` (weapon rect overlay), `?fps` (FPS/GPU/canvas overlay).
+`?weaponselect-debug` (weapon rect overlay), `?fps` (FPS/GPU/canvas overlay), `?ground` (world ground
+line + a tick at every character's feet).
 Contact sheets: `build/enemy-debug/`, `build/item-debug/` (both git-ignored). Do not run `git checkout HEAD -- .` or `git reset --hard` here; commit small
 descriptive commits instead.
 
@@ -84,6 +94,7 @@ descriptive commits instead.
 | **Weapon-rect overlay** | `?weaponselect-debug` | `src/ui/weaponSelect.ts` (`debug` class), `src/styles.css`, `config/weapon_select.json`, debug image writer in `tools/prepare-assets.mjs` |
 | **Boss power on a timer** | `?bosspower` (Power 1 every 3 s, ignores range/cooldown) | `src/enemies/powerConfig.ts` (`bossPowerTest`, `BOSS_POWER_INTERVAL`), `src/enemies/entity.ts` (`tryPower`, `land`) |
 | **FPS / GPU overlay** | `?fps` | `src/dev/fps.ts` (`installFpsOverlay`), installed from `src/main.ts` |
+| **Ground line + feet ticks** | `?ground` | `src/dev/ground.ts` (`drawGroundOverlay`), drawn from `src/scenes/GameScene.ts` (`drawDebug`), feet from `src/entities/player.ts` (`footY`) and `src/enemies/entity.ts` + `manager.ts` (`footY`, `feetMarks`); checked by `tools/check-ground.mjs` |
 
 The back button, the settings gear and the layout editor are real features sharing the octagon style;
 the Spawn button was removed in Session 15, so the HUD is 12 draggable buttons.
@@ -96,6 +107,7 @@ the Spawn button was removed in Session 15, so the HUD is 12 draggable buttons.
 | --- | --- |
 | `src/main.ts` | Phaser boot, 60 fps cap, `RESIZE` scale config, creates `UI` + `WeaponSelect`, `?fps` hook |
 | `src/dev/fps.ts` | `?fps` diagnostic badge: actual FPS, renderer/GPU, canvas vs CSS size |
+| `src/dev/ground.ts` | `?ground` overlay: world ground line + a 1 px cross at each character's feet |
 | `src/systems/viewport.ts` | `fitView(cam)`: full-bleed camera zoom, playfield-centring scroll, visible world rect |
 | `src/combat/mana.ts` | `ManaPool`: 100 max, skill cost fractions, potion refill + timed cost-reduction buff |
 | `src/scenes/BootScene.ts` | loads manifests/art (incl. enemies + items), builds actions + skill/enemy/item assets |
@@ -126,6 +138,7 @@ the Spawn button was removed in Session 15, so the HUD is 12 draggable buttons.
 | `tools/enemy-mobs.mjs` | `Enemy Mobs/` type/name table and its action words (mob step of the pipeline) |
 | `tools/bundle-single.mjs` | inlines JS/CSS/images/manifests (incl. items) into `release/VentureZaxc.html` |
 | `docs/ENEMIES.md` | how `config/enemies.json` and the enemy pipeline work |
+| `tools/check-ground.mjs` | headless CDP check: painted ground + feet on `groundY` at 2340×1080, 844×390 and 1280×720, before and after a resize (needs `npm run preview`) |
 | `tools/phone.mjs`, `tools/png.mjs`, `tools/clean_frames.py` | LAN URL helper, PNG reader/writer, frame cleanup |
 | `AI Sessions md/` | raw logs, `index.md`, `TEMPLATE.md`, `journal.jsonl` |
 
@@ -191,7 +204,8 @@ Content folders at repo root stay as authored: `UI/`, `Backgrounds/`, `Character
 
 5 rooms (Background Landscape 2–6) with pixel-detected floors, lazy loading ±1, parallax/sway/ambient
 particles, drawn edge-to-edge by the full-bleed camera (the 960-wide playfield stays centred; the world
-is not scaled up on wide screens, they simply see more art). Player run, variable-height + double jump, coyote time, input buffering, ground/air dash,
+is not scaled up on wide screens, they simply see more art; the painted floor stays on `groundY` at
+every aspect). Player run at 360 px/s (~2.67 s per screen), variable-height + double jump, coyote time, input buffering, ground/air dash,
 4 weapons with 8-frame steerable attacks, hit-stop/shake/juice, keyboard 1–4 swap; weapon select is the
 first screen. **Areas** (`config/areas.json`): entering an uncleared area spawns its list from the
 right (0.4 s stagger, spaced) and both edges act as walls until every enemy there is dead; cleared
@@ -209,7 +223,9 @@ Healing (or `H`) drinks `healing_drink` and heals 20 % of max HP on the last fra
 `mana_drink`, refills the pool and starts a 60 s surge that cuts every skill cost by 10 % (a second
 mana potion is refused while the surge runs). Both refuse at zero with a toast, grey out when empty and
 are cancelled by a lethal hit. Skills cost 5 / 10 / 15 % of the 100-point pool, charged when the cast
-lands; the mana bar sits under HP, with the potion icon and surge countdown beneath it. **Settings gear** opens the layout-only modal for all 12 buttons.
+lands; in between, the pool regains 3 % of max every 0.5 s while the run is live (it stops at max and
+pauses with the layout editor / game over). The mana bar sits under HP, with the potion icon and surge
+countdown beneath it, and redraws only when its width changes. **Settings gear** opens the layout-only modal for all 12 buttons.
 Melee, the bow arrow and all three skills hit the measured body box; a themed bar with ghost drain
 shows damage, then Dying frames and a fade. **Performance**: the loop is capped at 60 fps; HP and boss
 bars redraw only on visible change, `Juice` reuses pooled sprites, and ambient motes batch as `vz:dust`.
@@ -240,9 +256,12 @@ bars redraw only on visible change, `Juice` reuses pooled sprites, and ambient m
 8. **Enemy behaviours / progression**: `melee` tunes through `moveSpeed`, `attackRange`,
    `attackCooldown`, `attackHit`, `damage`; jump art has no logic; feet variance idle 7 / run 21;
    `unlockSkill`/`lockSkill`/`isUnlocked` ready, `unlockAllForTesting` is `true` for now.
-9. **Full-bleed needs a real-device/resize pass**: headless 1280×600 (wide) and 900×700 (4:3) show the
-   zoom, bars and HUD in place, but resizing during play and real phones are unverified. Screens narrower
-   than 16:9 get a letterboxed camera while the DOM HUD still spans the whole window.
+9. **Full-bleed needs a real-device pass**: the ground contact is now proven headless at 2340×1080,
+   844×390 and 1280×720 (before and after a resize) with `tools/check-ground.mjs`, but a real phone,
+   orientation changes in Safari/Chrome, the camera during play and the boss (area 5) are still
+   unverified by hand. Screens narrower than 16:9 get a centred 16:9 camera while the DOM HUD spans
+   the whole window. Art bottom coverage at 20:9+ is ~10 px of margin; re-run the check after any
+   background or camera change.
 10. **Boss phase is one entry**: `phases[0]` only; a second threshold would need a loop in
     `src/enemies/entity.ts` (`startPhase` / `updatePhase`) and more art.
 11. **Boss shrinks back to idle size after the phase**: phase art is normalised to 1.5×`targetBodyH`,
@@ -251,9 +270,10 @@ bars redraw only on visible change, `Juice` reuses pooled sprites, and ambient m
 13. **Phone FPS still unmeasured**: headless Chrome uses SwiftShader (13–36 fps), which says nothing
     about a real phone. Open the game with `?fps` on Android Chrome/Brave (Battery Saver off) and
     record the FPS line + GPU before deciding whether a mobile effects tier is needed.
-14. **The mana surge locks out a second mana potion for its full 60 s**, and mana has no passive regen;
-    at zero, skill HUD slots block until a potion is drinkable. Tune `costReduction` / `duration` /
-    `refill` in `config/pickups.json` if that proves too strict.
+14. **The mana surge locks out a second mana potion for its full 60 s** (deliberate); mana now also
+    regens 3 % / 0.5 s, so an empty pool refills in ~17 s instead of blocking until a drop. Tune
+    `mana.regen` / `costReduction` / `duration` / `refill` in `config/pickups.json` if that is too
+    generous or too strict.
 15. **The asset scan walks the repo root**, so any stray PNG/JPG there lands in the manifest's
     `unmapped` list (its copy is then removed by the keep set). Keep screenshots/temp images out of
     the root; the deleted `Screenshot_20261204-110209.jpg` was one such entry.
@@ -338,6 +358,20 @@ bars redraw only on visible change, `Juice` reuses pooled sprites, and ambient m
 - **HUD bars belong to the playfield, not the screen edge** (Dec 4): anchoring HP/mana to `view.left`
   put them underneath the DOM back button on wide phones; they stay at world x 16, where the camera
   scroll places them 16 px inside the playfield like before.
+- **The art moved, not the characters, on phones** (Dec 4): the full-bleed cover scale grows with the
+  view width and the baked background was centred, so `offsetY + row·scale` painted the grass 39–72
+  world units *below* the pinned `groundY` at 2340×1080 / 844×390 while 16:9 landed on it — that was
+  the "phone-only floating". The camera was measured and cleared (world view is exactly y 0–540 at
+  every aspect); the fix anchors the image so its ground row sits on `groundY`, with the row derived
+  from `config/rooms.json` so 16:9 is pixel-identical (`bg.y` = 270). `?ground` + `tools/check-ground.mjs`
+  prove 0 px error at both phone aspects and after a resize.
+- **Passive mana regen is config, not a new system** (Dec 4): `mana.regen` in `config/pickups.json`
+  (3 % per 0.5 s) is fed into the existing `ManaPool` as a delta accumulator, so it is frame-rate
+  independent, stops at max, ignores the surge's cost cut, and rides the existing once-per-frame
+  `mana.update(dt)` call that GameScene already skips while paused or defeated. No new scene state.
+- **Run speed 430 → 360** (Dec 4): a screen crossing went from 2.23 s to 2.67 s; `accel` 2600 → 2300,
+  `airAccel` 2100 → 1900 and `stopSlide` 1500 → 1280 came down just enough to keep the start/stop
+  crisp. Jump (`jumpApex`, `airTime`), dash distance/time and attack timings untouched.
 
 ---
 

@@ -55,6 +55,11 @@ export class EnemyManager {
     return this.enemies.filter((e) => !e.done).length;
   }
 
+  /** Feet marks for the dev `?ground` overlay: every live enemy, boss included. */
+  feetMarks(): { x: number; y: number }[] {
+    return this.enemies.filter((e) => !e.done && !e.isRetiring).map((e) => ({ x: e.x, y: e.footY }));
+  }
+
   /**
    * Spawn an area wave: entries expand in order, entering from the right edge
    * 0.4 s apart and 0.11 screen-widths further left, so they never stack.

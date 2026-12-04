@@ -187,6 +187,11 @@ export class Enemy {
     this.render(0);
   }
 
+  /** World y of the lowest opaque pixel of the current pose (`?ground` overlay). */
+  get footY(): number {
+    return this.feetY + this.hoverY + this.footSink;
+  }
+
   get alive(): boolean {
     return this.hp > 0 && this.state !== 'dying' && this.state !== 'dead' && this.state !== 'entering' && !this.retiring;
   }

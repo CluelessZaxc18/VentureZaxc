@@ -143,6 +143,11 @@ export class Player {
     return this.drink.active;
   }
 
+  /** World y of the lowest opaque pixel of the current pose (`?ground` overlay). */
+  get footY(): number {
+    return this.y + FOOT_SINK;
+  }
+
   get drinkItem(): string {
     return this.drink.itemId;
   }

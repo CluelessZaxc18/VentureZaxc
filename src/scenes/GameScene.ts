@@ -17,6 +17,7 @@ import { itemConfig, pickupsConfig } from '../items/config';
 import { itemIconKey, type ItemRuntime } from '../items/assets';
 import { ManaPool } from '../combat/mana';
 import { fitView, VIEW_W, VIEW_H, type ViewInfo } from '../systems/viewport';
+import { drawGroundOverlay, type GroundMark } from '../dev/ground';
 
 interface Arrow {
   r: Phaser.GameObjects.Image;
@@ -50,6 +51,8 @@ export class GameScene extends Phaser.Scene {
   private engaged = new Set<number>();
   private unsub: (() => void)[] = [];
   private hitboxOverlay = new URLSearchParams(location.search).has('hitboxes');
+  /** Dev-only `?ground`: world ground line + a tick at every character's feet. */
+  private groundOverlay = new URLSearchParams(location.search).has('ground');
   private bootId = 0;
   /** Last drawn HP fill width; -1 forces the first draw. */
   private hpFill = -1;
@@ -79,7 +82,7 @@ export class GameScene extends Phaser.Scene {
     this.areas = new AreaProgress();
     this.inventory = new Inventory();
     this.inventory.reset();
-    this.mana = new ManaPool();
+    this.mana = new ManaPool(tuning.playerMaxMana, pickupsConfig.mana.regen);
     this.manaFill = -1;
     this.manaBuffLabel = '';
     this.manaPotionOn = null;
@@ -480,6 +483,10 @@ export class GameScene extends Phaser.Scene {
     if (!this.rooms) return;
     this.view = fitView(this.cameras.main);
     this.rooms.setViewWidth(this.view.width);
+    // A room without a ground override recomputes its line from the art, so the
+    // world ground follows the view width: push it to everyone who cached it.
+    this.enemies?.setGroundY(this.rooms.groundY);
+    this.pickups?.setGroundY(this.rooms.groundY);
     this.fade?.setSize(this.view.width + 80, this.view.height + 80).setPosition(VIEW_W / 2, VIEW_H / 2);
     this.hpFill = -1;
     this.manaFill = -1;
@@ -558,8 +565,8 @@ export class GameScene extends Phaser.Scene {
 
   private drawDebug(): void {
     const showHitboxes = tuning.showHitboxes || this.hitboxOverlay;
-    const wantDebug =
-      tuning.showGround || showHitboxes || (tuning.skillsEnabled && tuning.skillHitboxes);
+    const showGround = tuning.showGround || this.groundOverlay;
+    const wantDebug = showGround || showHitboxes || (tuning.skillsEnabled && tuning.skillHitboxes);
     const g = this.hudG;
     if (!wantDebug) {
       if (this.debugDrawn) {
@@ -570,11 +577,10 @@ export class GameScene extends Phaser.Scene {
     }
     this.debugDrawn = true;
     g.clear();
-    if (tuning.showGround) {
-      g.lineStyle(1, 0x35e0ff, 0.9);
-      g.lineBetween(0, Math.round(this.rooms.groundY), VIEW_W, Math.round(this.rooms.groundY));
-      g.lineStyle(1, 0x35e0ff, 0.35);
-      g.lineBetween(0, Math.round(this.rooms.groundY) - 1, VIEW_W, Math.round(this.rooms.groundY) - 1);
+    if (showGround) {
+      const marks: GroundMark[] = [{ x: this.player.x, y: this.player.footY }];
+      if (this.enemies) marks.push(...this.enemies.feetMarks());
+      drawGroundOverlay(g, this.view, this.rooms.groundY, marks);
     }
     if (showHitboxes) {
       const b = this.player.bodyRect;

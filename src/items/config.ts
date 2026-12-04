@@ -58,6 +58,7 @@ export interface PickupsConfig {
   drop: DropConfig;
   pickup: PickupFeel;
   drink: DrinkFeel;
+  mana: { regen: { percentOfMax: number; interval: number } };
   items: Record<string, ItemConfig>;
 }
 
@@ -74,6 +75,7 @@ const DEFAULTS: PickupsConfig = {
     glowColor: 0xffe6a8,
   },
   drink: { moveScale: 0.45, rejectedToast: 'No potions left', rejectedCooldown: 0.6 },
+  mana: { regen: { percentOfMax: 0.03, interval: 0.5 } },
   items: {},
 };
 
@@ -85,6 +87,7 @@ export const pickupsConfig: PickupsConfig = {
   drop: { ...DEFAULTS.drop, ...(rawCfg.drop ?? {}) },
   pickup: { ...DEFAULTS.pickup, ...(rawCfg.pickup ?? {}) },
   drink: { ...DEFAULTS.drink, ...(rawCfg.drink ?? {}) },
+  mana: { regen: { ...DEFAULTS.mana.regen, ...(rawCfg.mana?.regen ?? {}) } },
   items: rawCfg.items ?? {},
 };
 

@@ -37,6 +37,10 @@ export class RoomManager {
   private time = 0;
   /** Visible world width; wider than 960 on screens that are not 16:9. */
   private viewWidth = VIEW_W;
+  /** World y of the current background image's centre (ground-anchored). */
+  private bgBaseY = VIEW_H / 2;
+  /** World y where the current art's ground row is painted (diagnostics). */
+  paintedGroundY = 0;
 
   constructor(scene: Phaser.Scene, manifest: Manifest) {
     this.scene = scene;
@@ -68,11 +72,19 @@ export class RoomManager {
   /**
    * Cover scale for the current view: the art must at least fill the visible
    * world rect, so a wider screen shows more of it instead of exposing the
-   * room's edge. The ground row is mapped with the same scale, so physics stays
-   * on the painted floor.
+   * room's edge.
    */
   private coverScale(bg: ManifestBackground): number {
     return Math.max(this.viewWidth / bg.w, VIEW_H / bg.h) * this.overscan();
+  }
+
+  /** Cover scale of the reference 16:9 view (the framing the rooms were tuned in). */
+  private designScale(bg: ManifestBackground): number {
+    return Math.max(VIEW_W / bg.w, VIEW_H / bg.h) * this.overscan();
+  }
+
+  private groundOffsetOf(ov: RoomOverride): number {
+    return ov.groundOffset ?? cfg.defaults.groundOffset ?? -4;
   }
 
   /** The camera zoomed further out or in, so the cached background is too small. */
@@ -181,8 +193,34 @@ export class RoomManager {
     const row = this.detectGroundRow(bg, index);
     const scale = this.coverScale(bg);
     const offsetY = (VIEW_H - bg.h * scale) / 2;
-    const offset = ov.groundOffset ?? cfg.defaults.groundOffset ?? -4;
-    return Math.round(offsetY + row * scale + offset);
+    return Math.round(offsetY + row * scale + this.groundOffsetOf(ov));
+  }
+
+  /**
+   * Places the baked art so its ground row is painted exactly on `groundY` at
+   * every view width.
+   *
+   * A wider view grows the cover scale, and centring the taller baked image
+   * moved the painted floor down with it: at 16:9 the row landed on the room's
+   * `groundY`, on a 2340x1080 phone it sat up to ~72 world units lower, so the
+   * characters (which correctly stand on `groundY`) looked like they floated.
+   * The row is derived from the room's configured ground line mapped at the
+   * reference 16:9 scale, so the desktop framing is unchanged (the shift there
+   * is exactly zero) and the floor no longer scales away from the feet.
+   */
+  private computeBgBaseY(bg: ManifestBackground, index: number, groundY: number): number {
+    const ov = this.overrideFor(bg);
+    const scale = this.coverScale(bg);
+    const offset = this.groundOffsetOf(ov);
+    const design = this.designScale(bg);
+    const row =
+      typeof ov.groundY === 'number'
+        ? (groundY - (VIEW_H - bg.h * design) / 2 - offset) / design
+        : this.detectGroundRow(bg, index);
+    const top = groundY - row * scale - offset;
+    const baseY = top + (bg.h * scale) / 2;
+    this.paintedGroundY = top + row * scale + offset;
+    return baseY;
   }
 
   private createAmbient(): void {
@@ -214,6 +252,8 @@ export class RoomManager {
       .setAlpha(0.05)
       .setScale(4.2);
     this.groundY = this.computeGroundY(bg, index);
+    this.bgBaseY = this.computeBgBaseY(bg, index, this.groundY);
+    this.bg.setY(Math.round(this.bgBaseY));
   }
 
   private releaseExcept(keep: Set<number>): void {
@@ -250,7 +290,7 @@ export class RoomManager {
       const sway = Math.sin((t / 20) * Math.PI * 2) * 8 * strength;
       const para = Phaser.Math.Clamp((playerX - VIEW_W / 2) / (VIEW_W / 2), -1, 1) * 12 * strength;
       this.bg.x = Math.round(VIEW_W / 2 + sway + para);
-      this.bg.y = VIEW_H / 2;
+      this.bg.y = Math.round(this.bgBaseY);
     }
     if (this.light) {
       this.light.visible = strength > 0.01;

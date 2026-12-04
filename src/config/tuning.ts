@@ -51,10 +51,12 @@ export interface Tuning {
 // game always runs on these values. The only saved preference is the HUD button
 // layout + opacity (src/ui/hudLayout.ts), which is unrelated to these numbers.
 export const DEFAULTS: Tuning = {
-  runSpeed: 430,
-  accel: 2600,
-  airAccel: 2100,
-  stopSlide: 1500,
+  // 360 keeps a screen crossing at ~2.67 s (was 430 / 2.23 s). Accel and the
+  // stop slide came down with it so the start and stop still feel crisp.
+  runSpeed: 360,
+  accel: 2300,
+  airAccel: 1900,
+  stopSlide: 1280,
   jumpApex: 1.8,
   airTime: 0.76,
   fallGravity: 1.35,

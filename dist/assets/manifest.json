@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-04T04:14:04.107Z",
+  "generatedAt": "2026-12-04T05:00:53.605Z",
   "base": "assets",
   "actions": [
     {
@@ -723,7 +723,15 @@
       "h": 512
     }
   ],
-  "unmapped": [],
+  "unmapped": [
+    {
+      "src": "assets/phone_ground_bug.jpg",
+      "source": "phone-ground-bug.jpg",
+      "w": 0,
+      "h": 0,
+      "reason": "no action token in name"
+    }
+  ],
   "warnings": [],
   "items": [
     {

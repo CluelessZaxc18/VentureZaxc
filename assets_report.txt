@@ -1,6 +1,6 @@
 VentureZaxc asset report
-generated: 2026-12-04T04:14:56.673Z
-copied: 14  skipped (unchanged): 63
+generated: 2026-12-04T05:10:00.181Z
+copied: 15  skipped (unchanged): 63
 
 ACTIONS (10)
   idle               source=frames  frames=4   size=236x314   grid=4x1 fps=6
@@ -30,7 +30,8 @@ UI: assets/ui/weapon/weapon_selection.png (weapon selector)
 PROJECTILES (1)
   bow_projectile  48x33  assets/characters_assets/new_weapon_na/bow_projectile.png
 
-UNMAPPED (0)
+UNMAPPED (1)
+  phone-ground-bug.jpg  (no action token in name)
 
 ENEMIES (3)
   first_enemy_boss  name="First Enemy Boss"  bodyH=126px  target=125px  frames idle=3 run=7 attack=8 jump=4 die=6 powering_up=9 unfazed=5

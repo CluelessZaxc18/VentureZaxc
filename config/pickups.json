@@ -20,6 +20,9 @@
     "rejectedToast": "No potions left",
     "rejectedCooldown": 0.6
   },
+  "mana": {
+    "regen": { "percentOfMax": 0.03, "interval": 0.5 }
+  },
   "items": {
     "healing_potion": {
       "label": "Healing Potion",
