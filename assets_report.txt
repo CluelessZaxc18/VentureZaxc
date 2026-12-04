@@ -1,5 +1,5 @@
 VentureZaxc asset report
-generated: 2026-12-04T05:10:00.181Z
+generated: 2026-12-04T06:17:33.492Z
 copied: 15  skipped (unchanged): 63
 
 ACTIONS (10)

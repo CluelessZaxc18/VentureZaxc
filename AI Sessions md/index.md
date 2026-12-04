@@ -20,6 +20,7 @@ for looking up one specific past detail, not for loading wholesale.
 | 13 | `Session 13.md` | Dec 3 | ~3.6 KB / 75 lines | ~1.2k | Renamed the first-enemy source folder and 51 PNGs to `First Enemy Boss`, moved the runtime id/config to `first_enemy_boss`, kept `power_1` attached, regenerated assets and both builds. |
 | 14 | `Session 14.md` | Dec 3 | ~5 KB / 83 lines | ~1.5k | Deleted `Background Landscape 1.png` (theme mismatch) plus its stale published copy, dropped it from the served manifest so room 1 is now Background Landscape 2, and rebuilt `release/VentureZaxc.html` (27.1 MB); left the other agent's in-progress enemy mobs untouched. |
 | 15 | `Session 15.md` | Dec 3 | ~6 KB / 96 lines | ~1.9k | Added the two mobs (`voidclaw_stalker`, `voidshard_wraith`) from `Enemy Mobs/` with their own pipeline step, hover + shadow + names, the 5-area clear-to-progress system with `[Area not Cleared]`, and removed the Spawn button. Fixed the bug where every area after 1 was pre-marked cleared during the fade, grounded the stalker, and raised HP (mobs 120/84, boss 360). |
+| 16 | `Session 16.md` | Dec 4 | ~3 KB / 55 lines | ~1.2k | Fixed area transition fade to cover full canvas on wide aspects (used world units, now canvas pixels) and nerfed passive mana regen from 0.5s to 2.0s per tick in config/pickups.json. Both builds passed. |
 
 `All Sessions.md` is a byte-for-byte concatenation of Sessions 1–15 with `====== Session N ======`
 separators. Convenient for a human in one editor tab; **do not feed it to

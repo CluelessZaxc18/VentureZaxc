@@ -3,11 +3,11 @@
 **The one file an agent should read first.** It is the current truth about this repo, kept under ~300 lines.
 Do **not** rewrite history here, and do **not** append — replace stale lines so this stays small.
 
-- Raw conversation logs live in `AI Sessions md/` (files for 1–11 and 13–15; 12 and 16–19 are
+- Raw conversation logs live in `AI Sessions md/` (files for 1–11 and 13–16; 12 and 17–19 are
   journal-only). They are **archive, not input** — the early ones are 160k–650k tokens. Grep them,
   never read them whole; `index.md` summarises each. Session 11 added the boss power, 13 renamed the
   boss to `first_enemy_boss`, 14 removed Background Landscape 1, 15 added the two mobs and the areas
-  system, 16 added potions, the potion HUD buttons, the drink actions and the boss 25 % phase, 17
+  system, 16 fixed the area transition fade and nerfed mana regen to 2.0 s/tick, 17
   fixed the phase art sizing/timings and the drink scale and added the 60 fps cap + `?fps`, 18
   replaced Stamina with Mana and made the view full-bleed, 19 anchored the ground, added `?ground` +
   the headless ground check, passive mana regen and a slower run.
@@ -202,34 +202,7 @@ Content folders at repo root stay as authored: `UI/`, `Backgrounds/`, `Character
 
 ## What works
 
-5 rooms (Background Landscape 2–6) with pixel-detected floors, lazy loading ±1, parallax/sway/ambient
-particles, drawn edge-to-edge by the full-bleed camera (the 960-wide playfield stays centred; the world
-is not scaled up on wide screens, they simply see more art; the painted floor stays on `groundY` at
-every aspect). Player run at 360 px/s (~2.67 s per screen), variable-height + double jump, coyote time, input buffering, ground/air dash,
-4 weapons with 8-frame steerable attacks, hit-stop/shake/juice, keyboard 1–4 swap; weapon select is the
-first screen. **Areas** (`config/areas.json`): entering an uncleared area spawns its list from the
-right (0.4 s stagger, spaced) and both edges act as walls until every enemy there is dead; cleared
-areas stay empty for the run and defeat/Back reset to area 1. Enemies chase with `run`, stop at
-`attackRange`, play one `attack` clip per cooldown and land damage at `attackHit`. The wraith hovers
-14 px with a bob and shadow; dying drops it. **Boss `power_1`** pre-empts the chase at 220–700 px:
-charge 1.5 s (poise, pulse), blast 0.15 s, recovery 0.4 s; one projectile on the blast's last frame
-at 45 % body height, 300 px/s, 3 frames at 12 fps. **Boss phase**: at ≤25 % HP, once, the boss goes
-immune (melee, arrows, all skills, no numbers, no ghost drain) and inert, plays `powering_up` (6 fps,
-growing smoothly from idle to Unfazed size), goes straight into the `unfazed` loop for 8 s, then chases
-again. **Potions**: non-boss deaths can drop a
-pickup at the death spot (40 %, 60/40 healing/mana, one per death, max 4 on screen), which bobs, glows,
-draws behind enemies and is auto-collected on body overlap; HUD badges show the counts. Pressing
-Healing (or `H`) drinks `healing_drink` and heals 20 % of max HP on the last frame; Mana (`B`) drinks
-`mana_drink`, refills the pool and starts a 60 s surge that cuts every skill cost by 10 % (a second
-mana potion is refused while the surge runs). Both refuse at zero with a toast, grey out when empty and
-are cancelled by a lethal hit. Skills cost 5 / 10 / 15 % of the 100-point pool, charged when the cast
-lands; in between, the pool regains 3 % of max every 0.5 s while the run is live (it stops at max and
-pauses with the layout editor / game over). The mana bar sits under HP, with the potion icon and surge
-countdown beneath it, and redraws only when its width changes. **Settings gear** opens the layout-only modal for all 12 buttons.
-Melee, the bow arrow and all three skills hit the measured body box; a themed bar with ghost drain
-shows damage, then Dying frames and a fade. **Performance**: the loop is capped at 60 fps; HP and boss
-bars redraw only on visible change, `Juice` reuses pooled sprites, and ambient motes batch as `vz:dust`.
-`?fps` shows whether a phone is GPU-bound or just running uncapped.
+5 rooms (Background Landscape 2–6) with pixel-detected floors, lazy loading ±1, parallax/sway/ambient particles, drawn edge-to-edge by the full-bleed camera (960-wide playfield centred; wide screens show more art; painted floor on `groundY` at every aspect). Player runs 360 px/s (~2.67 s/screen), variable-height + double jump, coyote time, input buffering, ground/air dash, 4 weapons with 8-frame steerable attacks, hit-stop/shake/juice, keyboard 1–4 swap; weapon select is first screen. **Areas** (`config/areas.json`): entering uncleared area spawns its wave from right (0.4 s stagger); edges are walls until all dead; cleared areas stay empty; defeat/Back resets to area 1. Enemies chase with `run`, stop at `attackRange`, attack on cooldown, damage at `attackHit`. Wraith hovers 14 px with bob + shadow. **Boss `power_1`** pre-empts chase at 220–700 px: charge 1.5 s (poise), blast 0.15 s, recovery 0.4 s; projectile on blast's last frame at 45% body height, 300 px/s, 3 frames at 12 fps. **Boss phase**: at ≤25% HP, once, boss immune/inert, plays `powering_up` (6 fps, idle→Unfazed size), loops `unfazed` 8 s, then resumes. **Potions**: non-boss deaths drop pickup (40%, 60/40 healing/mana, max 4), bobs/glows/behind enemies, auto-collect on body overlap; HUD badges show counts. Heal (`H`) drinks `healing_drink` → 20% max HP on last frame; Mana (`B`) drinks `mana_drink` → refills pool + 60 s 10% cost cut (second refused while surge runs). Both refuse at zero with toast, grey when empty, cancelled by lethal hit. Skills cost 5/10/15% of 100 pool, charged on cast landing; passive regen 3%/2.0 s (stops at max, pauses with editor/game over). Mana bar under HP with icon + surge countdown, redraws on width change. **Settings gear** opens layout-only modal for 12 buttons. Melee, bow, skills hit measured body box; themed bar with ghost drain → Dying frames → fade. **Performance**: 60 fps cap; HP/boss bars redraw on visible change; `Juice` pools sprites; motes batch as `vz:dust`. `?fps` shows actual FPS, GPU, canvas vs CSS size.
 
 ---
 
@@ -271,7 +244,7 @@ bars redraw only on visible change, `Juice` reuses pooled sprites, and ambient m
     about a real phone. Open the game with `?fps` on Android Chrome/Brave (Battery Saver off) and
     record the FPS line + GPU before deciding whether a mobile effects tier is needed.
 14. **The mana surge locks out a second mana potion for its full 60 s** (deliberate); mana now also
-    regens 3 % / 0.5 s, so an empty pool refills in ~17 s instead of blocking until a drop. Tune
+    regens 3 % / 2.0 s, so an empty pool refills in ~67 s instead of blocking until a drop. Tune
     `mana.regen` / `costReduction` / `duration` / `refill` in `config/pickups.json` if that is too
     generous or too strict.
 15. **The asset scan walks the repo root**, so any stray PNG/JPG there lands in the manifest's
@@ -372,6 +345,13 @@ bars redraw only on visible change, `Juice` reuses pooled sprites, and ambient m
 - **Run speed 430 → 360** (Dec 4): a screen crossing went from 2.23 s to 2.67 s; `accel` 2600 → 2300,
   `airAccel` 2100 → 1900 and `stopSlide` 1500 → 1280 came down just enough to keep the start/stop
   crisp. Jump (`jumpApex`, `airTime`), dash distance/time and attack timings untouched.
+- **Area transition fade covers full canvas** (Dec 4): the fade rectangle was sized in world units
+  (`this.view.width/height`) but positioned in screen pixels (`VIEW_W/2, VIEW_H/2`), so on wide
+  aspects the background bled through the edges. Now uses `this.scale.width/height` (canvas pixels)
+  and centers at `this.scale.width/2, this.scale.height/2`. Updated in `create()` and `fitViewport()`.
+- **Mana regen nerf: 0.5 s → 2.0 s per tick** (Dec 4): QoL request; the pool refilled too fast
+  (~17 s from empty). Changed `config/pickups.json` `mana.regen.interval` only; `ManaPool` already
+  reads it frame-rate-independently. Empty pool now refills in ~67 s.
 
 ---
 

@@ -21,7 +21,7 @@
     "rejectedCooldown": 0.6
   },
   "mana": {
-    "regen": { "percentOfMax": 0.03, "interval": 0.5 }
+    "regen": { "percentOfMax": 0.03, "interval": 2.0 }
   },
   "items": {
     "healing_potion": {

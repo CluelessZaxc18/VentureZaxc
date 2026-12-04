@@ -109,7 +109,7 @@ export class GameScene extends Phaser.Scene {
     this.manaG = this.add.graphics().setDepth(812);
     this.buildManaHud();
     this.fade = this.add
-      .rectangle(VIEW_W / 2, VIEW_H / 2, this.view.width + 80, this.view.height + 80, 0x05070a)
+      .rectangle(this.scale.width / 2, this.scale.height / 2, this.scale.width, this.scale.height, 0x05070a)
       .setDepth(900)
       .setVisible(false)
       .setScrollFactor(0);
@@ -487,7 +487,7 @@ export class GameScene extends Phaser.Scene {
     // world ground follows the view width: push it to everyone who cached it.
     this.enemies?.setGroundY(this.rooms.groundY);
     this.pickups?.setGroundY(this.rooms.groundY);
-    this.fade?.setSize(this.view.width + 80, this.view.height + 80).setPosition(VIEW_W / 2, VIEW_H / 2);
+    this.fade?.setSize(this.scale.width, this.scale.height).setPosition(this.scale.width / 2, this.scale.height / 2);
     this.hpFill = -1;
     this.manaFill = -1;
     this.manaBuffLabel = '';
